@@ -1,0 +1,33 @@
+{
+  "author": "@itomek",
+  "branch": "main",
+  "bucket": "v2026.50",
+  "commit_sha": "8b48e29fa09d67f72d8f723467201a1dd449587c",
+  "committed_at": "2026-11-28T15:32:27+00:00",
+  "evidence": {
+    "api_compatibility": "The change adds an optional AbortSignal parameter to api.slots(). This is a non-breaking additive parameter change — existing callers that omit the signal continue to work unchanged. No existing setup stops working on upgrade.",
+    "documentation": "PR description was noted by @fl0rianr as needing an update (AI-generated content issue). The code itself has inline comments and the commit messages are descriptive. No user-facing documentation (release notes, API docs, guides) is required for this bug fix.",
+    "manual_release_testing": "The change is confined to the GUI3 Monitor polling hook (src/app/src/hooks/useMonitorData.ts) and its slots API call. The unit tests exercise the stale-poll race and slot timeout paths thoroughly. No user-visible behavior changes (no new CLI flag, endpoint, config, or GUI layout change) require manual verification beyond the existing Monitor component.",
+    "post_approval_commits": "All four commits (7e407f8, 62924f0, ab03a30, 167417d) were authored on 2026-11-24 through 2026-11-25, well before @fl0rianr's approval at 2026-11-26T00:12:47Z. The post-approval commits list is empty. No post-approval changes to review.",
+    "review": "@fl0rianr (GUI subject area per docs/dev/contribute.md) posted a COMMENTED review on 2026-11-24 with detailed inline feedback including a suggestion to integrate the new polling tests into the regular App runtime suite and noting the pre-existing shared API health cache race could be addressed separately. The author addressed the timeout concern and test integration in subsequent commits. @fl0rianr then posted an APPROVED review on 2026-11-26T00:12:47Z with \"LGTM -- besides the PR description which could use an update.\" No commits were added after this approval.",
+    "security": "No security concerns. The change adds an AbortController to bound an HTTP request timeout, which improves availability and reduces the chance of a stalled poll. No credential handling, network call changes, or supply-chain impacts.",
+    "tests": "New file src/app/tests/monitor-polling.runtime.cjs adds 7 regression tests exercising: (1) newer snapshots retained over stale ones, (2) slot timeout allows primary telemetry commit, (3) completed snapshot accepted while newer poll pending, (4) delayed slots wait before committing health/stats, (5) stale slots success ignored after newer snapshot, (6) stale slots rejection ignored after newer snapshot, (7) stale health failure ignored after newer success. A regression test was also added in test/app/app-regression/app.test.cjs. The harness uses deferred promises and replays to drive the exact race conditions. No tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 334.4,
+  "maintainer_todos": [],
+  "merge_date": "2026-11-28T16:22:47Z",
+  "pr_number": 4257,
+  "range_start": "v2026.48.3",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-11-28T16:30:02+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "8b48e29fa09d67f72d8f723467201a1dd449587c",
+  "shout_outs": [],
+  "subject": "GUI3: prevent stale Monitor polls from overwriting newer telemetry (#4257)",
+  "summary": "Fixes a race condition in the GUI3 Monitor where a stale /api/v1/slots response could overwrite newer telemetry snapshots by adding a poll generation counter that discards out-of-order results, and bounds the slots request with a timeout so it cannot block health/stats/systemStats commits.",
+  "verdict": "Clean",
+  "verdict_reason": "The fix is well-scoped, thoroughly tested with seven regression tests, and was reviewed by a GUI subject-matter expert."
+}
