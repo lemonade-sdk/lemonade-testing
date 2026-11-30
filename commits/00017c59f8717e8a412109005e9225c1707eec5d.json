@@ -1,0 +1,35 @@
+{
+  "author": "@mike2307",
+  "branch": "main",
+  "bucket": "v2026.50",
+  "commit_sha": "00017c59f8717e8a412109005e9225c1707eec5d",
+  "committed_at": "2026-11-30T12:17:21+00:00",
+  "evidence": {
+    "api_compatibility": "Not breaking. The change adds a new metadata source (max_model_len) as a fallback only when all existing keys yield no positive value. Existing providers that set context_length, max_context_length, context_window, or max_context_window see no behavior change. Clients that previously received null context for oMLX-style providers now get a value — a fix, not a break.",
+    "documentation": "docs/guide/configuration/cloud.md updated to list max_model_len (vLLM-style) as a context-window source alongside the existing keys. The doc change matches the code behavior exactly.",
+    "manual_release_testing": "Not required. This is a single-line conditional fallback in cloud model discovery that only applies to vLLM-compatible providers using max_model_len. The change is fully covered by unit tests exercising every code path (fallback, top-level override, cross-scope override). No user-facing API or behavior is altered for existing providers.",
+    "post_approval_commits": "No commits were added after @fl0rianr's approval at 2026-11-30T09:52:08Z. The final two commits (cffbef8 — initial fallback; 7c2e429 — scope-precedence fix) both landed before the approval.",
+    "review": "One human approval from @fl0rianr ('Thanks, LGTM!') on the final commit. CodeRabbit identified a correctness issue — top-level max_model_len could override top_provider.context_length when searched in the same pass — and the author promptly addressed it with a second commit (7c2e429) that restructured the lookup so existing keys are exhausted before max_model_len is consulted. @fl0rianr does not have cloud-hybrid expertise per the maintainers table in docs/dev/contribute.md (ramkrishna2910 covers cloud API integration), and the approval comment is brief. However, the change is a simple 4-line conditional fallback in a parsing function, fully validated by three new unit tests, making the thin review acceptable for this scope.",
+    "security": "No concerns. The change reads a field from a provider's /v1/models JSON response and treats it as a positive integer for context budgeting. No code execution, credential handling, or supply-chain changes.",
+    "tests": "test/cpp/test_cloud_discovery_policy.cpp adds three new test cases: (1) a vLLM-style entry with only max_model_len (1048576) is read as the context window, (2) context_length at the top level takes precedence over max_model_len, (3) top_provider.context_length takes precedence over top-level max_model_len (cross-scope precedence). All 31 existing tests pass, including the 3 new ones. No existing tests were weakened or removed."
+  },
+  "fixes_prs": [
+    4287
+  ],
+  "generation_seconds": 188.9,
+  "maintainer_todos": [],
+  "merge_date": "2026-11-30T13:14:45Z",
+  "pr_number": 4288,
+  "range_start": "v2026.48.3",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-11-30T13:19:36+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "00017c59f8717e8a412109005e9225c1707eec5d",
+  "shout_outs": [],
+  "subject": "fix(server): read max_model_len in cloud discovery (#4288)",
+  "summary": "Adds max_model_len as a fallback context-window field in CloudServer::parse_cloud_limits so vLLM-compatible providers (e.g. oMLX) that advertise context window only via max_model_len expose that value on /v1/models for client context budgeting.",
+  "verdict": "Clean",
+  "verdict_reason": "A minimal, well-tested bug fix with clear documentation updates and no release risk."
+}
