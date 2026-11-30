@@ -1,0 +1,43 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.50",
+  "commit_sha": "e048c8a1688681171ccead0add06a179fd59c79d",
+  "committed_at": "2026-11-30T06:33:05+00:00",
+  "evidence": {
+    "api_compatibility": "Additive only. Two new response fields (canonical_model_name, custom) are added to the GET /api/v1/models listing; clients ignoring unknown fields are unaffected. A new POST /api/v1/models/unregister route is added; it does not affect existing calls. Recipe-transition serialization changes are internal implementation details. No existing setup stops working on upgrade. The PR description incorrectly claimed 'GUI-only changes, no server or API changes' — the diff clearly shows new C++ server-side route registration and API response field additions.",
+    "documentation": "docs/guide/app/models.md updated with a new 'Use a different inference engine' section explaining the grouping behavior, Add engine variant flow, and shared-file semantics. The unregister route description in C++ states that saved engine settings are removed while checkpoint files remain untouched. The PR description itself is misleading — it claims 'Only this GUI visible change (Add Engine variant)' with a screenshot of the engine selector, but the PR also includes Convert to Custom, Restore Built-in, duplicate-entry collapsing in the model list, deletion confirmation changes, recipe-transition serialization, and a new unregister API route. The PR body's Spec Driven Development section was left unchecked (claims to 'fix something' without a WG/RFC), though CodeRabbit flagged several race-condition concerns that the author dismissed as out of scope, noting they are unchanged from the base and GUI3 does not support concurrent configuration changes to the same model.",
+    "manual_release_testing": "The PR introduces multiple user-visible surfaces that no human exercised during review: the Inference Engine button group in the model detail header, engine switching between grouped variants, the Add engine variant button in load settings, the engine variant group heading in the model list, the Convert to Custom workflow, and the Restore Built-in workflow. The Playwright e2e test uses a server mock, not the real server. The runtime test exercises the grouping logic but not the React UI. Manual testing of the GUI flows is recommended before release.",
+    "post_approval_commits": "No commits were added after approval. The second commit (sha e9fff176, timestamp 2026-11-27T16:49:37Z, message 'fix: address review for cleaner approach') landed before the first approval (2026-11-30T06:32:57Z) via merge squashing. @bitgamma approved the squashed state.",
+    "review": "PR #4148 received one substantive human review from @bitgamma (thenoise, recipes, new backends expertise). @bitgamma requested changes after raising valid concerns that auto-grouping built-in models with different engines makes non-first engines harder to discover, and questioning whether the feature solves a real user problem. The author revised to group only custom-to-custom and custom-to-single-built-in (never builtin-to-builtin), which @bitgamma approved. Two other reviewers (@kpoineal, @jeremyfowers) were requested but did not review before merge.",
+    "security": "No security concerns identified. The new unregister route operates within existing authentication and authorization. No credentials, network calls, code execution paths, or permission broadening introduced.",
+    "tests": "Two new test files: model-engine-variants.runtime.cjs (130 lines, comprehensive unit tests for engineVariantKey, engineVariantGroups, canAddEngineVariant, variantNameTaken, groupEngineVariantRows, plus exhaustive subset-order invariance testing against published catalog IDs) and a Playwright e2e test in features.spec.ts (test 13c1, 97 lines) that mocks the server API and exercises grouping, engine selection via buttons, Add engine variant flow, and independent model selection. model-nav-filter-layout.runtime.cjs was updated to import the new engineVariants module. No tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 578.5,
+  "maintainer_todos": [
+    {
+      "text": "In the GUI, open a model that has the same checkpoint in both sd-cpp and thenoise engines and confirm the Inference Engine button group appears in the detail header with both engine labels, then click the thenoise button to switch the selected model to the thenoise variant without loading it."
+    },
+    {
+      "text": "In the GUI, open a downloaded built-in image model, go to the Configuration tab's Load settings, click Add engine variant, verify the form is pre-filled with that model's info, change the engine to a different one, give it a unique name, and save to create a new custom variant, then confirm both variants appear in the model list grouped under an Engine variants heading."
+    },
+    {
+      "text": "In the GUI, select a custom model that was created from a built-in, go to its Configuration tab and use Restore Built-in, then confirm the model reverts to its original built-in definition and the saved custom context size is no longer applied on load."
+    }
+  ],
+  "merge_date": "2026-11-30T07:48:34Z",
+  "pr_number": 4148,
+  "range_start": "v2026.48.3",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-11-30T07:59:54+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "e048c8a1688681171ccead0add06a179fd59c79d",
+  "shout_outs": [],
+  "subject": "feat(gui): group inference engine variants (#4148)",
+  "summary": "Adds engine variant grouping to the GUI model list and detail panel, a Convert to Custom / Restore Built-in workflow for switching inference engines, a new POST /api/v1/models/unregister route, recipe-transition serialization fixes in the C++ server, and initial thenoise backend support in the model presentation layer.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Multiple user-visible surfaces introduced without evidence of manual end-to-end testing, and the PR description misleadingly claimed GUI-only changes with no server or API modifications."
+}
