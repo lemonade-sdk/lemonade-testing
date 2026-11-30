@@ -1,0 +1,33 @@
+{
+  "author": "@ramkrishna2910",
+  "branch": "main",
+  "bucket": "v2026.50",
+  "commit_sha": "daa8885fdafca70c20062481abf07164d63d2f8d",
+  "committed_at": "2026-11-30T22:17:43+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. This touches only an internal error message string in src/cpp/cli/lemonade_client.cpp. No public API, CLI flag, config option, schema, or persisted format is affected. The error message change adds data; existing scripts matching on the original prefix still match.",
+    "documentation": "No documentation affected. The error message change is self-explanatory and does not require doc updates.",
+    "manual_release_testing": "The change is a single error message improvement — the message text before the URL portion is unchanged, and the URL is constructed from the same host/port/ssl inputs the CLI already used. The existing test covers the path. No user-visible behavior change beyond the extra detail in the error text, which cannot break anything.",
+    "post_approval_commits": "No post-approval commits. The two PR commits (39c0521 and e8711c8) were both pushed before @sawansri's approval. The merge commit daa8885 was produced by the merge action.",
+    "review": "PR #4307 received one substantive human approval from @sawansri at 2026-11-30T22:06:34Z, submitted after both commits were pushed. @sawansri has CLI expertise per docs/dev/contribute.md. No inline review comments and no PR comments were posted. A bot review from coderabbitai[bot] was also filed but carries no weight. No commits were added after approval, so the reviewed diff is exactly what was merged.",
+    "security": "No security concerns. The change does not introduce new code paths, credential handling, network calls, or execution logic. It only interpolates host/port values (already trusted CLI inputs) into an error string.",
+    "tests": "The existing Python test CLIConnectionErrorMessageTests.test_server_not_running in test/server_cli2.py was updated to assert the new URL-inclusive message format (assertIn the f-string with http://127.0.0.1:{port}). The PR author confirmed all 4 tests in server_cli2.py pass locally. No existing tests were weakened or deleted. The test exercises the exact code path through the real CLI binary against a free port."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 129.5,
+  "maintainer_todos": [],
+  "merge_date": "2026-11-30T23:15:57Z",
+  "pr_number": 4307,
+  "range_start": "v2026.48.3",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-11-30T23:19:49+00:00",
+  "reviewers": [
+    "@sawansri"
+  ],
+  "sha": "daa8885fdafca70c20062481abf07164d63d2f8d",
+  "shout_outs": [],
+  "subject": "fix(cli): name the server URL in the could-not-connect error (#4307)",
+  "summary": "Adds the target server URL to the \"Could not connect to Lemonade server\" error message so users can see the host and port the CLI tried, e.g. \"Could not connect to Lemonade server at http://127.0.0.1:13305\".",
+  "verdict": "Clean",
+  "verdict_reason": "Small, focused CLI error-message improvement with adequate test coverage and review from a CLI-expert reviewer."
+}
