@@ -1,0 +1,37 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.50",
+  "commit_sha": "1a96d2a048d45b9092bf6939a68635a94ca731c6",
+  "committed_at": "2026-11-29T23:30:14+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The /v1/3d/generations endpoint is extended with new optional parameters (octree_resolution, triangles, steps) and new response_format values (stl, obj for TheNoise only). The image route guard is tightened to reject mesh models, which is a bug fix rather than a breaking change — existing setups that happened to load a mesh model and call image routes would have received a confusing error or crash, not a documented API. The response_format enum is widened from a single value to {glb, stl, obj} but clients passing glb (the former sole option) see identical behavior.",
+    "documentation": "The API route description (generations_3d.cpp) is updated to reflect TheNoise mesh capabilities, the new parameters, and backend-specific notes. The backend descriptor (thenoise.h) is updated to list \"3d\" in supported_modes, and the recipe_options for octree_resolution and triangles are documented. server_models.json includes the Hunyuan3D-2.1 model entry with suggested flag, labels, size, and recipe_options. No separate user guide was added, but the API docs and model catalog serve as the primary documentation surface.",
+    "manual_release_testing": "The post-approval commit adds a new routing path (mesh model rejected from image routes) that is tested but has not been manually exercised outside CI. The to-do asks a tester to verify this behavior with the released binary.",
+    "post_approval_commits": "One commit (bea446bc3eee, dated 2026-11-29T18:36:16Z) was added after the latest approval (2026-11-27T15:40:36Z). It renames reject_video_model to reject_video_or_mesh_model, extends the guard to reject MESH models from image_generations, image_edits, and image_variations routes, and updates test expectations from HTTP 400 to HTTP 500 with a typed error object carrying the model type in the message. This is a substantive change to routing behavior (adding a new rejection path for mesh models on image routes) that was not part of the approved diff. The PR was then squash-merged into main. The fix is clearly within the spirit of the PR (mesh models must not reach image endpoints), and the PR author wrote the corresponding test, but it was not re-submitted for review.",
+    "review": "@bitgamma (the thenoise specialist per contribute.md) approved the PR with LGTM on 2026-11-27T15:40:36Z. CodeRabbit bot flagged a missing BackendRequestScope (for watchdog tracking of the blocking /mesh call) and a missing stop_server on transport failure; both were addressed by the author. @jeremyfowers and @kpoineal were requested as reviewers but did not comment or approve.",
+    "security": "The commit adds SHA-256 checksums for all TheNoise 0.17.0 backend artifacts (ROCm and CUDA, multiple GPU families) in backend_versions.json, verified at download time — good supply-chain practice. The backend communicates via TrustedLoopback on 127.0.0.1. No credentials, telemetry, or external network calls are introduced. The mesh generation uses a mutex to serialize concurrent mesh requests, preventing an abandoned queued inference from blocking a subsequent request — a sound stability measure. No security concerns detected.",
+    "tests": "A new C++ unit test (test_thenoise_mesh_transport.cpp, 149 lines) exercises the full mesh generation code path: successful GLB/STL/OBJ returns, HTTP error codes, transport failure stopping the backend, pre-cancel rejection, stored recipe option forwarding, and request field filtering. Python integration tests (test/server_3d.py) are extended to cover both TRELLIS and TheNoise backends, including validation tests for octree_resolution, triangles, and steps parameters, an end-to-end generation test with GLB magic-number and STL triangle-count verification, triangle reduction comparison, and the mesh-vs-image routing test. No evidence of test weakening or deletion."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 458.4,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with the Hunyuan3D-2.1 mesh model loaded and POST to /api/v1/images/generations with a prompt; confirm the response is HTTP 500 with error type \"invalid_request\" and a message containing \"is a mesh model, not an image model\"."
+    }
+  ],
+  "merge_date": "2026-11-30T00:07:03Z",
+  "pr_number": 4278,
+  "range_start": "v2026.48.3",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-11-30T00:16:24+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "1a96d2a048d45b9092bf6939a68635a94ca731c6",
+  "shout_outs": [],
+  "subject": "feat: add theNoise 3D model support (#4278)",
+  "summary": "Adds TheNoise 3D mesh generation support by upgrading the backend from 0.16.0 to 0.17.0, adding Hunyuan3D-2.1 as a configurable mesh model with octree_resolution and triangles knobs, and extending the /v1/3d/generations endpoint to accept stl and obj output formats while tightening image route guards to reject mesh models from image endpoints.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "A post-approval commit extended the image route guard to reject mesh models (a substantive routing behavior change) and was merged without re-approval; the to-do asks a tester to verify the new rejection path before release."
+}
