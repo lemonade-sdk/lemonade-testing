@@ -1,0 +1,37 @@
+{
+  "author": "@ramkrishna2910",
+  "branch": "main",
+  "bucket": "v2026.50",
+  "commit_sha": "0e5acfc7b9d147bf7f7fda0cc611ed226ebe3a5c",
+  "committed_at": "2026-12-01T00:52:10+00:00",
+  "evidence": {
+    "api_compatibility": "The /metrics endpoint returns different label names for colliding backend metrics (device becomes exported_device, model_name becomes exported_model_name, etc.). This changes the label set on lemonade_llamacpp_* samples that previously had duplicate labels that Prometheus rejected. The metric names themselves are unchanged, and any client that could parse the old output can parse the new output. No breaking API change — this fixes a scrape-rejection bug.",
+    "documentation": "docs/api/lemonade.md updated to document the exported_ renaming behavior for backend labels. The inline docstring in the metrics.cpp route handler also updated with identical wording. The header file declares the new public function rewrite_backend_metric_sample.",
+    "manual_release_testing": "The /metrics HTTP endpoint output changes when a llama.cpp backend emits a colliding label (e.g. device). CI passed and the author ran live verification with Tiny-Test-Model-GGUF, but nothing shows a human exercised the live /metrics path with a colliding backend on a release candidate build. This is a user-visible change on an HTTP endpoint.",
+    "post_approval_commits": "One commit (08ad3c1) was added after @fl0rianr's approval at 2026-12-01T00:03:23Z. This commit addresses the whitespace-after-equals parser gap that @fl0rianr explicitly requested. It stays within the spirit, scope, and risk profile of the approved PR — the change is narrowly scoped to parse_backend_labels and adds one regression test. This is exactly how post-approval follow-up should look.",
+    "review": "@fl0rianr approved with substantive feedback on scope. The reviewer liked the approach, noted the regression tests were good, and explicitly endorsed CodeRabbit's whitespace finding — 'Please address that and add a corresponding regression test before merging. I don't think we need to expand the scope into a fully featured Prometheus parser.' No other human reviewers participated. @fl0rianr's subject area per contribute.md is LMX omni models, GUI, CI, and smart router — not telemetry/prometheus specifically, so the review lacked subject-matter expertise for this area.",
+    "security": "No security concerns. The change only affects Prometheus metric label rewriting. No credential handling, network calls, code execution, or supply-chain changes.",
+    "tests": "6 new unit test cases in test/cpp/test_telemetry_helpers.cpp covering: backend label collision renaming, no-collision preservation, empty-label samples, escaped comma-in-value labels (the name inside a quoted value should not be confused with a label name), whitespace-after-equals parsing, and exported_ prefix collision. The author reported live verification (64 families parsed, 36 labelled samples, 0 with duplicate labels, 15 lemonade_llamacpp_* samples). No existing tests weakened or deleted. All CI checks passed (C++ build, llama.cpp validation, stable-diffusion.cpp validation)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 316.0,
+  "maintainer_todos": [
+    {
+      "text": "Start Lemonade with a llama.cpp backend that emits a colliding device label on /metrics and confirm the GET /metrics response no longer contains duplicate device labels — before the fix the sample line contained both exported_device and device; after it contains exported_device for the backend value and device only for Lemonade's own label."
+    }
+  ],
+  "merge_date": "2026-12-01T01:46:24Z",
+  "pr_number": 4315,
+  "range_start": "v2026.48.3",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-01T01:53:30+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "0e5acfc7b9d147bf7f7fda0cc611ed226ebe3a5c",
+  "shout_outs": [],
+  "subject": "fix(metrics): rename backend labels that collide with Lemonade's on /metrics (#4315)",
+  "summary": "Renames backend Prometheus labels (device, model_name, recipe, checkpoint, type) that collide with Lemonade's own labels to exported_<name> on /metrics to prevent duplicate-label scrape failures, and fixes the label parser to accept whitespace after = in the exposition format.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The /metrics endpoint output changes when a backend emits a colliding label — a user-reachable HTTP endpoint that no human verified end-to-end with a colliding backend on the release candidate."
+}
