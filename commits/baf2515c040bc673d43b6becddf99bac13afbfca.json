@@ -1,0 +1,40 @@
+{
+  "author": "@hunhoffe",
+  "branch": "main",
+  "bucket": "v2026.50",
+  "commit_sha": "baf2515c040bc673d43b6becddf99bac13afbfca",
+  "committed_at": "2026-12-01T17:33:31+00:00",
+  "evidence": {
+    "api_compatibility": "Not breaking. The change only tightens the auto-tune budget when a cgroup v2 limit exists; it takes the min of the existing estimate and the new cgroup value. When memory.max is max (unlimited) or the process is not in a cgroup v2 hierarchy, the function returns nullopt and the prior host-availability estimate is unchanged. Non-cgroup systems, Linux with no limit, and all non-Linux platforms see no behavioral difference. The cgroup read is guarded by #ifdef __linux__.",
+    "documentation": "The author correctly checked \"documentation is not affected\" in the PR template. The change makes existing auto-tune behavior more accurate for containerized users; it does not add flags, config options, or new user-visible commands that would require docs updates. The inline comment in auto_context_budget.h explains the algorithm and its limitation regarding limits above the namespace root.",
+    "manual_release_testing": "No human exercised the change in a real container with a --memory limit. CI runs on build/test infrastructure that may or may not use cgroup v2 memory controllers. The change is user-facing (affects the context size a user sees when running lemonade in a container), so manual validation in a container is needed before release.",
+    "post_approval_commits": "The PR had a single commit (d9625beeae1efcb2b5fa37815d05c5a52cd143e1). Approval was submitted at 2026-12-01T12:44:33Z and the merge occurred at 2026-12-01T18:30:34Z; zero commits were added after approval. No post-approval churn to flag.",
+    "review": "The PR received one approval from @fl0rianr (\"Thanks for the fix! LGTM.\") with no inline comments. @fl0rianr's documented subject areas are LMX omni models, GUI, CI, and smart router — the auto-tune subsystem falls outside this scope. Per docs/dev/contribute.md, PRs should have at least one reviewer with subject area expertise; this condition was not met. A human reviewer with auto-tune or Linux systems expertise should validate the cgroup traversal logic and the inactive_file accounting before the next release. CodeRabbit's automated review found no merge-blocking defects and rated risk as minimal.",
+    "security": "The code reads /proc/self/cgroup and files under /sys/fs/cgroup — paths the process already has access to, as they are standard cgroup v2 interfaces. No new network calls, no credential handling, no code execution beyond reading well-known filesystem paths. No supply-chain changes. One co-author is an AI assistant (Claude), which is informational only and not a security concern.",
+    "tests": "The PR adds a dedicated test function test_cgroup_free_memory() in test/cpp/test_auto_tune.cpp with six cases: namespace-root limit capping free memory, nested cgroups taking the tightest level on the path, all-max meaning no limit, usage over the limit leaving zero free, v1-only process returning no cap, and unreadable/missing paths returning no cap. The test uses temp-directory fixtures to create synthetic cgroup files. No evidence of existing tests being weakened, deleted, or skipped; the new test is called from main() and the CI checks all passed (Lemonade App checks, Server Download Registry Tests, Validate New stable-diffusion.cpp Release, and the merge-group build)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 182.9,
+  "maintainer_todos": [
+    {
+      "text": "Start lemonade inside a container with --memory=3g, load a GGUF with ctx_size -1, and confirm the resolved context size is reasonable (not 40960) and the server loads without OOM."
+    },
+    {
+      "text": "Start lemonade on Linux with a discrete GPU (no unified memory), load a model, and confirm the GPU context budget is unchanged — the cgroup cap should not shrink GPU KV cache."
+    }
+  ],
+  "merge_date": "2026-12-01T18:30:34Z",
+  "pr_number": 4303,
+  "range_start": "v2026.48.3",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-01T18:35:23+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "baf2515c040bc673d43b6becddf99bac13afbfca",
+  "shout_outs": [],
+  "subject": "fix(auto-tune): size the context within the cgroup v2 memory limit (#4303)",
+  "summary": "On Linux, auto-tune now takes the smaller of host available RAM and cgroup v2 free memory (memory.max minus memory.current less inactive_file, tightest level from namespace root to the process's cgroup), preventing llama-server OOM-kills when containers have a --memory limit.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The reviewer (@fl0rianr) has no documented subject-area expertise in the auto-tune subsystem, and the change's Linux-only scope means GPU auto-tuning under container limits is unaddressed and should be verified before release."
+}
