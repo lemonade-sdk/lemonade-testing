@@ -1,0 +1,33 @@
+{
+  "author": "@mike2307",
+  "branch": "main",
+  "bucket": "v2026.50",
+  "commit_sha": "ceab050e4f09c51a73e413870f4f8bfc6d456d2a",
+  "committed_at": "2026-12-01T06:10:34+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The fix restores correct behavior: requests that previously failed with HTTP 500 and the error message \"[json.exception.type_error.302] type must be string, but is null\" now complete successfully with the same response shape. No API contract changed — the response relayed to the client is unchanged. No new flags, config keys, endpoints, or persistence formats.",
+    "documentation": "The PR author checked \"Documentation is not affected by this change.\" Correct: this is a server-side bug fix that restores expected behavior. No API, CLI, config, or user-facing documentation needs updating.",
+    "manual_release_testing": "The author performed live A/B reproduction on a running stack (documented in #3982): non-streaming chat completion with a vLLM reasoning model where max_tokens is below the thinking budget → 500 before fix, 200 after fix. SGLang and llama.cpp backends never trip this bug because they emit content: \"\". The fix is server-side only (debug log path) and does not change the response relayed to the client. No new user-facing surface to test beyond confirming the existing 500 no longer occurs, which the author already exercised.",
+    "post_approval_commits": "No commits were added after the first (and only) approval at 2026-12-01T05:30:43Z. The branch contained a single commit (824430ce) that was approved and merged as-is.",
+    "review": "PR #3983 has one human approval from @superm1 (approved 2026-12-01T05:30:43Z, empty body). Per docs/dev/contribute.md, superm1's subject areas are ROCm, linux packaging, system info, security, Docker, containers, llamacpp, NPU, and FastFlowLM — the change touches the OpenAI-compatible chat completions route which is adjacent to his server/container expertise. A bot review from coderabbitai[bot] flagged the existing raw-content logging as a potential privacy concern, but this is a pre-existing pattern not introduced or changed by this PR. No inline review comments from any human reviewer. The PR author self-reviewed and kept the change to one clear issue.",
+    "security": "No new security concerns introduced by this commit. The only security-adjacent observation is from coderabbitai[bot], which flagged the pre-existing raw-content logging in the DEBUG path — the PR preserves this logging unchanged. No credential handling, network calls, auth changes, or supply-chain modifications.",
+    "tests": "New unit test file test/cpp/test_message_content.cpp with 11 test cases (registered as MessageContentTest) covering: string content, empty string content, null content, missing content, integer content, array content, object content, null message pointer, string message, and array message. Tests use explicit pass/fail counters rather than assert() to survive -DNDEBUG in Release builds. Added to CMakeLists.txt as a CI test target."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 157.2,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-01T07:01:08Z",
+  "pr_number": 3983,
+  "range_start": "v2026.48.3",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-01T07:05:32+00:00",
+  "reviewers": [
+    "@superm1"
+  ],
+  "sha": "ceab050e4f09c51a73e413870f4f8bfc6d456d2a",
+  "shout_outs": [],
+  "subject": "fix(server): guard chat message content extraction against JSON null (#3983)",
+  "summary": "Fixes a 500 error on non-streaming chat completions when reasoning models (vLLM) return content: null by replacing an unguarded .get<std::string>() with a header-only helper lemon::openai::message_content that checks the field is actually a string.",
+  "verdict": "Clean",
+  "verdict_reason": "A focused bug fix with a clear root cause, adequate unit tests, one human approval, no post-approval commits, and no breaking changes."
+}
