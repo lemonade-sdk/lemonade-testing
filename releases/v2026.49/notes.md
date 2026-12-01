@@ -2,10 +2,10 @@
 
 ### ⚠️ These notes are AI generated and will be revised by a human ⚠️
 
+- The new AMD Loom backend brings enhanced LLM performance to Strix Halo and Radeon AI PRO R9700, on Windows and Linux. Learn more: https://youtu.be/TlrvGTVDZR0
+- Gufo is now supported on Windows.
 - MCP tools now expose model management, server health, audio generation, and live web search so external clients can control Lemonade directly.
 - Video generation is available through both the stable-diffusion.cpp and TheNoise backends with Wan2.1 and Wan 2.2 family models.
-- The experimental Loom backend for AMD HRX chips brings Strix Halo and Radeon AI PRO R9700 support with new model entries and GUI integration.
-- Cost metadata is preserved through API model registration and routing, and the server auto-selects its model registry at startup.
 
 ## Breaking Changes
 
