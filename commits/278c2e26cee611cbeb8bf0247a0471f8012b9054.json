@@ -1,0 +1,39 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.50",
+  "commit_sha": "278c2e26cee611cbeb8bf0247a0471f8012b9054",
+  "committed_at": "2026-12-01T05:34:09+00:00",
+  "evidence": {
+    "api_compatibility": "The response schema (fields, types) is unchanged, so this is not a breaking API change. However, the ordering of the gpus array changes from 'largest VRAM first' to 'first-discovery order', and the primary GPU is now the first-discovered device rather than the largest-memory device. Clients that depend on the previous sort order will see different array positions. This is an intentional behavioral fix for the multi-GPU monitor.",
+    "documentation": "docs/api/lemonade.md and the RouteSpec in system_stats.cpp were updated to describe discovery-order semantics, the 5-minute retention window for missing GPUs, that the primary GPU may change after expiry, and that the primary's readings are paired to that device regardless of its position in the array. The documentation accurately reflects the implementation.",
+    "manual_release_testing": "The author did not report local testing. The change modifies the GET /api/system/stats response — specifically the ordering of the gpus array and which device is primary — but no evidence shows a human exercised the server endpoint with multiple GPUs. The tests are unit-level against the GpuMetricsTracker class, not end-to-end against the API route.",
+    "post_approval_commits": "The PR was squash-merged by @superm1. The last non-merge commit on the PR was a9f1e0b1 (2026-11-07), and the approval was submitted at 2026-12-01T05:34:00Z to that same commit. The merge commit 278c2e26 (2026-12-01T05:34:09Z) is the squashed result. No post-approval commits changed behavior or risk.",
+    "review": "PR #4089 was approved by @superm1 on 2026-12-01T05:34:00Z (the same commit as the merge). @superm1's listed subject area includes 'system info', which covers this change. CodeRabbit (bot) left four inline comments across the PR timeline covering the expiry-order interaction, API doc phrasing on vendor order, and expiry semantics; all were addressed in subsequent commits. No human left review comments.",
+    "security": "No security concerns. The change affects GPU discovery and metrics ordering only. The AMD DRM card sorting in metrics_linux.cpp replaces an unspecified directory_iterator with a deterministic numeric sort, which is a correctness fix rather than a security hardening.",
+    "tests": "Test file test/cpp/test_system_info_helpers.cpp was significantly expanded. New tests verify: (1) first-discovered GPU stays primary even when sample order changes, (2) a returning GPU retains its original slot after being absent for less than five minutes, (3) an absent GPU expires after five minutes and is removed, (4) an expired GPU reappears appended at the end, (5) unknown capacity does not sort to front. No existing tests were weakened or deleted."
+  },
+  "fixes_prs": [
+    4025
+  ],
+  "generation_seconds": 194.4,
+  "maintainer_todos": [
+    {
+      "text": "Start the server on a system with two or more GPUs and call GET /api/system/stats to verify the gpus array lists devices in discovery order rather than by VRAM capacity, and that the primary_gpu_id matches the first element."
+    }
+  ],
+  "merge_date": "2026-12-01T06:28:55Z",
+  "pr_number": 4089,
+  "range_start": "v2026.48.3",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-01T06:34:16+00:00",
+  "reviewers": [
+    "@superm1"
+  ],
+  "sha": "278c2e26cee611cbeb8bf0247a0471f8012b9054",
+  "shout_outs": [],
+  "subject": "fix(server): preserve GPU discovery order instead of sorting by VRAM (#4089)",
+  "summary": "Changes the system-stats API so the gpus array follows device discovery order instead of sorting by VRAM capacity, making the first discovered GPU the primary, and adds deterministic numeric sorting of AMD DRM cards on Linux.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "A behavioral change to the system-stats API response (GPU ordering) is not reflected in a manual test on actual hardware."
+}
