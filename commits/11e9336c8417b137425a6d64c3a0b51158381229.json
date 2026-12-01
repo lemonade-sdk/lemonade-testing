@@ -1,0 +1,33 @@
+{
+  "author": "@ramkrishna2910",
+  "branch": "main",
+  "bucket": "v2026.50",
+  "commit_sha": "11e9336c8417b137425a6d64c3a0b51158381229",
+  "committed_at": "2026-12-01T02:20:54+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. The BackendDescriptor gains a new optional field (prometheus_metrics_prefix defaults to \"llamacpp\"). Existing metric names are unchanged. The rewrite_backend_metric_sample API adds a prefix parameter but is an internal helper, not a user-facing contract.",
+    "documentation": "No documentation impact. This is an internal refactor of metrics naming logic; the /metrics endpoint produces the same output for existing backends.",
+    "manual_release_testing": "This is a refactor that does not change user-visible behavior — metric names for existing backends remain lemonade_llamacpp_*. The change is internal to metrics renaming logic and the new BackendDescriptor field has no effect on running setups. No manual release testing required.",
+    "post_approval_commits": "One commit (4af26bf) was added after @fl0rianr's approval. It implements the reviewer's two suggestions verbatim: renaming append_llamacpp_backend_metrics and rewrite_llamacpp_help_or_type_line to backend-neutral names, and restricting the compatibility test to the four known backends. The post-approval changes did not add new behavior, weaken tests, or change the API/GUI/CLI surface.",
+    "review": "PR #4316 was reviewed and approved by @fl0rianr (listed as telemetry subject-matter expert in docs/dev/contribute.md). @fl0rianr caught a real post-merge risk: if vLLM metrics were enabled, the original compatibility test iterating over all descriptors would break immediately. The author addressed this in a post-approval commit by restricting the test to the four pre-existing metrics-exporting backends (llamacpp, gufo, hrx, rocmfpx). The review was substantive and applied the project's preference for small, focused refactoring.",
+    "security": "No security concerns. This is a metrics naming refactor — no credential handling, network calls, code execution paths, or permission changes.",
+    "tests": "New test_backend_metric_prefix() validates prefix stripping and naming for an arbitrary prefix (e.g. vllm). The pinned compatibility test iterates the four backends scraped before the prefix existed and fails if any no longer exports under lemonade_llamacpp_*. All C++ telemetry helper tests passed locally (per PR body). CI passed: C++ Server Build and Test, Validate New stable-diffusion.cpp Release, Validate New llama.cpp Release."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 156.5,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-01T03:05:44Z",
+  "pr_number": 4316,
+  "range_start": "v2026.48.3",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-01T03:10:05+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "11e9336c8417b137425a6d64c3a0b51158381229",
+  "shout_outs": [],
+  "subject": "refactor(metrics): name re-exported backend metrics from a per-backend prefix (#4316)",
+  "summary": "Adds a per-backend prometheus_metrics_prefix field to BackendDescriptor so re-exported metrics are named lemonade_<prefix>_* instead of always lemonade_llamacpp_*, while keeping llama.cpp, gufo, hrx and rocmfpx at their current names via a default prefix of \"llamacpp\".",
+  "verdict": "Clean",
+  "verdict_reason": "Well-scoped refactor with good test coverage and responsive post-approval changes that directly address reviewer feedback."
+}
