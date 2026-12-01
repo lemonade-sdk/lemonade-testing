@@ -1,0 +1,33 @@
+{
+  "author": "@ramkrishna2910",
+  "branch": "main",
+  "bucket": "v2026.50",
+  "commit_sha": "6e4bc2db78266d0066629d23c5107d27615fbd13",
+  "committed_at": "2026-12-01T00:11:59+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. The /api/generate route previously accepted system and format but silently dropped them. Applying them now is the correct Ollama-compatible behavior and a bug fix. The /api/chat route previously accepted a JSON schema in format without applying it; applying it is also a bug fix. Requests without these fields are explicitly unchanged. The docs status badges for these fields changed from red/yellow to green, and the doc text was updated to reflect the new behavior.",
+    "documentation": "docs/api/ollama.md was updated: the status badge for /api/generate system changed from not_available to available with text 'System prompt. Not used by image models.'; format changed from partial to available with text 'json constrains the reply to a JSON object; a JSON schema constrains it to that schema.'; /api/chat format changed from partial to available. A note was added explaining that requests with system or format run as a chat. The API boilerplate check (gen_api_boilerplate.py --check) passed, confirming docs are in sync.",
+    "manual_release_testing": "The commit changes user-visible API behavior (system and format fields on /api/generate are now applied, and JSON schema format on /api/chat is now applied). However, the three new integration tests exercise these paths end-to-end through the real routes and run in CI, demonstrating the fix works. The tests are thorough enough that manual pre-release exercise is not required.",
+    "post_approval_commits": "The last commit (dc66065) was authored at 2026-11-30T23:27:44Z and the first (and only) approval from @sawansri was submitted at 2026-11-30T23:28:50Z. The test-improvement commit landed just before the approval and was reviewed in the same pass. No commits were added after approval.",
+    "review": "@sawansri (subject-area expertise: agents, CLI, new backends, vLLM, new models per contribute.md) reviewed the PR and gave an approval after substantive inline comments on test quality. He flagged that the original test_014a comparing empty-system vs nonempty-system could pass even if system text were dropped, because adding a system prompt switches /api/generate onto the chat path, which adds template tokens on its own. The author addressed this by comparing two nonempty system prompts of different lengths so the difference can only come from the system text. CodeRabbit (bot) also flagged the same test-design issue and suggested using the Ollama SDK instead of raw HTTP; the author did not change the raw-HTTP approach, but that is a maintainability nit, not a correctness concern.",
+    "security": "No security concerns. The change routes user-supplied system prompts and JSON schemas through the existing chat pipeline, which already sanitizes and processes those inputs. No new credential handling, network calls, or execution paths.",
+    "tests": "Three new integration tests were added: test_014a_generate_applies_system (verifies system prompt increases prompt_eval_count by comparing short vs long system prompts), test_014b_generate_applies_format_schema (verifies /api/generate constrains output to a JSON schema, both streaming and non-streaming), and test_014c_chat_applies_format_schema (verifies /api/chat constrains output to a JSON schema). The PR body documents regression tests against a build with the fix reverted, showing all three new tests failing as expected. The schema maxLength bound was added in response to reviewer feedback to prevent truncated JSON from hitting the num_predict cap."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 179.4,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-01T00:58:13Z",
+  "pr_number": 4306,
+  "range_start": "v2026.48.3",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-01T01:03:00+00:00",
+  "reviewers": [
+    "@sawansri"
+  ],
+  "sha": "6e4bc2db78266d0066629d23c5107d27615fbd13",
+  "shout_outs": [],
+  "subject": "fix(ollama): apply system and format on /api/generate and format schemas on /api/chat (#4306)",
+  "summary": "Fixes POST /api/generate to actually apply system and format fields (previously accepted but dropped both), and fixes POST /api/chat to apply JSON schema constraints from the format field; requests with system or format on /api/generate now run as a chat.",
+  "verdict": "Clean",
+  "verdict_reason": "A focused bug fix with adequate review from a subject-matter reviewer, thorough integration tests that demonstrate the regression when the fix is reverted, and no problematic post-approval changes."
+}
