@@ -1,0 +1,33 @@
+{
+  "author": "@github-actions[bot]",
+  "branch": "main",
+  "bucket": "v2026.50",
+  "commit_sha": "84b7d2575c17f51344eca72ccde3118f1bb017c7",
+  "committed_at": "2026-12-01T06:32:53+00:00",
+  "evidence": {
+    "api_compatibility": "This commit changes only resource data (backend_versions.json). No API endpoints, CLI flags, config keys, or programmatic interfaces are affected. Users who select the affected backends will receive the new image versions on next backend download, but no existing setup breaks — the backend APIs themselves have not changed. No breaking changes.",
+    "documentation": "This is an automated maintenance PR updating pinned image versions. No documentation changes are needed — the versions are consumed at runtime, not documented for users. The PR body's table is sufficient for changelog/releasenotes generation.",
+    "manual_release_testing": "CI already exercises the updated backends through container build, smoke test, and server build workflows — these run the actual backend containers and verify they start. The version bumps are small (gufo 0.36→0.37, halogen 0.20.7→0.21.0, halobox digest swap) and the existing CI coverage is sufficient for a data-only update. No manual release testing to-do required.",
+    "post_approval_commits": "No commits were added after approval. The PR has one commit (221efb8faaf599c60174050f7a4094e1636c5020), approved at 2026-12-01T05:32:07Z and merged at 2026-12-01T07:48:28Z. The merge commit (84b7d2575c) is the squashed/merged result. All checks ran on the merge queue commit (84b7d2575c) and passed.",
+    "review": "PR #4286 was authored by github-actions[bot] and approved by @superm1 (submitted 2026-12-01T05:32:07Z). Per contribute.md, @superm1's subject areas include ROCm, Docker, containers, and llamacpp — exactly the domain this change touches. CodeRabbit auto-skipped the review because it detected a bot user. The PR body includes a clear table of old vs. new pins for all four affected backends. There is exactly one commit in the PR (sha 221efb8faa), which is the same commit that was approved and merged; no post-approval churn.",
+    "security": "All image pins use SHA256 digests (e.g., @sha256:69a858b08865), which is the correct secure pinning approach. No new code paths, dependencies, network calls, or credential handling are introduced. The change is purely version-number substitution with verified digests.",
+    "tests": "No new unit tests are appropriate for a JSON-only data file update. The change is validated by CI: all checks on the merge commit passed including C++ Server Build and Release, Container Build Tests (amd64 and arm64), Docker Build Smoke Test, MCP Smoke Test, Container smoke tests (podman rootless/rootful, docker rootful), and Inference backend tests. Validation workflows (llama.cpp, stable-diffusion.cpp, vLLM) were skipped as expected since this PR does not update those pins."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 176.8,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-01T07:48:28Z",
+  "pr_number": 4286,
+  "range_start": "v2026.48.3",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-01T07:53:08+00:00",
+  "reviewers": [
+    "@superm1"
+  ],
+  "sha": "84b7d2575c17f51344eca72ccde3118f1bb017c7",
+  "shout_outs": [],
+  "subject": "Update container backend image pins (#4286)",
+  "summary": "Updates container backend image pins: gufo:rocm from 0.36.0 to 0.37.0, halogen:rocm from 0.20.7 to 0.21.0, llamacpp:halobox image digest update, and adds gufo v0.37.0 Windows x86_64 zip pin.",
+  "verdict": "Clean",
+  "verdict_reason": "Automated image pin update with one-line JSON change, approved by a reviewer with containers-and-ROCm expertise, all CI checks passing, no post-approval commits."
+}
