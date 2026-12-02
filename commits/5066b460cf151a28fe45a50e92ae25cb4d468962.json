@@ -1,0 +1,33 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "5066b460cf151a28fe45a50e92ae25cb4d468962",
+  "committed_at": "2026-12-02T19:54:21+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The set of supported GPU families in vllm.h is identical to the prior release. The device summary string is a descriptive label only — existing tools or scripts that parse it are not expected to depend on a specific wording. The PR author self-identified this as non-breaking. The README backends table update is documentation-only.",
+    "documentation": "README.md backends table was regenerated to match the new device summary. The change is self-contained within the documentation and its source of truth (vllm.h descriptor), so no separate spec update is needed.",
+    "manual_release_testing": "This commit changes only descriptive text (device summary strings) and test labels. The backend descriptor's supported GPU list (gfx1150, gfx1151, gfx110X, gfx120X, gfx942, gfx950) is unchanged from the previous release; only the human-readable summary text is expanded. The test_vllm_cdna_gating binary exercises the actual support-detection paths and passes in CI. No user-facing behavioral change requires manual exercise before release.",
+    "post_approval_commits": "Zero commits were added after the first and only approval (2026-12-02T19:50:56Z). The PR branch tip at approval (ea25c590) matches the final merged commit.",
+    "review": "PR #4338 received one approval from @ramkrishna2910 at 2026-12-02T19:50:56Z, who has subject-matter expertise in vLLM per contribute.md. No inline review comments were left and no reviewers were requested on the PR. The change is minimal (3 files, 12 insertions, 8 deletions) — a string update in the backend descriptor, a matching README regeneration, and test label cleanup — so the single approval from the appropriate expert is sufficient. No post-approval commits were added.",
+    "security": "No security concerns. The diff touches only a header string, a README table, and test labels. No credential handling, network calls, code execution paths, or dependency changes are introduced.",
+    "tests": "test/cpp/test_vllm_cdna_gating.cpp was updated to check gfx1201 support through the gfx120X wildcard and to add a rocm_asset_family mapping test for gfx1201. Stale test labels like 'still supports' and 'not published' were replaced with consistent product-name format (e.g., 'Instinct MI300X', 'Radeon RX 7900 XTX'). CI shows all checks passing: C++ Server Build/Test/Release, Validate New vLLM Release, Validate New stable-diffusion.cpp Release, and upload workflow all completed with success."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 111.4,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-02T21:44:20Z",
+  "pr_number": 4338,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-02T21:47:48+00:00",
+  "reviewers": [
+    "@ramkrishna2910"
+  ],
+  "sha": "5066b460cf151a28fe45a50e92ae25cb4d468962",
+  "shout_outs": [],
+  "subject": "vLLM: list every supported GPU family in the device summary (#4338)",
+  "summary": "Updates the vLLM device summary from \"Strix Halo iGPU (gfx1151)\" to \"AMD ROCm iGPU/dGPU and Instinct (gfx1150, gfx1151, gfx110X, gfx120X, gfx942, gfx950)\" to match the six GPU families in the device-all bundle, regenerates the README backends table, and updates test_vllm_cdna_gating labels to use consistent product-name formatting while adding a gfx1201 (Radeon RX 9070 XT) wildcard check.",
+  "verdict": "Clean",
+  "verdict_reason": "Straightforward documentation-only change with no behavioral impact, approved by a vLLM expert, with all CI checks passing."
+}
