@@ -51,4 +51,4 @@ Learn More: https://youtu.be/TlrvGTVDZR0
 - `@fl0rianr` fixed vertical misalignment of the chat model picker.
 - `@vjanelle` fixed the Backend args textarea dropping spaces while typing in Gufo.
 
-Check v2026.49.0 on GitHub Releases — try Loom and video generation and let me know what you build! https://github.com/lemonade-sdk/lemonade/releases/tag/v2026.49.0
+Check v2026.49.0 on GitHub Releases! https://github.com/lemonade-sdk/lemonade/releases/tag/v2026.49.0
