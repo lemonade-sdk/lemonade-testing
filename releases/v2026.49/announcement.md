@@ -1,8 +1,8 @@
 ## Lemonade v2026.49.0
 
-### ⚠️ These notes are AI generated and will be revised by a human ⚠️
+@everyone v2026.49 is out, and it's a BIG release: https://github.com/lemonade-sdk/lemonade/releases/tag/v2026.49.0
 
-@everyone v2026.49 is out! The new AMD Loom backend brings faster LLMs to Strix Halo and Radeon AI PRO R9700, video generation lands in stable-diffusion.cpp and TheNoise, Gufo runs natively on Windows, and new MCP tools let your MCP clients drive Lemonade.
+The new AMD Loom backend brings faster LLMs to Strix Halo and Radeon AI PRO R9700 on Windows and Linux, with over 50 models ready to go! Gufo now runs natively on Windows too, no container needed. On top of that, Lemonade can now generate video with Wan 2.1 and Wan 2.2 (`/v1/videos` endpoint), and new MCP tools let your MCP clients drive Lemonade directly.
 
 ### Breaking Changes
 
@@ -27,11 +27,11 @@ Learn More: https://youtu.be/TlrvGTVDZR0
 
 ### 🤖 Drive Lemonade from your MCP
 
-`@fl0rianr` and `@Bekhouche` brought a full suite of MCP tools — model info, load/unload, pull, delete, system health, backend info, audio generation, and live web search — so your MCP clients can manage Lemonade directly. Thanks `@jeremyfowers` for server health, system info, and web search!
+`@fl0rianr` and `@Bekhouche` brought a full suite of MCP tools so your MCP clients can manage Lemonade directly, covering model info, load/unload, pull, delete, system health, backend info, audio generation, and live web search. Thanks `@jeremyfowers` for server health, system info, and web search!
 
 ### 🎬 Video generation via stable-diffusion.cpp and TheNoise
 
-`@Bekhouche` added video generation through stable-diffusion.cpp with Wan2.1-T2V-1.3B, and `@fl0rianr` brought TheNoise video support with the Wan 2.2 family and LTX 2.5 — both with cooperative cancel and WebM/MP4 output. Thanks `@SlawomirNowaczyk` for the initial design.
+`@Bekhouche` added video generation through stable-diffusion.cpp with Wan2.1-T2V-1.3B, and `@fl0rianr` brought TheNoise video support with the Wan 2.2 family and LTX 2.5. Both support cooperative cancel and WebM/MP4 output. Thanks `@SlawomirNowaczyk` for the initial design.
 
 ### 💰 Cost metadata and auto model registry
 
