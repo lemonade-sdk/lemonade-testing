@@ -1,0 +1,37 @@
+{
+  "author": "@jeremyfowers",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "8277ec379ea862fbc991d0a82f6ffb932fb53d44",
+  "committed_at": "2026-12-02T21:13:44+00:00",
+  "evidence": {
+    "api_compatibility": "Breaking: backend_versions.json no longer contains a 'loom'/'hrx' pin, so any setup that relied on reading that entry (e.g. scripts, tooling, or the `backends install --dry-run` path) will fail. `lemonade backends install loom:hrx` changes from installing a pinned version to installing the newest stable release. Loom cards that previously worked on the pinned SDK now run on whatever release the card names — if the card's default branch moves to a newer card schema_version, Lemonade will fall back to the newest SDK tag whose card it can read instead of using a cached snapshot in a newer format. Cards without an sdk pin fall through to 0.1.0.",
+    "documentation": "PR body includes a comprehensive description of the per-card SDK mechanism, card format pinning, and ModelScope mirror changes. docs/guide/cli.md was updated (the diff shows a change around line 606). The PR description names the two test models (Qwen2.5-0.5B, Qwen3-0.6B) and the SDK versions they use. No API spec or separate release notes were updated.",
+    "manual_release_testing": "The Loom SDK resolution is new runtime behavior that touches the download pipeline (GitHub API, ModelScope mirror, digest verification). The PR body documents in-session loading of two models on different SDKs, but nothing shows the explicit install path, the --dry-run path, or the model update path (which now picks the newest SDK tag whose card Lemonade can read when the default branch has a newer schema_version). The one to-do item asks the tester to exercise the dual-SDK scenario.",
+    "post_approval_commits": "No commits were added after @danielholanda's approval at 2026-12-02T21:05:23Z. The last PR commit c83b45ccc96c3b3f0cf801ab092e475899a0f62d was submitted at 2026-12-02T15:50:48Z and approved 5 hours 15 minutes later. No post-approval churn.",
+    "review": "@danielholanda performed the substantive review. The PR had the 'wg::platform-core' label and @danielholanda is a maintainer with subject-matter expertise in backends and hardware vendor support. @danielholanda first requested changes for two issues: (1) 'lemonade backends install loom:hrx' did not resolve an available mirrored release when backend_source was ModelScope, and (2) the latest-release resolution would select release candidates if the upstream started publishing them. Both were fixed in the third PR commit before the final approval. No substantive review gaps were identified.",
+    "security": "New code downloads SDK wheels from GitHub releases or the ModelScope mirror and verifies them against GitHub's published SHA-256 digests (or the mirror's assets.json). Both paths include digest validation and version-safety checks (repo-id validation, no directory traversal). Supply-chain risk is present: Lemonade now fetches and installs third-party wheels at runtime, but the digest checks and the explicit card-named release model are appropriate mitigations. No credential handling or network paths beyond the release fetch.",
+    "tests": "New unit tests: check_sdk_release (sdk pin resolution order and validation), check_card_format (schema_version bounds, tag sorting), check_latest_sdk (mirrored and GitHub release selection across prereleases and drafts), plus updated tests in test_loom_contract.cpp. Integration evidence in the PR body: Qwen2.5-0.5B (SDK 0.2.0) and Qwen3-0.6B (SDK 0.3.0) loaded in one server session, both answered and survived an offline restart. The modelscope_mirror tests confirm the mirror plans all four SDK releases tested. A known bug remains: 'lemonade backends install --dry-run loom:hrx' errors because get_install_params still calls get_version_from_config which throws without the old backend_versions.json entry — the author deliberately skipped the fix to keep the PR scope tight."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 234.7,
+  "maintainer_todos": [
+    {
+      "text": "Start a server that loads at least one Loom model (e.g. a model that names sdk release 0.2.0), then start a second Loom model that names a different sdk release (e.g. 0.3.0). Confirm both models load and respond to inference in the same server session."
+    }
+  ],
+  "merge_date": "2026-12-02T22:46:02Z",
+  "pr_number": 4312,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-02T22:51:50+00:00",
+  "reviewers": [
+    "@danielholanda"
+  ],
+  "sha": "8277ec379ea862fbc991d0a82f6ffb932fb53d44",
+  "shout_outs": [],
+  "subject": "Load each Loom model with its published SDK release (#4312)",
+  "summary": "Makes Lemonade load each Loom model with the ROCm/hrx-system SDK release the card names (via the sdk pin in llm_config.json), installs that release into loom/releases/<tag>, and drops the single built-in Loom SDK pin from backend_versions.json.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The Loom SDK selection is a significant user-facing behavior change that introduces new runtime download paths and per-card SDK resolution, but it should be manually verified before shipping."
+}
