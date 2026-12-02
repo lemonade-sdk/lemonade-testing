@@ -1,0 +1,43 @@
+{
+  "author": "@julianxhokaxhiu",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "23d403d8b3cb966a836bcd2f68d9af1fbcc9ee2e",
+  "committed_at": "2026-12-02T19:36:33+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The new flm.runtime config key defaults to xrt, preserving existing behavior for all current users. The config schema accepts the new key in defaults.json and the backend descriptor; existing configs without the key are unaffected. Backend contract APIs and the CLI/API surface are unchanged.",
+    "documentation": "Updated docs/guide/configuration/README.md with the new flm.runtime config key, its valid values (xrt/hrx), and a detailed paragraph explaining the update-and-replace behavior, the prefer_system exception, and the behavior during failed updates. The change is documented.",
+    "manual_release_testing": "The new GUI runtime selector dropdown on the FastFlowLM backend card (BackendManager.tsx) has no end-to-end run. The runtime test in backend-manager-lifecycle.runtime.cjs exercises the logic of handleFlmBuildChange in isolation but does not render the UI component. No human is shown to have exercised the selector switch from XRT to HRX in a running application. The backend update flow, model load with selected runtime, and the update_required status display are all user-facing behaviors that should be manually verified before release.",
+    "post_approval_commits": "After the final human approval at 600144bce4, only a merge of upstream/main into feat/flm-hrx (a5645e5455) was added on 2026-12-02, two hours before merge. This is a standard branch update with no new behavioral changes and does not alter the reviewed scope.",
+    "review": "The PR received substantive review from @fl0rianr (subject-matter expert for FastFlowLM per docs/dev/contribute.md) across three review rounds. @fl0rianr raised three issues: a data race in RuntimeConfig::validate_backend() (reading config_ without holding mutex_), a runtime mismatch after manual config.json edit (XRT/HRX share version so installer may skip replacement), and a GUI consistency issue (failed refresh or older response could show wrong runtime). The PR author addressed the runtime mismatch and GUI issues; the data race was acknowledged but not fixed in code. @ZaneNi approved as a subject-matter expert from the FLM team, confirming HRX portable packages ship for Windows and Linux. CodeRabbit provided five additional inline comments, all addressed. The final human approval came from @fl0rianr at commit 600144bce4 (2026-11-27), followed by a standard merge of main into the PR branch at 2026-12-02.",
+    "security": "No security concerns. The change is standard backend selection and update logic. No credential handling, network call changes, permission broadening, or supply-chain risk beyond standard backend binary downloads which were already present.",
+    "tests": "Comprehensive test coverage: the backend-manager-lifecycle.runtime.cjs runtime test adds 99 lines of JS tests covering configuration flow (concurrent refresh ordering, pre-save response invalidation, post-save refresh, refresh failure preservation), plus a UI regression test verifying the build selector exists and is correctly gated. The C++ test_backend_contracts.cpp adds ~140 lines testing FLM installation with different runtime configs, invalid runtime value rejection, and the copy_resources dependency. The test suite demonstrates the fix works for configuration validation, build matching, and installation flows."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 289.7,
+  "maintainer_todos": [
+    {
+      "text": "Open the Backend Manager GUI, locate the FastFlowLM backend card, switch the Runtime selector from XRT to HRX, and confirm the UI shows the update-in-progress state and the backend is usable after the selected build downloads."
+    }
+  ],
+  "merge_date": "2026-12-02T21:31:53Z",
+  "pr_number": 4197,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-02T21:39:41+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@ZaneNi"
+  ],
+  "sha": "23d403d8b3cb966a836bcd2f68d9af1fbcc9ee2e",
+  "shout_outs": [
+    {
+      "handle": "@fl0rianr",
+      "reason": "Co-author of the commit and substantive reviewer who provided hands-on testing and detailed multi-round review on the FLM backend, catching a data race and a model-invalidation gap."
+    }
+  ],
+  "subject": "feat(backends): Add HRX support for FLM (#4197)",
+  "summary": "Adds a Runtime selector in the GUI and a new flm.runtime config key (default xrt) that lets users switch between the XRT and HRX builds of FastFlowLM, reusing the existing backend update mechanism to download and verify the selected build before replacing the installed one.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "New GUI feature (runtime selector) should be manually exercised before release, and a data race in validate_backend() flagged by a reviewer was not resolved."
+}
