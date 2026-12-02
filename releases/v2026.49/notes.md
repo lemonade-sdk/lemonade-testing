@@ -1,6 +1,6 @@
 ## Headline
 
-- The new AMD Loom backend is here, bringing faster LLMs to Strix Halo and Radeon AI PRO R9700 on Windows and Linux! Learn more: https://youtu.be/TlrvGTVDZR0
+- The new AMD Loom backend brings enhanced LLM performance to Strix Halo and Radeon AI PRO R9700, on Windows and Linux. Learn more: https://youtu.be/TlrvGTVDZR0
 - Video generation is now available. Wan 2.1 and Wan 2.2 models run on both the stable-diffusion.cpp and TheNoise backends.
 - Gufo now runs natively on Windows.
 - New MCP tools let your MCP clients manage models, check server health, generate audio, and search the web through Lemonade.
