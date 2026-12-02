@@ -19,6 +19,12 @@
 - Loom model bundles cached before this release that lack a Quick start record in `info.json` will fail to load, even if they worked before.
 - The `kDefaultDevice` constant and `BundlePlan::preset` field were removed from the Loom public API.
 
+### 🧪 AMD Loom backend
+
+`@danielholanda` brought in the Loom backend (`loom` recipe) with support for Strix Halo and Radeon AI PRO R9700, over 50 catalog models, and Hugging Face registry search. Thanks `@superm1` and `@jeremyfowers` for the help.
+
+Learn More: https://youtu.be/TlrvGTVDZR0
+
 ### 🤖 MCP tools control Lemonade externally
 
 `@fl0rianr` and `@Bekhouche` brought a full suite of MCP tools — model info, load/unload, pull, delete, system health, backend info, audio generation, and live web search — so external clients can manage Lemonade directly. Thanks `@jeremyfowers` for server health, system info, and web search!
@@ -26,10 +32,6 @@
 ### 🎬 Video generation via stable-diffusion.cpp and TheNoise
 
 `@Bekhouche` added video generation through stable-diffusion.cpp with Wan2.1-T2V-1.3B, and `@fl0rianr` brought TheNoise video support with the Wan 2.2 family and LTX 2.5 — both with cooperative cancel and WebM/MP4 output. Thanks `@SlawomirNowaczyk` for the initial design.
-
-### 🧪 Experimental Loom backend for AMD HRX
-
-`@danielholanda` brought in the Loom backend (`loom` recipe) with support for Strix Halo and Radeon AI PRO R9700, over 50 catalog models, and a `format=loom` registry search. Thanks `@superm1` and `@jeremyfowers` for the help.
 
 ### 💰 Cost metadata and auto model registry
 
