@@ -12,4 +12,4 @@
 
 ### ⚠️ These notes are AI generated and will be revised by a human ⚠️
 
-- Prometheus metrics labels `device`, `model_name`, `recipe`, `checkpoint`, and `type` on `/metrics` are now prefixed with `exported_` to prevent duplicate-label scrape failures with Lemonade's own metrics.
+- Setting `vllm.rocm_bin` to an old lemonade-sdk/vllm-rocm release tag now throws a runtime error on upgrade; set `vllm.rocm_bin` to `builtin` to restore the backend.
