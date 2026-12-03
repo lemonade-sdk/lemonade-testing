@@ -3,59 +3,59 @@
   "break_rulings": [
     {
       "breaks": [
-        "Setting vllm.rocm_bin to an old lemonade-sdk/vllm-rocm release tag (e.g. vllm0.20.1-rocm7.12.0-gfx1151) now throws a runtime error on upgrade; set vllm.rocm_bin to builtin to restore the backend."
+        "The vllm.rocm_bin config option no longer accepts old lemonade-sdk/vllm-rocm GitHub release tags; set it to builtin instead."
       ],
       "id": "5cdbdf6",
-      "why": "Existing configs that pinned an old release tag fail to load the backend after upgrading."
+      "why": "Existing configs that pinned vllm.rocm_bin to an old vllm-rocm release tag fail on startup with an error."
     },
     {
       "breaks": [],
       "id": "b3a2dff",
-      "why": "The span keys dropped (cpu_cache_usage_factor, num_requests_swapped) only existed in the vLLM V0 engine and no released vLLM version exports them, so no existing setup will miss them."
+      "why": "These attributes only existed in vLLM V0 and are not exported by any current vLLM release."
     },
     {
       "breaks": [],
       "id": "dfecb75",
-      "why": "This is an internal auto-context calculation change; no CLI flag, config value, API endpoint, or persistence format is altered."
+      "why": "This is an internal auto-context-size calculation change with no external contract."
     },
     {
       "breaks": [],
       "id": "8b48e29",
-      "why": "Container image pins are internal data; no API, config, CLI, or protocol is affected."
+      "why": "The change adds an optional AbortSignal parameter that existing callers omit, preserving backward compatibility."
     },
     {
       "breaks": [],
       "id": "1a96d2a",
-      "why": "Tightening the image route guard to reject mesh models fixes a pre-existing confusion point where mesh models would reach image endpoints and produce confusing errors; no documented API changes."
+      "why": "This tightens routing to prevent mesh models from reaching image endpoints, which would have produced confusing errors or crashes before."
     },
     {
       "breaks": [],
       "id": "00017c5",
-      "why": "Adds max_model_len as a context-window fallback only when all existing keys yield no value; existing providers see no behavior change."
+      "why": "The change adds a new metadata source as a fallback only when all existing context-window keys yield no value."
     },
     {
       "breaks": [],
       "id": "c71f922",
-      "why": "telemetry.usage_log is a new opt-in config section (disabled by default) and /health adds new non-breaking fields."
+      "why": "The new telemetry.usage_log config section is disabled by default and does not affect existing setups."
     },
     {
       "breaks": [],
       "id": "278c2e2",
-      "why": "The response schema is unchanged — only the ordering of the gpus array changes from VRAM-first to discovery order."
+      "why": "The response schema is unchanged and the ordering change is a behavioral fix for multi-GPU monitoring."
     },
     {
       "breaks": [],
       "id": "baf2515",
-      "why": "The cgroup cap takes the minimum of the existing estimate and the new cgroup value, so the budget is never worse than before."
+      "why": "The change only tightens the auto-tune budget when a cgroup v2 memory limit exists; systems without such limits see no behavioral change."
     },
     {
       "breaks": [],
       "id": "586826e",
-      "why": "The built-in Loom SDK pin was removed but per-model SDK installation provides equivalent or better functionality, and there is no documented contract on backend_versions.json contents."
+      "why": "The change removes the loom entry from backend_versions.json with no documented external contract, and per-model SDK installation is additive."
     }
   ],
   "breaking_changes": [
-    "Setting vllm.rocm_bin to an old lemonade-sdk/vllm-rocm release tag (e.g. vllm0.20.1-rocm7.12.0-gfx1151) now throws a runtime error on upgrade; set vllm.rocm_bin to builtin to restore the backend."
+    "The vllm.rocm_bin config option no longer accepts old lemonade-sdk/vllm-rocm GitHub release tags; set it to builtin instead."
   ],
   "bucket": "v2026.50",
   "candidate_issues": [],
@@ -66,6 +66,7 @@
       "platforms": [
         "Ubuntu PPA",
         "Snap",
+        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -79,6 +80,7 @@
       "platforms": [
         "Ubuntu PPA",
         "Snap",
+        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -153,7 +155,11 @@
       "author": "@sunilmehta-si",
       "commit": "b3a2dff524b278f413b795e0202f224440d07186",
       "platforms": [
-        "all"
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
       ],
       "pr_number": 4239,
       "priority": "P1",
@@ -222,7 +228,12 @@
       "author": "@fl0rianr",
       "commit": "e048c8a1688681171ccead0add06a179fd59c79d",
       "platforms": [
-        "all"
+        "Windows",
+        "Ubuntu PPA",
+        "Snap",
+        "macOS",
+        "Fedora",
+        "Debian"
       ],
       "pr_number": 4148,
       "priority": "P1",
@@ -232,7 +243,12 @@
       "author": "@fl0rianr",
       "commit": "e048c8a1688681171ccead0add06a179fd59c79d",
       "platforms": [
-        "all"
+        "Windows",
+        "Ubuntu PPA",
+        "Snap",
+        "macOS",
+        "Fedora",
+        "Debian"
       ],
       "pr_number": 4148,
       "priority": "P1",
@@ -242,7 +258,12 @@
       "author": "@fl0rianr",
       "commit": "e048c8a1688681171ccead0add06a179fd59c79d",
       "platforms": [
-        "all"
+        "Windows",
+        "Ubuntu PPA",
+        "Snap",
+        "macOS",
+        "Fedora",
+        "Debian"
       ],
       "pr_number": 4148,
       "priority": "P1",
@@ -292,7 +313,11 @@
       "author": "@ramkrishna2910",
       "commit": "c71f9227f2322f1463f38e8e40c3446aa82ba044",
       "platforms": [
-        "all"
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
       ],
       "pr_number": 3704,
       "priority": "P1",
@@ -342,6 +367,36 @@
       "text": "Run `lemonade backends install loom:hrx` and confirm it installs the newest stable Loom SDK release (not a release candidate). Verify it skips rc tags, drafts, and marked prereleases."
     },
     {
+      "author": "@github-actions[bot]",
+      "commit": "96405b858c7c7c1989705600e0f67bd8e6beaa75",
+      "platforms": [
+        "Windows",
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4336,
+      "priority": "P1",
+      "text": "Start the server with two NVIDIA GPUs of different compute capabilities (e.g. an RTX 4090 sm_89 and an RTX 5090 sm_120) and confirm the llama.cpp CUDA backend installs the sm_all archive and serves models from both GPUs."
+    },
+    {
+      "author": "@github-actions[bot]",
+      "commit": "96405b858c7c7c1989705600e0f67bd8e6beaa75",
+      "platforms": [
+        "Windows",
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4336,
+      "priority": "P1",
+      "text": "Select a GPU by its NVIDIA UUID in the device selector and confirm the model loads on the correct physical card, then reverse the order and confirm the visible device order follows the requested GPU order."
+    },
+    {
       "author": "@jeremyfowers",
       "commit": "586826ea6ff5e856c5fb56cf5bb0b63023bbc575",
       "platforms": [
@@ -362,20 +417,20 @@
       "text": "Run `lemonade update-models <loom-model> --wait` and confirm the update picks up a newer SDK when the model's card references it."
     }
   ],
-  "commits_reviewed": 25,
+  "commits_reviewed": 26,
   "commits_unreviewed": 0,
   "evidence": {
-    "blockers": "Three large new installation surfaces must be verified on real hardware: vLLM ROCm (~10 GB bundle from AMD CDN, gfx942/gfx950 support), TheNoise image/mesh generation (queued job API, 429 handling), and Loom per-model SDK installation. AMD iGPU auto-context must also be validated to avoid heap overestimation and system crashes.",
-    "breaking_changes": "The only breaking change shipped is the vLLM ROCm backend now rejecting old lemonade-sdk/vllm-rocm release tag pins (e.g. vllm0.20.1-rocm7.12.0-gfx1151) and requiring vllm.rocm_bin set to builtin instead. All other flagged changes either add new optional behavior, tighten existing guards, or correct internal calculations without altering documented contracts.",
-    "coverage": "The digest covers 25 commits across the v2026.49.0 to v2026.50 range. The vLLM ROCm installation path, TheNoise queued job API, image-to-video, Loom per-model SDK, GPU discovery ordering, container cgroup memory, and telemetry label rewriting are all within scope. No obvious gaps in the commit review coverage of the release body.",
-    "manual_testing": "Real hardware tests required: (1) ROCm Linux with gfx1151 or gfx942 for vLLM install-infer cycle, (2) NPU for FLM v1.0.14 and R2T2 ASR, (3) AMD iGPU for Vulkan/nathanw auto-context under both normal and OOM-risk conditions, (4) GPU-accelerated image/mesh generation on TheNoise, (5) image-to-video on a Wan2.2 model, (6) Docker container with --memory limit for cgroup-aware auto-tune, (7) Loom model load with SDK per-model resolution. vLLM telemetry spans and Prometheus label rewriting should also be exercised on live backends.",
-    "security": "Supply-chain verification is solid: vLLM ROCm bundle downloaded from AMD CDN with SHA-256 check, FLM assets checksummed from ModelScope, TheNoise artifacts pinned with SHA-256 digests, Loom SDK wheels verified against GitHub or mirror checksums. The usage log writes with mode 0600 on Unix and DACL on Windows. No new credential handling or external network calls beyond existing download paths."
+    "blockers": "ROCm vLLM backend installation from AMD's CDN and migration from old pinned tags, container cgroup memory handling for auto-tuned context size, and Loom model loading with per-model SDK installation all require human validation on real hardware before shipping.",
+    "breaking_changes": "One breaking change: vllm.rocm_bin no longer accepts old lemonade-sdk/vllm-rocm GitHub release tags; users must set it to builtin instead.",
+    "coverage": "The digest covers 26 commits from v2026.49.0 through 96405b8, including vLLM ROCm backend migration, image/video generation queuing, Loom per-model SDK installation, CUDA sm_all mixed-architecture support, GUI engine variant grouping, telemetry improvements, and CLI error message enhancements. No gaps in the commit review coverage.",
+    "manual_testing": "ROCm Linux with real GPU for vLLM inference, TheNoise GPU for image/video generation, Trellis 3D with backend crash simulation, Loom models with SDK installation, vLLM telemetry with live backend, and multi-GPU systems for device ordering and UUID selection need manual verification.",
+    "security": "The vLLM ROCm bundle downloads from AMD's CDN (rocm.frameworks-nightlies.amd.com) with SHA-256 verification. TheNoise and FLM SDK wheels are checksummed. Usage log files use 0600 permissions with symlink/hardlink protection on Linux. No new credential handling or supply-chain risks observed."
   },
-  "generation_seconds": 762.8,
-  "head_sha": "586826ea6ff5e856c5fb56cf5bb0b63023bbc575",
+  "generation_seconds": 320.7,
+  "head_sha": "96405b858c7c7c1989705600e0f67bd8e6beaa75",
   "is_hotfix": false,
   "last_stable_tag": "",
   "range_start": "v2026.49.0",
   "repo": "lemonade-sdk/lemonade",
-  "reviewed_at": "2026-12-03T16:00:26+00:00"
+  "reviewed_at": "2026-12-03T22:48:05+00:00"
 }
