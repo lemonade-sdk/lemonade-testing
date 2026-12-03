@@ -1,0 +1,46 @@
+{
+  "author": "@Bekhouche",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "65a19577f703d5e9c4a74eae818d11fa135a179c",
+  "committed_at": "2026-12-03T06:55:41+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The commit adds 'video' to the COMPOSER_CAPABILITY_SET, DEPLOYMENT_LABEL_FOR_KIND, CAPABILITY_COLOR_TOKENS, and the chat view capability check. This is a new capability — existing setups have no video model, no video endpoints, and no video settings to break. The /v1/videos API and related server changes are in the parent PR #3506, which predates this one. The GUI adds a new 'Video' filter tab and chat controls; these are additive only.",
+    "documentation": "docs/guide/app/chat.md and docs/guide/app/models.md updated to list video in the chat and model guides. The PR body includes screenshots and a demo video. API documentation for video endpoints is in the parent PR #3506.",
+    "manual_release_testing": "No evidence of manual end-to-end exercise by a human. The author reports local testing on a Radeon AI PRO R9700 (33-frame 832x480 clip in 138 s, stop after 20 s), but unit/runtime tests and Playwright are not substitutes for a tester exercising the new user-facing surface described in the maintainer to-dos.",
+    "post_approval_commits": "None. The first approval and the latest approval both occurred at 2026-12-03T01:52:42Z, and the merge followed minutes later. The branch was clean at the time of approval.",
+    "review": "fl0rianr (GUI subject-matter expert per contribute.md) conducted two rounds of substantive review on the GUI changes (commits 854aa38… through 9ecd754…). The first review (2026-11-07) flagged 11 issues across P1 and P2 priority levels — job recovery after polling failures, unconfirmed cancellation, Stop discarding completed clips, missing seed forwarding, model-selection race during recovery, 404 handling, server affinity, and conversation deletion. Bekhouche addressed all 11 before fl0rianr's second review (2026-11-08), which noted remaining items and recommended a focused follow-up. The author completed the follow-up on 2026-11-24 with 14 commits, and fl0rianr gave final approval (LGTM) on 2026-12-03 at 01:52:42Z. No commits were added after this final approval.",
+    "security": "No security concerns. The code adds no new credential paths, network calls beyond the existing API client pattern (with server affinity to prevent cross-server leakage), or code execution. API keys are captured at job creation time and sent only to the originating server. The video job ID is used as a opaque reference — no path traversal or file-system exposure.",
+    "tests": "Comprehensive new test coverage: video-job.runtime.cjs (284-line runtime test exercising runVideoJob and resumeVideoJob — happy path, cancel, unconfirmed stop, clip finishing during stop, download retry, network blips, permanent errors, job recovery, file extension detection, and parseVideoJobRef validation); video-job-server.runtime.cjs (101-line runtime test verifying server affinity for polls, downloads, and resumes across server changes, and key reuse on 401 recovery); updated chat-audio-capability.runtime.cjs (adds 'video' to the composer capability set assertion); updated model-kind-classification.runtime.cjs (adds isComposerSelectableCapability('video') assertion); expanded ui-regression-contracts.runtime.cjs (60-line addition asserting epoch guards, job recovery, server-bounded reloads, settings defaults, Resume visibility, and cancel-on-delete). All runtime tests (43/43) and Playwright (155/157, 1 pre-existing contrast failure) pass on the PR."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 282.6,
+  "maintainer_todos": [
+    {
+      "text": "Start the app with a video model (Wan2.1-T2V-1.3B), open the Task > Video filter in the model list, confirm the model displays as Video with a play icon, select it in the chat composer, type a prompt, and confirm a video plays in the thread with a download button."
+    },
+    {
+      "text": "While a video is generating, click Stop and confirm the status shows 'Stopping video…', then the model reloads and stays selected for the next prompt."
+    },
+    {
+      "text": "If the server drops during generation and then recovers, confirm the message shows a 'Resume video' button and the job picks up again with the same clip downloaded."
+    },
+    {
+      "text": "Delete a conversation while a video job is running and confirm the job is cancelled and the GPU frees up."
+    }
+  ],
+  "merge_date": "2026-12-03T08:10:32Z",
+  "pr_number": 4081,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-03T08:17:04+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "65a19577f703d5e9c4a74eae818d11fa135a179c",
+  "shout_outs": [],
+  "subject": "feat(gui): video models in the chat and model list (#4081)",
+  "summary": "Adds video as a selectable model kind in the chat composer and model list: video models now display as 'Video' with their own filter tab, and the chat can send prompts to a video model to generate, display, stop, resume, and download a clip.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "A large new user-facing feature with no evidence of manual exercise before merge, though review quality and test coverage are strong."
+}
