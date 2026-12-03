@@ -1,0 +1,33 @@
+{
+  "author": "@julianxhokaxhiu",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "a9dd8e3b47ad489bce0da69fb2daa1589b2ce9b3",
+  "committed_at": "2026-12-03T20:52:53+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. The method ModelArtifactStore::list_files changed from a const member function to a static function, but this is an internal implementation detail. It is called only through ModelManager::list_model_files (via artifacts_->list_files(...), which is valid C++ syntax for static member access) and test code. The method name, parameter type, and return type are unchanged. No user-facing API contract is altered.",
+    "documentation": "PR correctly notes documentation is not affected. The change is an internal implementation fix; no public docs, API spec, or user guide need updating.",
+    "manual_release_testing": "This is an internal bug fix to the model file inventory deduplication logic. The visible effect is that the UI Files tab shows one row per unique checkpoint instead of duplicates — no new user-facing behavior, commands, or configuration. No manual release testing needed.",
+    "post_approval_commits": "No commits were added after the first (and only) approval by @fl0rianr at 2026-12-03T20:52:39Z. The five PR commits — 61b09b3 (initial), c7d57a5 (preserve symlink semantics), e80a7da (code rabbit review 1), 4e22614 (code rabbit review 2), a4b3567 (Windows path resolution) — all predate the approval and were iterative fixes to the reviewer's feedback. The final approved tree was merged as-is.",
+    "review": "PR was reviewed by @fl0rianr, whose subject area includes GUI. He raised three substantive concerns: (1) lexically_normal() can change the filesystem target through symlink+.. sequences, affecting shard discovery and size calculation; (2) weakly_canonical() produces identical keys for a missing path and an existing path, so the missing entry suppresses the real file in deduplication; (3) on Windows, unresolved parent reference detection enforces POSIX semantics when Win32 would normalize the path. The author addressed all three through commits c7d57a5, e80a7da, and a4b3567, respectively. @fl0rianr's final APPROVED review ('LGTM now, thanks') came at 2026-12-03T20:52:39Z — no commits were added after approval.",
+    "security": "No security concern. The change is purely path normalization and deduplication for file inventory and size calculation. No supply-chain changes, credential handling, network calls, or permission broadening.",
+    "tests": "Adds three new test functions in test/cpp/test_store_snapshot.cpp: test_shared_checkpoint_inventory (overlapping shard checkpoints, aliases, distinct same-named files, shared directory checkpoints), test_symlink_parent_reference_inventory (symlink followed by .. deduplication, preserving original target metadata), and test_unresolved_parent_reference_inventory (unresolved .. remains distinct from existing files, cross-platform behavior on Windows vs POSIX). No existing tests were weakened, deleted, or skipped."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 166.5,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-03T22:28:48Z",
+  "pr_number": 4348,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-03T22:33:31+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "a9dd8e3b47ad489bce0da69fb2daa1589b2ce9b3",
+  "shout_outs": [],
+  "subject": "fix(ui): Deduplicate file entries on the UI (#4348)",
+  "summary": "Fixes duplicate file entries in the UI Files tab when the same shard checkpoint appears in multiple resolved_paths entries (e.g. main and main_alias pointing to the same file, or different shard indices pointing to overlapping checkpoints).",
+  "verdict": "Clean",
+  "verdict_reason": "Targeted internal deduplication fix with comprehensive regression tests, reviewed by the GUI-subject-area maintainer who caught and iterated through three substantive edge cases before approving."
+}
