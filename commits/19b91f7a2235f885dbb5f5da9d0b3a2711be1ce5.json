@@ -1,0 +1,43 @@
+{
+  "author": "@github-actions[bot]",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "19b91f7a2235f885dbb5f5da9d0b3a2711be1ce5",
+  "committed_at": "2026-12-03T21:01:13+00:00",
+  "evidence": {
+    "api_compatibility": "Breaking change: the managed llamacpp-cuda CUDA asset switched from CUDA 12.9 (CUDA driver floor 525.60.13 on Linux / 528.33 on Windows) to CUDA 13.2 (driver floor R580 on both platforms). Existing setups with NVIDIA drivers between R525 and R579 that previously worked with the CUDA backend will fail to start after upgrading. Legacy local/explicit CUDA pins preserve the old driver floor. Users upgrading must install NVIDIA driver R580 or newer to use the CUDA backend, or fall through to Vulkan. The CUDA_VISIBLE_DEVICES and --device argument behavior is unchanged for explicit ordinal selections, but UUID-based selections are now supported for CUDA backends.",
+    "documentation": "docs/guide/configuration/llamacpp.md was updated to reflect the new CUDA 13.2 driver requirement (R580 minimum, R595 recommended), the sm_all universal asset behavior for mixed-architecture hosts, and the driver gating logic. The change is documented in the backend configuration guide. The release notes and Discord post can be written from the summary sentence. No spec files or CLI documentation were changed.",
+    "manual_release_testing": "This commit changes the llamacpp-cuda backend's minimum NVIDIA driver requirement from the CUDA 12 floor (525.60.13+ on Linux, 528.33+ on Windows) to R580 for CUDA 13, and adds sm_all universal asset support for mixed-architecture hosts. These are user-visible changes that affect which hosts can run the CUDA backend and which archive is selected on upgrade. A host with a driver between R525 and R579 will encounter a breaking change. The to-do list includes one verification on such a host.",
+    "post_approval_commits": "Two commits were added after the first approval (fb010f0b at 2026-12-02 17:07 UTC). The first (f0a67017 by fl0rianr at 2026-12-03 01:22 UTC) updated the CUDA driver floor to R580, added sm_all support, and updated system_info.cpp. The second (ae6dde4f by Florian Reinle at 2026-12-03 01:47 UTC) added the CUDA UUID device selection module. Both were authored by fl0rianr, who was the second approver and approved the final state. These post-approval commits materially changed the behavior (driver requirement, multi-GPU selection) beyond the initial dependency bump but were within the spirit of fixing and completing the CUDA path the auto-update exposed. No commits were added after the latest approval.",
+    "review": "PR #4336 was opened by github-actions[bot] as an automated dependency update. Two reviewers approved: sreeram-11 approved the initial commit (fb010f0b, 2026-12-02 23:55 UTC) and fl0rianr approved the final commit (ae6dde4f, 2026-12-03 01:48 UTC). There were zero inline review comments on the PR. No reviewer was assigned; sreeram-11's subject areas are not listed in docs/dev/contribute.md, and fl0rianr's are LMX, GUI, CI, and smart router — neither is llamacpp or CUDA, so subject-matter expertise was not present. The first-approval reviewer did not have llamacpp or CUDA expertise. fl0rianr (the PR co-author) did the second approval after the post-approval commits, re-approving their own work. No review comments were left during or after the review.",
+    "security": "No security concerns. The change updates backend pins from upstream llama.cpp releases and adds CUDA device selection logic. The driver version check is a safety mechanism. No supply-chain, credential, or code execution risks identified.",
+    "tests": "The commit adds 74 new lines of unit tests in test/cpp/test_system_info_helpers.cpp covering sm_all selection, cuda_asset_covers_arch, cuda_visibility_for_asset, llamacpp_cuda_asset_arch, llamacpp_cuda_asset_matches, and updated driver version expectations. It adds 63 new lines in test/cpp/test_gpu_memory_selection.cpp covering UUID-based device selection (single GPU, multi-GPU, mixed lists, unavailable GPUs, ambiguous UUIDs, context sizing). test/cpp/test_nvidia_driver_gating.cpp was updated to reflect the new R580 driver floor. All new behavior is covered by unit tests. The PR body includes an extensive validation table from the validate_llamacpp workflow with inference results across 14 models on 5 backends (vulkan, rocm-stable, rocm-nightly, cuda arm64, cuda x64) — all tests passed. No existing tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 230.8,
+  "maintainer_todos": [
+    {
+      "text": "On a host with an NVIDIA driver between R525 and R579, start the CUDA backend and confirm it reports unsupported or refuses to start rather than failing at kernel load time."
+    }
+  ],
+  "merge_date": "2026-12-03T22:34:22Z",
+  "pr_number": 4336,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-03T22:39:48+00:00",
+  "reviewers": [
+    "sreeram-11",
+    "fl0rianr"
+  ],
+  "sha": "19b91f7a2235f885dbb5f5da9d0b3a2711be1ce5",
+  "shout_outs": [
+    {
+      "handle": "@fl0rianr",
+      "reason": "Co-author of the merge commit (Co-authored-by trailer in commit message); authored both post-first-approval commits fixing CUDA driver detection and mixed multi-GPU device selection."
+    }
+  ],
+  "subject": "Update llama.cpp to b12927 (#4336)",
+  "summary": "Updates llama.cpp to b12927 (vulkan, metal, cpu), b12900 (cuda, rocm-stable) and b1395 (rocm-nightly), adds sm_all universal CUDA asset support for mixed-architecture NVIDIA hosts, introduces NVIDIA UUID-based multi-GPU device selection, and raises the managed llamacpp-cuda driver requirement from CUDA-12 floor (525.x/528.x) to R580 for CUDA 13.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The merged llamacpp-cuda binaries switched from CUDA 12 to CUDA 13, which raises the minimum NVIDIA driver from 525.x/528.x to R580 and breaks existing setups on older drivers; the release notes document the change but the release-critical impact should be verified before shipping."
+}
