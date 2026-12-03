@@ -1,0 +1,52 @@
+{
+  "author": "@Bekhouche",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "856b223045614b9b294509806823655e497f20b3",
+  "committed_at": "2026-12-03T03:07:28+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. All changes are additive: two new deterministic leaf conditions (min_turns, max_turns), two new metadata comparators (gte, lte), a new turns field on the POST /v1/routing/validate endpoint, and Loom SDK release management changes that are internal (the install path is transparent). The metadata gte/lte comparators parse metadata values as decimal strings (a JSON number never matches), which is consistent with how equals/any already treat metadata. The new /routing/validate turns field is optional with a default of 1, so existing callers are unaffected.",
+    "documentation": "docs/dev/router-policy.md gets a new 'Trajectory-signal routing' section explaining min_turns/max_turns and metadata gte/lte, with a concrete JSON example showing a harness sending tool_error_streak as a decimal string. test/conformance/routing/README.md gets tables documenting all 16 new conformance cases. The metadata value type is clarified: decimal strings, not JSON numbers. However, the Loom SDK changes are not documented in the public-facing router policy docs — they are an internal implementation change that doesn't affect the router policy format. The new turns field on /v1/routing/validate is tested but its API doc update is not evident in the diff.",
+    "manual_release_testing": "No human has exercised these features by hand. CI passes (all checks green: C++ build, unit tests, endpoint tests, conformance fixtures, ModelScope mirror test). However, both new routing conditions (min_turns/max_turns in a live policy) and metadata gte/lte comparators are user-reachable — a deployed server with a policy using them would route differently. The /v1/routing/validate endpoint now accepts a turns field, and the Loom SDK multi-release support changes install behavior. The conformance corpus is comprehensive, but no end-to-end run against a real server was evidence of. The schema mismatch noted below (values above 2^64) is a minor edge case but worth noting.",
+    "post_approval_commits": "This is a squash merge into a single commit (856b223045614b9b294509806823655e497f20b3). The commit message enumerates the five thematic groups that make up the PR: (1) the original feature, (2) fixes for review feedback from @SlawomirNowaczyk and @ramkrishna2910, (3) a locale-independence fix for parse_metadata_number, (4) documentation updates, and (5) the engine-boundary floor for turn_count. Because the squash merge combines all of these, the effective 'post-approval' behavior is that the PR landed as one atomic change covering all five groups. The author addressed review feedback (fix commit 2) before the final merge, so there is no unreviewed late code in the traditional sense. However, the Loom SDK overhaul was not part of the PR title or initial description, which only mentioned routing conditions.",
+    "review": "The PR has subject-matter-expert review from @SlawomirNowaczyk (smart router) and @ramkrishna2910 (smart router and orchestration), both listed in docs/dev/contribute.md under smart router. Review threads were actively resolved by the author. However, the PR scope is unusually broad: the first half adds min_turns/max_turns and metadata gte/lte comparators (routing conditions), while the second half rewrites Loom SDK release management — multi-release support, card schema version gating, latest-release discovery via ModelScope/GitHub API, and a new SDK pinning system in model cards. The Loom changes touch backend_manager.cpp, loom_bundle.cpp, loom_server.cpp, update_scan.cpp, models/fetchable_repository.h, models/update_scan.cpp, and tools/modelscope_mirror.py. This scope creep means the routing review may not have fully considered the Loom changes and vice versa. No human reviewer appears to have called out this bundling.",
+    "security": "The PR adds network calls: BackendUtils::latest_loom_tag() fetches release listings from GitHub API and ModelScope, and listing_card_supported() fetches a model card from Hugging Face. The Loom SDK auto-discovery walks GitHub releases and ModelScope mirrors to find the latest stable SDK with a checksummed wheel — this is a supply-chain-adjacent concern but follows the existing pattern for pinned backend downloads. The new SDK pinning system validates version/tag strings against a safe-character filter. No credentials, obfuscation, or suspicious blobs. The ModelScope mirror tool (tools/modelscope_mirror.py) gains support for unpinned Loom SDK releases, verified against GitHub digests — the mirror script is a maintainer tool, not shipped code. No security concern detected.",
+    "tests": "Comprehensive test coverage: (a) Unit tests in test_routing_policy_deterministic.cpp — turn bounds (inclusive boundaries, LLONG_MAX above), metadata gte/lte (boundary, below, above, absent, non-numeric, hex-float, comma-list, inf, scientific notation, locale-independence with synthetic comma-decimal facet). (b) test_routing_policy_parser.cpp — negative/overflow bounds rejected, min_turns > max_turns rejected, non-numeric gte rejected at parser path, schema-valid values above LLONG_MAX parse successfully. (c) test_routing_policy_engine.cpp — hand-built context floors to one turn. (d) test_routing_classifier_services.cpp — turn_count counts role:user entries across conversation, ignores non-user roles, handles Responses input form and single-shot inputs. (e) Conformance corpus (test/conformance/routing/1/l1/cases.jsonl) — 16 new cases covering turn bounds and metadata gte/lte. (f) test_server_endpoints.py — POST /v1/routing/validate endpoint test with turns parameter including LLONG_MAX and float-saturation values. No evidence of test weakening or deletion."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 265.9,
+  "maintainer_todos": [
+    {
+      "text": "Start the server and call POST /v1/routing/validate with a policy containing {\"min_turns\": 3} and {\"max_turns\": 1}, send a request with one user message and confirm min_turns misses while max_turns matches the declared rule."
+    },
+    {
+      "text": "Call POST /v1/routing/validate with a metadata rule using gte: 2 and lte: 5, send a request with metadata {\"tool_error_streak\": \"2\", \"budget_remaining\": \"5\"} and confirm both comparators match, then send a request with metadata {\"tool_error_streak\": \"1\"} and confirm the request falls through to default."
+    },
+    {
+      "text": "Load a Loom model card that pins SDK 0.3.0, then load one that pins 0.2.0, and confirm both can coexist — they should install into separate release directories under the install path."
+    },
+    {
+      "text": "Push a new Loom card that uses schema_version 2 (higher than kCardSchemaVersion) and confirm the server refuses to download or serve it, returning an error about needing a newer Lemonade."
+    }
+  ],
+  "merge_date": "2026-12-03T03:07:28Z",
+  "pr_number": 3169,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-03T04:25:41+00:00",
+  "reviewers": [
+    "@SlawomirNowaczyk",
+    "@ramkrishna2910"
+  ],
+  "sha": "856b223045614b9b294509806823655e497f20b3",
+  "shout_outs": [
+    {
+      "handle": "@meghsat",
+      "reason": "Co-author on the commit (verified via Co-authored-by trailer with email meghasri.devineni@gmail.com); contributed substantive hands-on testing, confirmed the solution to the turn_count floor discussion in a CodeRabbit review thread."
+    }
+  ],
+  "subject": "feat(routing): add min_turns/max_turns and metadata gte/lte comparators (#3169)",
+  "summary": "Adds min_turns/max_turns as native deterministic routing conditions on conversation depth and adds gte/lte numeric comparators to metadata conditions, plus a substantial Loom SDK release management overhaul (multi-release support, card schema version gating, and automatic latest-release discovery).",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The PR bundles two independent feature areas — routing conditions and Loom SDK management — the Loom changes are large architectural modifications that should have been reviewed separately, and the /v1/routing/validate endpoint with min_turns/max_turns and metadata gte/lte comparators has never been exercised by a human."
+}
