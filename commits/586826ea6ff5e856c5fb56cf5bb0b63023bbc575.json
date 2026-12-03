@@ -1,0 +1,47 @@
+{
+  "author": "@jeremyfowers",
+  "branch": "release-v2026.50",
+  "bucket": "v2026.50",
+  "cherry_picked_from": "8277ec379ea862fbc991d0a82f6ffb932fb53d44",
+  "commit_sha": "586826ea6ff5e856c5fb56cf5bb0b63023bbc575",
+  "committed_at": "2026-12-03T10:40:43-05:00",
+  "evidence": {
+    "api_compatibility": "No breaking API change in the conventional sense. The card-format pin (rejecting schema_version > 1) changes behavior for models whose cards have moved ahead, but the code falls back to older SDK tags before giving up — it does not silently ignore the format. The uninstall command deletes all SDK releases at once, which is new behavior but not breaking. The removal of `loom` and its checksums from `backend_versions.json` changes the config file for users who reference it, but there is no documented contract on its contents that external tooling depends on.",
+    "documentation": "docs/guide/cli.md was updated with a two-version example showing SDK 0.2.0 → 0.3.0 on update. The commit message body explains the per-card SDK design. However, the PR body's description of the SDK fallback order is slightly inaccurate (see review evidence). No separate release-notes entry was added by the PR itself; release documentation should be built from the commit message and PR body.",
+    "manual_release_testing": "This commit ships significant user-visible behavior: per-model SDK installation, the `backends install loom:hrx` command taking the newest release, the card-format fallback mechanism, and updated ModelScope mirror coverage. CI passes but does not exercise a real Loom model through these paths. Two new tests: one gated by platform (x86_64 only, #if defined), one covering the mirror tool. The actual model-load-and-run path for multiple Loom models on different SDKs needs manual verification. The PR author's local test notes (Qwen2.5-0.5B on 0.2.0 + Qwen3-0.6B on 0.3.0 in one server) are not sufficient evidence of release readiness without a tester exercising the same on the release candidate.",
+    "post_approval_commits": "None. The original PR had 7 commits; no commits were added after @danielholanda's approval (2026-12-02T21:05:23Z). The last two commits (c83b45cc on 2026-12-02) addressed the ModelScope bug and RC issue raised in review, and were re-reviewed/merged. This cherry-pick (586826ea) is a clean copy of the already-merged tip commit to release-v2026.50.",
+    "review": "PR #4312 received substantive human review from @danielholanda, who caught the ModelScope install bug (fixed in commit c83b45cc), flagged the RC-avoidance concern for `fetch_latest_github_tag` (fixed in the same commit), and noted the disk-space accumulation question (author deferred as a future follow-up). CodeRabbit posted functional-correctness suggestions; the author addressed the ModelScope and RC items. No AI-generated review comment was substantive enough to merit a shout out. The review applied the project philosophy of agility and user-error-is-a-bug: the per-card SDK design removes a maintenance burden and keeps models running on newer SDKs automatically. However, the PR body has a minor inaccuracy in the SDK fallback order description (the actual code checks config['sdk'] → generator/hrx_loom → versions/package/hrx_loom → info sources → 0.1.0), which should be corrected before release.",
+    "security": "SDK wheels are downloaded and verified against checksums: GitHub's published SHA-256 digests on GitHub, or the mirror's assets.json on ModelScope. The `published_sha256` function fetches release metadata and extracts digests. SDK version and tag strings are validated with `safe()` — alphanumeric characters only, no path traversal characters, no leading dots. The `is_repo_id_char` predicate further restricts characters. The ModelScope mirror now copies all SDK releases, which expands the attack surface slightly but the checksum verification mitigates risk. No suspicious supply-chain or code-execution patterns found.",
+    "tests": "New tests in test/cpp/test_loom_contract.cpp: check_sdk_release() covers the SDK fallback chain, config precedence, version validation, and rejection of unsafe pins. check_card_format() validates schema_version bounds and unsupported cards. check_latest_sdk() is a platform-gated test that mocks GitHub API and ModelScope responses to verify RC filtering, draft/prerelease skipping, and checksummed-wheel selection across pages. test_modelscope_mirror.py gains test_every_loom_release_is_mirrored(). No existing tests appear weakened or deleted; the LoomContractTest and InstallAtomicityTest were listed by the author as passing."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 272.9,
+  "maintainer_todos": [
+    {
+      "text": "Load a Loom model on this release candidate and confirm it installs the SDK release its card names (check the Loom SDK version that lemond uses). Then load a second Loom model whose card names a different SDK release and confirm both models run in the same server session."
+    },
+    {
+      "text": "Run `lemonade backends install loom:hrx` and confirm it installs the newest stable Loom SDK release (not a release candidate). Verify it skips rc tags, drafts, and marked prereleases."
+    },
+    {
+      "text": "Fetch a Loom model whose card format is newer than schema_version 1 (if one exists), confirm Lemonade searches SDK tags and finds a supported one, or if no supported tag exists, confirm the error message mentions the card format is newer."
+    },
+    {
+      "text": "Run `lemonade update-models <loom-model> --wait` and confirm the update picks up a newer SDK when the model's card references it."
+    }
+  ],
+  "merge_date": "2026-12-02T22:46:02Z",
+  "pr_number": 4312,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-03T15:47:38+00:00",
+  "reviewers": [
+    "@danielholanda"
+  ],
+  "sha": "586826ea6ff5e856c5fb56cf5bb0b63023bbc575",
+  "shout_outs": [],
+  "subject": "Load each Loom model with its published SDK release (#4312)",
+  "summary": "Drop Lemonade's built-in Loom SDK pin and checksums; each Loom model now installs the SDK release its card names (from sdk pin, generator/hrx_loom, versions/package/hrx_loom, or sources pins, with 0.1.0 as the final fallback), Lemonade pins only the card format (schema_version 1) and falls back to older SDK tags when the default branch card is too new, and the ModelScope mirror copies every ROCm/hrx-system release with checksums verified against GitHub digests or the mirror's assets.json.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The commit is a cherry-pick of an already-reviewed PR with no post-approval commits, but it ships significant user-visible behavior changes that should be manually tested before release."
+}
