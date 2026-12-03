@@ -1,0 +1,381 @@
+{
+  "branch": "release-v2026.50",
+  "break_rulings": [
+    {
+      "breaks": [
+        "Setting vllm.rocm_bin to an old lemonade-sdk/vllm-rocm release tag (e.g. vllm0.20.1-rocm7.12.0-gfx1151) now throws a runtime error on upgrade; set vllm.rocm_bin to builtin to restore the backend."
+      ],
+      "id": "5cdbdf6",
+      "why": "Existing configs that pinned an old release tag fail to load the backend after upgrading."
+    },
+    {
+      "breaks": [],
+      "id": "b3a2dff",
+      "why": "The span keys dropped (cpu_cache_usage_factor, num_requests_swapped) only existed in the vLLM V0 engine and no released vLLM version exports them, so no existing setup will miss them."
+    },
+    {
+      "breaks": [],
+      "id": "dfecb75",
+      "why": "This is an internal auto-context calculation change; no CLI flag, config value, API endpoint, or persistence format is altered."
+    },
+    {
+      "breaks": [],
+      "id": "8b48e29",
+      "why": "Container image pins are internal data; no API, config, CLI, or protocol is affected."
+    },
+    {
+      "breaks": [],
+      "id": "1a96d2a",
+      "why": "Tightening the image route guard to reject mesh models fixes a pre-existing confusion point where mesh models would reach image endpoints and produce confusing errors; no documented API changes."
+    },
+    {
+      "breaks": [],
+      "id": "00017c5",
+      "why": "Adds max_model_len as a context-window fallback only when all existing keys yield no value; existing providers see no behavior change."
+    },
+    {
+      "breaks": [],
+      "id": "c71f922",
+      "why": "telemetry.usage_log is a new opt-in config section (disabled by default) and /health adds new non-breaking fields."
+    },
+    {
+      "breaks": [],
+      "id": "278c2e2",
+      "why": "The response schema is unchanged — only the ordering of the gpus array changes from VRAM-first to discovery order."
+    },
+    {
+      "breaks": [],
+      "id": "baf2515",
+      "why": "The cgroup cap takes the minimum of the existing estimate and the new cgroup value, so the budget is never worse than before."
+    },
+    {
+      "breaks": [],
+      "id": "586826e",
+      "why": "The built-in Loom SDK pin was removed but per-model SDK installation provides equivalent or better functionality, and there is no documented contract on backend_versions.json contents."
+    }
+  ],
+  "breaking_changes": [
+    "Setting vllm.rocm_bin to an old lemonade-sdk/vllm-rocm release tag (e.g. vllm0.20.1-rocm7.12.0-gfx1151) now throws a runtime error on upgrade; set vllm.rocm_bin to builtin to restore the backend."
+  ],
+  "bucket": "v2026.50",
+  "candidate_issues": [],
+  "checklist": [
+    {
+      "author": "@sreeram-11",
+      "commit": "5cdbdf6d270f5a35e5bede52f4926d0a64bfbb22",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4270,
+      "priority": "P0",
+      "text": "Install the release candidate on a ROCm Linux host with a supported GPU (gfx1151 or gfx942), run the quickstart to load a vLLM model, and confirm the ~10 GB bundle downloads from AMD's CDN, extracts to the bin directory, and inference returns output."
+    },
+    {
+      "author": "@sreeram-11",
+      "commit": "5cdbdf6d270f5a35e5bede52f4926d0a64bfbb22",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4270,
+      "priority": "P0",
+      "text": "Run `lemond config set vllm.rocm_bin \"builtin\"` on an existing installation that previously had an old lemonade-sdk/vllm-rocm tag pinned, restart, and confirm the server no longer errors when the backend is loaded."
+    },
+    {
+      "author": "@meghsat",
+      "commit": "dfecb75155f9190093d438f278c1fae1644d288f",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4273,
+      "priority": "P0",
+      "text": "On an AMD iGPU system with the ROCm backend and auto context size, load a model and confirm the system does not run out of memory (swap exhaustion or crash), which would indicate the pre-existing combined heap budget for unified pools is overestimating available capacity."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "68ec57c2b7533ebd03a90759b808630cb83ef793",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4292,
+      "priority": "P0",
+      "text": "Start a server with a TheNoise GPU model and run image generation with a prompt; confirm a PNG image is returned. Repeat for image editing with a reference image. Confirm the /jobs/text2image, /jobs/edit, and /jobs/mesh endpoints all work."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "6866c959951234a5aa361865efae42420c5b9e7e",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4262,
+      "priority": "P0",
+      "text": "Start the server with a video-capable model (Wan2.2-TI2V-5B or similar with the image-to-video label), call lemonade_generate_video with a prompt and an image, poll lemonade_get_video until completed, and confirm the output clip is a valid video file."
+    },
+    {
+      "author": "@hunhoffe",
+      "commit": "baf2515c040bc673d43b6becddf99bac13afbfca",
+      "platforms": [
+        "Docker"
+      ],
+      "pr_number": 4303,
+      "priority": "P0",
+      "text": "Start lemonade inside a container with --memory=3g, load a GGUF with ctx_size -1, and confirm the resolved context size is reasonable (not 40960) and the server loads without OOM."
+    },
+    {
+      "author": "@jeremyfowers",
+      "commit": "586826ea6ff5e856c5fb56cf5bb0b63023bbc575",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4312,
+      "priority": "P0",
+      "text": "Load a Loom model on this release candidate and confirm it installs the SDK release its card names (check the Loom SDK version that lemond uses). Then load a second Loom model whose card names a different SDK release and confirm both models run in the same server session."
+    },
+    {
+      "author": "@mikemikimike",
+      "commit": "a7e443476560b30b95a0ce0455235df7dcac13e2",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4199,
+      "priority": "P1",
+      "text": "Call POST /api/v1/routing/validate with an unregistered policy that uses an LLM judge model backed by a cloud provider, confirm the judge runs and selects a route, then call GET /health and confirm the judge model is not listed among loaded models."
+    },
+    {
+      "author": "@sunilmehta-si",
+      "commit": "b3a2dff524b278f413b795e0202f224440d07186",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4239,
+      "priority": "P1",
+      "text": "Start Lemonade with a vLLM backend and run a generation request; confirm the trace span includes llm.vllm.gpu_cache_usage_factor with a value in the 0-1 range and llm.vllm.num_requests_waiting is present, and that no cpu_cache_usage_factor or num_requests_swapped keys appear."
+    },
+    {
+      "author": "@meghsat",
+      "commit": "dfecb75155f9190093d438f278c1fae1644d288f",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4273,
+      "priority": "P1",
+      "text": "On an AMD iGPU system with the Vulkan or nathanw backend and auto context size (ctx_size=-1), load a large model and confirm the context size reflects the combined dedicated and shared memory budget, producing a significantly larger context than the previous release which used only OS-visible RAM."
+    },
+    {
+      "author": "@zaneni6",
+      "commit": "a2d1a0399d54515169db424dd49db0e18e9b4e7f",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4275,
+      "priority": "P1",
+      "text": "Install FLM v1.0.14 on an NPU and run an R2T2 ASR model through `lemonade backends`; confirm the model starts as ASR (not chat) and transcribes audio correctly."
+    },
+    {
+      "author": "@zaneni6",
+      "commit": "a2d1a0399d54515169db424dd49db0e18e9b4e7f",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4275,
+      "priority": "P1",
+      "text": "Run `lemonade backends` and confirm the FLM backend reports version v1.0.14 and an FLM chat model loads normally."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "2f426d9779c40ee79cf29a9af2ec592069f65ff9",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 3935,
+      "priority": "P1",
+      "text": "Start the server with the Trellis 3D backend loaded, submit a 3D generation request with an image, and then stop or crash the trellis process mid-stream; confirm the SSE stream returns a retryable reset error that a client can catch and re-submit."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "1a96d2a048d45b9092bf6939a68635a94ca731c6",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4278,
+      "priority": "P1",
+      "text": "Start the server with the Hunyuan3D-2.1 mesh model loaded and POST to /api/v1/images/generations with a prompt; confirm the response is HTTP 500 with error type \"invalid_request\" and a message containing \"is a mesh model, not an image model\"."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "e048c8a1688681171ccead0add06a179fd59c79d",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4148,
+      "priority": "P1",
+      "text": "In the GUI, open a model that has the same checkpoint in both sd-cpp and thenoise engines and confirm the Inference Engine button group appears in the detail header with both engine labels, then click the thenoise button to switch the selected model to the thenoise variant without loading it."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "e048c8a1688681171ccead0add06a179fd59c79d",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4148,
+      "priority": "P1",
+      "text": "In the GUI, open a downloaded built-in image model, go to the Configuration tab's Load settings, click Add engine variant, verify the form is pre-filled with that model's info, change the engine to a different one, give it a unique name, and save to create a new custom variant, then confirm both variants appear in the model list grouped under an Engine variants heading."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "e048c8a1688681171ccead0add06a179fd59c79d",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4148,
+      "priority": "P1",
+      "text": "In the GUI, select a custom model that was created from a built-in, go to its Configuration tab and use Restore Built-in, then confirm the model reverts to its original built-in definition and the saved custom context size is no longer applied on load."
+    },
+    {
+      "author": "@mike2307",
+      "commit": "b0051337e274f2fc759786d26045cf1ae5f10039",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4290,
+      "priority": "P1",
+      "text": "Start the server with a cloud model (DownloadPolicy::None) and confirm that GET /v1/models/{id} returns the max_context_window and context_length fields after the first load."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "68ec57c2b7533ebd03a90759b808630cb83ef793",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4292,
+      "priority": "P1",
+      "text": "Set the server's TheNoise job queue to full (if possible via config or a rapid burst of concurrent requests) and submit an image generation request; confirm the response is HTTP 429 with the error indicating backend overload."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "6866c959951234a5aa361865efae42420c5b9e7e",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4262,
+      "priority": "P1",
+      "text": "Call POST /videos with an image-only request (no text prompt) and confirm the server generates a video using the default prompt 'Animate the image.' instead of rejecting the request."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "6866c959951234a5aa361865efae42420c5b9e7e",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4262,
+      "priority": "P1",
+      "text": "Call POST /videos with an image on a model that lacks the image-to-video label and confirm the server returns a 400 error immediately without queuing a long job."
+    },
+    {
+      "author": "@ramkrishna2910",
+      "commit": "c71f9227f2322f1463f38e8e40c3446aa82ba044",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 3704,
+      "priority": "P1",
+      "text": "Run a streaming and non-streaming request against a vLLM backend and confirm the usage log records token counts, TTFT, and decode speed."
+    },
+    {
+      "author": "@ramkrishna2910",
+      "commit": "0e5acfc7b9d147bf7f7fda0cc611ed226ebe3a5c",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4315,
+      "priority": "P1",
+      "text": "Start Lemonade with a llama.cpp backend that emits a colliding device label on /metrics and confirm the GET /metrics response no longer contains duplicate device labels — before the fix the sample line contained both exported_device and device; after it contains exported_device for the backend value and device only for Lemonade's own label."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "278c2e26cee611cbeb8bf0247a0471f8012b9054",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4089,
+      "priority": "P1",
+      "text": "Start the server on a system with two or more GPUs and call GET /api/system/stats to verify the gpus array lists devices in discovery order rather than by VRAM capacity, and that the primary_gpu_id matches the first element."
+    },
+    {
+      "author": "@hunhoffe",
+      "commit": "baf2515c040bc673d43b6becddf99bac13afbfca",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4303,
+      "priority": "P1",
+      "text": "Start lemonade on Linux with a discrete GPU (no unified memory), load a model, and confirm the GPU context budget is unchanged — the cgroup cap should not shrink GPU KV cache."
+    },
+    {
+      "author": "@jeremyfowers",
+      "commit": "586826ea6ff5e856c5fb56cf5bb0b63023bbc575",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4312,
+      "priority": "P1",
+      "text": "Run `lemonade backends install loom:hrx` and confirm it installs the newest stable Loom SDK release (not a release candidate). Verify it skips rc tags, drafts, and marked prereleases."
+    },
+    {
+      "author": "@jeremyfowers",
+      "commit": "586826ea6ff5e856c5fb56cf5bb0b63023bbc575",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4312,
+      "priority": "P2",
+      "text": "Fetch a Loom model whose card format is newer than schema_version 1 (if one exists), confirm Lemonade searches SDK tags and finds a supported one, or if no supported tag exists, confirm the error message mentions the card format is newer."
+    },
+    {
+      "author": "@jeremyfowers",
+      "commit": "586826ea6ff5e856c5fb56cf5bb0b63023bbc575",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4312,
+      "priority": "P2",
+      "text": "Run `lemonade update-models <loom-model> --wait` and confirm the update picks up a newer SDK when the model's card references it."
+    }
+  ],
+  "commits_reviewed": 25,
+  "commits_unreviewed": 0,
+  "evidence": {
+    "blockers": "Three large new installation surfaces must be verified on real hardware: vLLM ROCm (~10 GB bundle from AMD CDN, gfx942/gfx950 support), TheNoise image/mesh generation (queued job API, 429 handling), and Loom per-model SDK installation. AMD iGPU auto-context must also be validated to avoid heap overestimation and system crashes.",
+    "breaking_changes": "The only breaking change shipped is the vLLM ROCm backend now rejecting old lemonade-sdk/vllm-rocm release tag pins (e.g. vllm0.20.1-rocm7.12.0-gfx1151) and requiring vllm.rocm_bin set to builtin instead. All other flagged changes either add new optional behavior, tighten existing guards, or correct internal calculations without altering documented contracts.",
+    "coverage": "The digest covers 25 commits across the v2026.49.0 to v2026.50 range. The vLLM ROCm installation path, TheNoise queued job API, image-to-video, Loom per-model SDK, GPU discovery ordering, container cgroup memory, and telemetry label rewriting are all within scope. No obvious gaps in the commit review coverage of the release body.",
+    "manual_testing": "Real hardware tests required: (1) ROCm Linux with gfx1151 or gfx942 for vLLM install-infer cycle, (2) NPU for FLM v1.0.14 and R2T2 ASR, (3) AMD iGPU for Vulkan/nathanw auto-context under both normal and OOM-risk conditions, (4) GPU-accelerated image/mesh generation on TheNoise, (5) image-to-video on a Wan2.2 model, (6) Docker container with --memory limit for cgroup-aware auto-tune, (7) Loom model load with SDK per-model resolution. vLLM telemetry spans and Prometheus label rewriting should also be exercised on live backends.",
+    "security": "Supply-chain verification is solid: vLLM ROCm bundle downloaded from AMD CDN with SHA-256 check, FLM assets checksummed from ModelScope, TheNoise artifacts pinned with SHA-256 digests, Loom SDK wheels verified against GitHub or mirror checksums. The usage log writes with mode 0600 on Unix and DACL on Windows. No new credential handling or external network calls beyond existing download paths."
+  },
+  "generation_seconds": 762.8,
+  "head_sha": "586826ea6ff5e856c5fb56cf5bb0b63023bbc575",
+  "is_hotfix": false,
+  "last_stable_tag": "",
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-03T16:00:26+00:00"
+}
