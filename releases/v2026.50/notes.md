@@ -12,4 +12,4 @@
 
 ### ⚠️ These notes are AI generated and will be revised by a human ⚠️
 
-- Setting `vllm.rocm_bin` to an old lemonade-sdk/vllm-rocm release tag now throws a runtime error on upgrade; set `vllm.rocm_bin` to `builtin` to restore the backend.
+- The `vllm.rocm_bin` config option no longer accepts old `lemonade-sdk/vllm-rocm` GitHub release tags; set it to `builtin` instead.
