@@ -1,0 +1,33 @@
+{
+  "author": "@itomek",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "297d51741b401289ed22d0f89f77b96ac33013de",
+  "committed_at": "2026-12-04T20:00:56+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking API changes. The change is internal to sd-cpp backend HTTP request forwarding. No CLI flags, config values, API endpoints, or persistence formats are affected. The global_timeout config note is documented as exempting sd-cpp image requests, which is a clarification rather than a new restriction.",
+    "documentation": "docs/guide/configuration/README.md updated to scope the global_timeout exemption to sd-cpp image generation, edit, and variation requests, and to note that connection timeouts and client disconnections can still stop them. docs/dev/testing.md updated to clarify that focused C++ backend tests should extend existing suites rather than adding new files. The testing table in the PR body documents the exact reproduction steps and results.",
+    "manual_release_testing": "The author manually verified the fix on three distinct machines and backends. The C++ unit tests exercise the timeout behavior at the SDServer layer but do not cover the cancel_on_disconnect guards on the three route handlers (images_edits.cpp, images_generations.cpp, images_variations.cpp) — removing those guards would not change the unit test result because the tests call SDServer directly. End-to-end coverage of the disconnect behavior would belong in test/server_sd.py per the testing guide.",
+    "post_approval_commits": "Four commits were merged: the core fix (kNoTimeout on the three sd-cpp image routes), the cancel_on_disconnect guards, test consolidation (renamed test_sdcpp_video_poll.cpp to test_sdcpp_backend.cpp and added the timeout regression test), and a docs clarification to scope the global_timeout exemption note to sd-cpp and correct the wording per CodeRabbit feedback. None of these post-approval changes alter the approved behavior, risk, or scope — they are cleanup and clarification addressing reviewer feedback.",
+    "review": "PR #4309 was reviewed and approved by @ramkrishna2910, who is listed in docs/dev/contribute.md as a maintainer with subject-area expertise in stable diffusion. He asked whether the new test warranted a separate file; the author consolidated it into the existing C++ suite. CodeRabbit (bot) raised inline comments on the test file naming and the docs wording — both addressed by the author. The review was substantive and focused.",
+    "security": "No security concerns. The change removes a timeout (kNoTimeout) for specific image routes, which is the intended fix. The cancel_on_disconnect guards mitigate the risk of worker threads being held indefinitely by abandoned clients, aligning image routes with the existing text route pattern. No credential handling, network calls beyond existing sd-cpp communication, or permission changes.",
+    "tests": "The PR adds a C++ unit test (test_sdcpp_backend.cpp, consolidated from test_sdcpp_video_poll.cpp) that creates a fake slow sd-cpp backend, sets a 1 s global timeout, and calls image_generations, image_edits, and image_variations — each taking 3 s — confirming they all complete past the global timeout. The author also provides a manual testing table showing successful image generation on Mac M3 Max (Metal), Strix Halo (Vulkan), and Strix Point (CPU) before and after the fix, plus a client disconnect test confirming the new guard releases the request at disconnect instead of waiting for backend completion. CI cpp-ci suite did not run locally (noted by author), but all merge-group CI checks passed."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 508.7,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-04T21:13:46Z",
+  "pr_number": 4309,
+  "range_start": "v2026.50.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-04T21:24:01+00:00",
+  "reviewers": [
+    "@ramkrishna2910"
+  ],
+  "sha": "297d51741b401289ed22d0f89f77b96ac33013de",
+  "shout_outs": [],
+  "subject": "fix(sd-cpp): stop image requests timing out at global_timeout (#4309)",
+  "summary": "Change sd-cpp image generation, edit, and variation HTTP requests to use HttpClient::kNoTimeout instead of 0 (which falls back to global_timeout of 600 s), and add cancel_on_disconnect guards to the three image routes so a dropped client does not hold an HTTP worker until generation finishes.",
+  "verdict": "Clean",
+  "verdict_reason": "A focused bug fix with substantive review by a maintainer with sd-cpp expertise, passing CI, and a regression test that proves the timeout behavior."
+}
