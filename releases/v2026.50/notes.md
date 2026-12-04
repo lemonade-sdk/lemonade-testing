@@ -1,6 +1,8 @@
 ## Headline
 
-- Qwen4 supported on Loom v0.3.0! Use it on Windows and Linux for Strix Halo and R9700.
+- Qwen4 supported on Loom and llama.cpp!
+- Strix Halo and R9700: for the fastest speeds, use Loom with `lemonade pull Qwen4-35B-A3B-Loom`
+- llama.cpp users on all platforms, use `lemonade pull Qwen4-35B-A3B-GGUF`
 - vLLM for AMD ROCm now supports Instinct MI300X and MI350 GPUs with AMD's portable device-all bundle.
 - TheNoise v0.17.0 adds 3D mesh generation with Hunyuan3D-2.1, exporting STL and OBJ formats.
 - MCP tools let external clients generate, retrieve, and cancel videos, and the video endpoint accepts a start image for image-to-video workflows.
