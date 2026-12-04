@@ -1,0 +1,45 @@
+{
+  "author": "@jeremyfowers",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "ddd944da04fac6c82402907ec2fe3639d07100da",
+  "committed_at": "2026-12-04T18:56:37+00:00",
+  "evidence": {
+    "api_compatibility": "Breaking potential: the MTP label now comes only from the registry entry, not from GGUF metadata. A user-registered Flash-Next GGUF with nextn_predict_layers that previously gained the mtp label via the llamacpp metadata pass will no longer draft with --speculative mtp unless the registry entry declares it. This may silently disable speculative decoding for existing user models. The argv refactor also changes the command-line structure — previously --speculative was always emitted with --draft; now it is emitted independently when speculative_mode is set, and --draft only adds the flag and path. This is an internal implementation change with no user-visible CLI difference, but the MTP label source change could break existing user setups that relied on GGUF-derived labels.",
+    "documentation": "The model entry in server_models.json includes all required fields (checkpoints, recipe, labels, size). The server_models.json is the project's model catalog and serves as the primary user-facing documentation for model availability. No release notes, Discord post, or separate changelog were examined in this review.",
+    "manual_release_testing": "No human was shown exercising the shipped changes end-to-end. The author ran the model locally on their own hardware (gfx1151), but this is the author on their own device, not a release-candidate test. The model entry in server_models.json is marked 'suggested', meaning it will appear in the catalog and be discoverable by users. The Gufo backend version was bumped from 0.37.0 to 0.40.0, and the MTP label detection changed from GGUF-scanning to registry-declaration — a behavior change that could silently affect user-registered models. These are user-reachable surfaces that should be validated before shipping.",
+    "post_approval_commits": "No commits were added after the first (and only) approval. The PR was merged through the merge queue as a single squash commit.",
+    "review": "Only one human reviewer (@bitgamma) engaged. They asked a single inline question about whether a comment was necessary (line 44 of gufo_server.cpp) and then approved with 'lgtm' at 2026-12-04T18:54:04Z, before the final commit landed. The review was lightweight — no substantive discussion of the MTP label behavior change or the argv refactor. According to contribute.md, @bitgamma is a subject-matter reviewer for new backends and new models, so the review coverage domain is appropriate. The author (@jeremyfowers) is also an admin maintainer with ownership of new backends and large new features, so the PR was handled by the right person.",
+    "security": "No security concerns. Dependency updates (Gufo 0.37.0 → 0.40.0 for Windows zip and ROCm image) include new SHA-256 checksums, which is standard practice. No network calls, credential handling, or code execution paths were introduced beyond the normal backend invocation. The CI workflow change only restores required gates, which is safer than the previous state.",
+    "tests": "The commit adds 42 lines of C++ unit tests in test/cpp/test_container_manager.cpp covering: (1) build_server_argv with mtp mode produces --speculative mtp without --mtp-model, (2) populate_metadata strips the mtp label from a GGUF that lacks a registry declaration but keeps it when the registry declares it, and (3) build_server_argv omits --speculative when speculative_mode is empty. The author also noted local testing on Strix Halo (gfx1151): Gufo 0.40.0 installed from the pinned digest, Qwen4-35B-A3B-Gufo pulled and loaded in ~14s. CI (C++ Server Build/Release, llama.cpp validation, stable-diffusion.cpp validation) all passed."
+  },
+  "fixes_prs": [
+    4356
+  ],
+  "generation_seconds": 182.7,
+  "maintainer_todos": [
+    {
+      "text": "Run `lemonade pull Qwen4-35B-A3B-Gufo` on a ROCm system and confirm the model loads with `--backend gufo:rocm`, produces text output, and the MTP head is used (check logs or timing for speculative decoding)."
+    },
+    {
+      "text": "Verify that a user-registered GGUF with `nextn_predict_layers` in its metadata does not get the mtp label in Gufo — start a Gufo backend with a Flash-Next GGUF and confirm it requires `--mtp-model` to draft."
+    },
+    {
+      "text": "Start the server with Gufo v0.40.0 and confirm the Windows zip and ROCm image digest are the v0.40.0 versions shown in backend_versions.json, not the previous v0.37.0."
+    }
+  ],
+  "merge_date": "2026-12-04T20:18:58Z",
+  "pr_number": 4368,
+  "range_start": "v2026.50.4",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-04T20:23:52+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "ddd944da04fac6c82402907ec2fe3639d07100da",
+  "shout_outs": [],
+  "subject": "Gufo v0.40.0 with Qwen4-35B-A3B on its own MTP head; re-gate Devlab backend jobs (#4368)",
+  "summary": "Pins Gufo to v0.40.0 for Windows and ROCm, adds Qwen4-35B-A3B-Gufo to the model catalog with its own MTP head (no separate draft file), changes Gufo to read the mtp label from the registry rather than GGUF metadata, and restores test-container-backends and test-exe-devlab-backends to the backends-gate merge requirements.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "All changes ship user-visible behavior — a new model in the catalog, a backend version bump, and a behavior change in how the Gufo backend detects MTP models — yet no evidence exists that anyone other than the author exercised the Gufo code paths on their own hardware."
+}
