@@ -3,72 +3,69 @@
   "break_rulings": [
     {
       "breaks": [
-        "Setting vllm.rocm_bin to an old lemonade-sdk/vllm-rocm release tag (e.g. vllm0.20.1-rocm7.12.0-gfx1151) now throws a runtime error; set it to builtin instead."
+        "Setting vllm.rocm_bin to an old lemonade-sdk/vllm-rocm release tag (e.g. vllm0.20.1-rocm7.12.0-gfx1151) now throws a runtime error at startup; set it to builtin instead to use the new AMD device-all bundles."
       ],
       "id": "5cdbdf6",
-      "why": "Existing configs with the old tag pin fail on upgrade."
+      "why": "Existing configs that pin the old GitHub release tag fail on upgrade instead of loading the backend."
     },
     {
       "breaks": [],
       "id": "b3a2dff",
-      "why": "The span attribute key llm.vllm.gpu_cache_usage_factor is unchanged; the dropped keys never existed in vLLM anyway."
+      "why": "The span attribute keys are unchanged; dropped keys (cpu_cache_usage_factor, num_requests_swapped) only existed in the V0 engine and no vLLM release exports them."
     },
     {
       "breaks": [],
       "id": "dfecb75",
-      "why": "This is an internal memory estimation change for auto context size (ctx_size=-1) with no external contract."
+      "why": "This is an internal auto context size calculation change with no config, CLI, API, or persistence format change."
     },
     {
       "breaks": [],
       "id": "8b48e29",
-      "why": "Data-only checksum update for the thenoise backend in backend_versions.json; no API, CLI, or config affected."
+      "why": "This is a bug fix that prevents stale telemetry data; no user-facing contract changes."
     },
     {
       "breaks": [],
       "id": "1a96d2a",
-      "why": "The image route guard tightening for mesh models is a bug fix, not a breaking change; existing setups never loaded a mesh model to an image route intentionally."
+      "why": "Tightening image route guards to reject mesh models is a bug fix; existing setups that loaded a mesh model would have received confusing errors or crashes anyway."
     },
     {
       "breaks": [],
       "id": "00017c5",
-      "why": "Adds max_model_len as a fallback only when all existing context keys yield no value; existing providers see no change."
+      "why": "Adding max_model_len as a fallback context-window source is additive; existing providers that set context_length see no behavior change."
     },
     {
       "breaks": [],
       "id": "c71f922",
-      "why": "telemetry.usage_log is opt-in and disabled by default; /health gains new fields but existing clients ignore unknown fields."
+      "why": "Opt-in config section telemetry.usage_log is disabled by default; the name telemetry.file existed only on the PR branch, no release shipped it."
     },
     {
       "breaks": [],
       "id": "278c2e2",
-      "why": "The gpus array ordering changed to discovery order, but the response schema and field types are unchanged."
+      "why": "The response schema (fields, types) is unchanged; the ordering change from VRAM to discovery order is a behavioral correction for the multi-GPU monitor."
     },
     {
       "breaks": [],
       "id": "baf2515",
-      "why": "The cgroup v2 memory cap only tightens the auto-tune budget; when no limit exists the prior estimate is unchanged, and non-cgroup Linux or non-Linux systems are unaffected."
+      "why": "Tightening auto-tune to respect cgroup limits only affects containerized setups and prevents OOM rather than breaking them."
     },
     {
       "breaks": [],
       "id": "586826e",
-      "why": "Per-model SDK installation replaces a global pin; the uninstall command deletes all SDK releases at once but there is no documented contract on backend_versions.json contents."
-    },
-    {
-      "breaks": [
-        "The NVIDIA driver minimum for managed llama.cpp:cuda builds rose to R580; systems with R575 or older will be blocked from running the managed CUDA backend."
-      ],
-      "id": "96405b8",
-      "why": "The default CUDA binary switched to CUDA 13.x, which requires R580."
+      "why": "Per-model SDK installation is additive; removing the loom entry from backend_versions.json only affects setups that directly reference it."
     },
     {
       "breaks": [],
       "id": "1ee8612",
-      "why": "Adds new model entries and updates backend version pins; the CI gate change affects maintainer workflow only, not end users."
+      "why": "New model entries and backend pin updates are additive; no config, API, or file format changes."
+    },
+    {
+      "breaks": [],
+      "id": "1eddc31",
+      "why": "Corrected checksums in backend_versions.json fix what was broken; the new CI workflow applies only to maintainer tooling."
     }
   ],
   "breaking_changes": [
-    "Setting vllm.rocm_bin to an old lemonade-sdk/vllm-rocm release tag (e.g. vllm0.20.1-rocm7.12.0-gfx1151) now throws a runtime error; set it to builtin instead.",
-    "The NVIDIA driver minimum for managed llama.cpp:cuda builds rose to R580; systems with R575 or older will be blocked from running the managed CUDA backend."
+    "Setting vllm.rocm_bin to an old lemonade-sdk/vllm-rocm release tag (e.g. vllm0.20.1-rocm7.12.0-gfx1151) now throws a runtime error at startup; set it to builtin instead to use the new AMD device-all bundles."
   ],
   "bucket": "v2026.50",
   "candidate_issues": [],
@@ -79,16 +76,6 @@
       "platforms": [
         "Fedora",
         "Debian"
-      ],
-      "pr_number": 4270,
-      "priority": "P0",
-      "text": "Install the release candidate on a ROCm Linux host with a supported GPU (gfx1151 or gfx942), run the quickstart to load a vLLM model, and confirm the ~10 GB bundle downloads from AMD's CDN, extracts to the bin directory, and inference returns output."
-    },
-    {
-      "author": "@sreeram-11",
-      "commit": "5cdbdf6d270f5a35e5bede52f4926d0a64bfbb22",
-      "platforms": [
-        "all"
       ],
       "pr_number": 4270,
       "priority": "P0",
@@ -106,12 +93,23 @@
       "text": "On an AMD iGPU system with the Vulkan or nathanw backend and auto context size (ctx_size=-1), load a large model and confirm the context size reflects the combined dedicated and shared memory budget, producing a significantly larger context than the previous release which used only OS-visible RAM."
     },
     {
+      "author": "@meghsat",
+      "commit": "dfecb75155f9190093d438f278c1fae1644d288f",
+      "platforms": [
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4273,
+      "priority": "P0",
+      "text": "On an AMD iGPU system with the ROCm backend and auto context size, load a model and confirm the system does not run out of memory (swap exhaustion or crash), which would indicate the pre-existing combined heap budget for unified pools is overestimating available capacity."
+    },
+    {
       "author": "@fl0rianr",
       "commit": "68ec57c2b7533ebd03a90759b808630cb83ef793",
       "platforms": [
+        "Windows",
         "Ubuntu PPA",
         "Snap",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -123,9 +121,9 @@
       "author": "@fl0rianr",
       "commit": "6866c959951234a5aa361865efae42420c5b9e7e",
       "platforms": [
+        "Windows",
         "Ubuntu PPA",
         "Snap",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -154,6 +152,27 @@
       "text": "Load a Loom model on this release candidate and confirm it installs the SDK release its card names (check the Loom SDK version that lemond uses). Then load a second Loom model whose card names a different SDK release and confirm both models run in the same server session."
     },
     {
+      "author": "@sawansri",
+      "commit": "1ee8612cb358d7708243d6c20329f04a54f67a34",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4356,
+      "priority": "P0",
+      "text": "Verify that the updated llamacpp pins (b12973 / b1397) resolve correctly and the backends start without errors — the CodeRabbit review noted checksum entries for the new pins are missing in backend_versions.json, which may block installs from ModelScope."
+    },
+    {
+      "author": "@sreeram-11",
+      "commit": "5cdbdf6d270f5a35e5bede52f4926d0a64bfbb22",
+      "platforms": [
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4270,
+      "priority": "P1",
+      "text": "Install the release candidate on a ROCm Linux host with a supported GPU (gfx1151 or gfx942), run the quickstart to load a vLLM model, and confirm the ~10 GB bundle downloads from AMD's CDN, extracts to the bin directory, and inference returns output."
+    },
+    {
       "author": "@mikemikimike",
       "commit": "a7e443476560b30b95a0ce0455235df7dcac13e2",
       "platforms": [
@@ -173,17 +192,6 @@
       "pr_number": 4239,
       "priority": "P1",
       "text": "Start Lemonade with a vLLM backend and run a generation request; confirm the trace span includes llm.vllm.gpu_cache_usage_factor with a value in the 0-1 range and llm.vllm.num_requests_waiting is present, and that no cpu_cache_usage_factor or num_requests_swapped keys appear."
-    },
-    {
-      "author": "@meghsat",
-      "commit": "dfecb75155f9190093d438f278c1fae1644d288f",
-      "platforms": [
-        "Fedora",
-        "Debian"
-      ],
-      "pr_number": 4273,
-      "priority": "P1",
-      "text": "On an AMD iGPU system with the ROCm backend and auto context size, load a model and confirm the system does not run out of memory (swap exhaustion or crash), which would indicate the pre-existing combined heap budget for unified pools is overestimating available capacity."
     },
     {
       "author": "@zaneni6",
@@ -219,7 +227,11 @@
       "author": "@fl0rianr",
       "commit": "e048c8a1688681171ccead0add06a179fd59c79d",
       "platforms": [
-        "all"
+        "Windows",
+        "Ubuntu PPA",
+        "Snap",
+        "Fedora",
+        "Debian"
       ],
       "pr_number": 4148,
       "priority": "P1",
@@ -229,7 +241,11 @@
       "author": "@fl0rianr",
       "commit": "e048c8a1688681171ccead0add06a179fd59c79d",
       "platforms": [
-        "all"
+        "Windows",
+        "Ubuntu PPA",
+        "Snap",
+        "Fedora",
+        "Debian"
       ],
       "pr_number": 4148,
       "priority": "P1",
@@ -239,7 +255,11 @@
       "author": "@fl0rianr",
       "commit": "e048c8a1688681171ccead0add06a179fd59c79d",
       "platforms": [
-        "all"
+        "Windows",
+        "Ubuntu PPA",
+        "Snap",
+        "Fedora",
+        "Debian"
       ],
       "pr_number": 4148,
       "priority": "P1",
@@ -259,9 +279,9 @@
       "author": "@fl0rianr",
       "commit": "68ec57c2b7533ebd03a90759b808630cb83ef793",
       "platforms": [
+        "Windows",
         "Ubuntu PPA",
         "Snap",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -273,9 +293,9 @@
       "author": "@fl0rianr",
       "commit": "6866c959951234a5aa361865efae42420c5b9e7e",
       "platforms": [
+        "Windows",
         "Ubuntu PPA",
         "Snap",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -287,9 +307,9 @@
       "author": "@fl0rianr",
       "commit": "6866c959951234a5aa361865efae42420c5b9e7e",
       "platforms": [
+        "Windows",
         "Ubuntu PPA",
         "Snap",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -301,7 +321,8 @@
       "author": "@ramkrishna2910",
       "commit": "c71f9227f2322f1463f38e8e40c3446aa82ba044",
       "platforms": [
-        "all"
+        "Fedora",
+        "Debian"
       ],
       "pr_number": 3704,
       "priority": "P1",
@@ -321,7 +342,11 @@
       "author": "@fl0rianr",
       "commit": "278c2e26cee611cbeb8bf0247a0471f8012b9054",
       "platforms": [
-        "all"
+        "Windows",
+        "Ubuntu PPA",
+        "Snap",
+        "Fedora",
+        "Debian"
       ],
       "pr_number": 4089,
       "priority": "P1",
@@ -331,6 +356,8 @@
       "author": "@hunhoffe",
       "commit": "baf2515c040bc673d43b6becddf99bac13afbfca",
       "platforms": [
+        "Ubuntu PPA",
+        "Snap",
         "Docker",
         "Fedora",
         "Debian"
@@ -396,16 +423,6 @@
       "text": "Run lemmade pull and serve Qwen4-35B-A3B-Loom on the loom backend and confirm chat, tool calling, and vision prompts produce expected responses."
     },
     {
-      "author": "@sawansri",
-      "commit": "1ee8612cb358d7708243d6c20329f04a54f67a34",
-      "platforms": [
-        "all"
-      ],
-      "pr_number": 4356,
-      "priority": "P1",
-      "text": "Verify that the updated llamacpp pins (b12973 / b1397) resolve correctly and the backends start without errors — the CodeRabbit review noted checksum entries for the new pins are missing in backend_versions.json, which may block installs from ModelScope."
-    },
-    {
       "author": "@zaneni6",
       "commit": "a2d1a0399d54515169db424dd49db0e18e9b4e7f",
       "platforms": [
@@ -446,20 +463,20 @@
       "text": "Confirm the CI gate change did not accidentally unblock other required jobs — open the Inference backend tests status page and verify the remaining jobs in the needs list still block the gate."
     }
   ],
-  "commits_reviewed": 27,
+  "commits_reviewed": 28,
   "commits_unreviewed": 0,
   "evidence": {
-    "blockers": "The vLLM ROCm bundle now downloads from AMD's CDN instead of GitHub — a large, new installation surface requiring manual hardware testing. The ROCm heap budget estimation for unified pools may overestimate capacity and cause crashes on AMD iGPUs. The NVIDIA driver minimum for managed CUDA builds rose to R580, blocking older systems. Loom's per-model SDK installation is a significant behavioral change that needs end-to-end model-load testing. The TheNoise queued job API and image-to-video generation are major new surfaces that must be exercised on GPU hardware before shipping.",
-    "breaking_changes": "The vllm.rocm_bin config key no longer accepts old lemonade-sdk/vllm-rocm release tags; set it to builtin. The NVIDIA driver minimum for managed CUDA builds rose to R580, blocking R575 and older.",
-    "coverage": "All 27 commits in the digest were reviewed. Every to-do across all 34 rated items has a priority. Coverage is complete.",
-    "manual_testing": "ROCm Linux hosts with supported GPUs (gfx1151 or gfx942) must exercise the full vLLM bundle download-extract-infer cycle. AMD iGPU systems must verify both Vulkan/nathanw context size improvement and ROCm no-oom behavior. A system with two NVIDIA GPUs of different compute capabilities must confirm sm_all installation and UUID selection. The TheNoise queued job API needs GPU-end image generation, editing, and 429 overload testing. Loom models must be loaded to verify per-card SDK installation across multiple models in one session. The container memory cgroup fix needs testing with --memory limits.",
-    "security": "The vLLM ROCm bundle downloads from rocm.frameworks-nightlies.amd.com with SHA-256 verification — acceptable supply-chain practice. TheNoise and FLM backend checksums are verified at download time. The usage log writes with mode 0600 and protects against symlinks/hardlinks. No credential handling or suspicious code paths observed."
+    "blockers": "ModelScope installs are broken without the checksum fix in 1ee8612/1eddc31 (P0) — llama.cpp b12973 has no checksums for ModelScope users. AMD iGPU auto context size must be validated on real hardware before shipping (P0) — overestimation could crash systems. The vllm.rocm_bin migration path (5cdbdf6-2) must be verified so existing configs don't fail at startup.",
+    "breaking_changes": "The only breaking change is vllm.rocm_bin pinned to an old lemonade-sdk/vllm-rocm tag now throwing a runtime error; users must set it to builtin. NVIDIA driver minimum for managed llama.cpp:cuda builds increased from 575 to 580 (affects users on older drivers upgrading from v2026.49.0).",
+    "coverage": "All 28 commits in the range are covered. The digest includes the full set from 5cdbdf6 through 1eddc31, spanning ROCm backend changes, Loom SDK per-card installation, CUDA sm_all and GPU UUID support, image/video generation features, routing validation, telemetry fixes, and checksum corrections.",
+    "manual_testing": "AMD iGPU systems with Vulkan/nathanw/ROCm backends need manual context size verification — the new combined memory budget calculation has not been exercised on release candidate hardware. The noise image/video generation queues need GPU hardware testing. vLLM telemetry spans need verification against a live vLLM backend. Multi-GPU system stats ordering needs verification on hardware with 2+ GPUs.",
+    "security": "Download sources changed: vLLM ROCm bundle now from rocm.frameworks-nightlies.amd.com (SHA-256 verified). FLM assets now have ModelScope SHA-256 checksums. TheNoise 0.17.0 assets have checksums. All new download verification is positive supply-chain practice. No suspicious code, credential handling, or network calls outside intended paths."
   },
-  "generation_seconds": 715.5,
-  "head_sha": "1ee8612cb358d7708243d6c20329f04a54f67a34",
+  "generation_seconds": 183.1,
+  "head_sha": "1eddc31860738d0c34c382905d2fbf8cfb23408b",
   "is_hotfix": true,
-  "last_stable_tag": "v2026.50.2",
+  "last_stable_tag": "v2026.50.3",
   "range_start": "v2026.49.0",
   "repo": "lemonade-sdk/lemonade",
-  "reviewed_at": "2026-12-04T14:19:45+00:00"
+  "reviewed_at": "2026-12-04T17:19:07+00:00"
 }
