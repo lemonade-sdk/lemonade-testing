@@ -1,0 +1,53 @@
+{
+  "author": "@sawansri",
+  "branch": "release-v2026.50",
+  "bucket": "v2026.50",
+  "cherry_picked_from": "dc9dd7524f73bc7eb726acb24b72169f6bb795eb",
+  "commit_sha": "1ee8612cb358d7708243d6c20329f04a54f67a34",
+  "committed_at": "2026-12-04T09:02:28-05:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. server_models.json is additive (two new model entries). llamacpp_architectures_generated.h adds two architectures (clef-omni, ergo) and two decision types (cloudflare-clef-omni) — only expands what is accepted. backend_versions.json updates existing version pins to newer versions (b12973, b1397) — these are drops that may change behavior but are not breaking in the strict sense (no config, API, or file format change). The CI gate change affects maintainer workflow only.",
+    "documentation": "The PR description is comprehensive, including model details, pin update table, CI change rationale, and local test results. However, the llamacpp_architectures_generated.h comment header was updated to reflect the new pins, and no separate changelog or API doc update is needed since no API changed. The missing checksum entries noted by CodeRabbit mean the backend_versions.json is incomplete for ModelScope installs — this is a data correctness gap, not a documentation issue.",
+    "manual_release_testing": "The two new models (Qwen4-35B-A3B-GGUF and Qwen4-35B-A3B-Loom) are user-reachable — a user can pull and serve them. CI ran on the original PR but not on the release branch cherry-pick. No human is shown to have exercised these models on the release branch before this commit lands. See maintainer to-dos for what to verify.",
+    "post_approval_commits": "Three commits were added after the first and latest approval. Commit 706e705 (Add Qwen4-35B-A3B-Loom to model registry) is purely additive — a new model JSON entry — low risk. Commit 26cbe02 (Update llama.cpp to b12973, rocm-stable to b12973, rocm-nightly to b1397) updates backend pins and the architecture header, which changes the runtime version shipped; this materially alters risk profile and was not re-reviewed. Commit 327a209 (ci: stop gating merges on Devlab Dispatch backend jobs) removes two jobs from the required CI gate, which reduces the safety net for future merges and changes maintainer tooling behavior; this was also not re-reviewed. The post-approval commits expanded the scope of the approved PR beyond what @ramkrishna2910 reviewed.",
+    "review": "PR #4356 received one human approval from @ramkrishna2910 (new backends, new modalities) at 2026-12-04T02:56:22Z. The approval came before @jeremyfowers added three commits: adding the Qwen4-35B-A3B-Loom entry (05:19 UTC), updating all llamacpp backend pins to b12973 and rocm-nightly to b1397 (05:58 UTC), and removing Devlab Dispatch from the merge gate (12:26 UTC). None of these three post-approval commits were re-approved. @fl0rianr commented on backend_versions.json but only said they would merge the auto-update PR, which did not happen — the checksum entries flagged by CodeRabbit remain missing. @ramkrishna2910 has subject-matter expertise in new backends and new models, and @fl0rianr has CI expertise.",
+    "security": "No security concerns. The changes add new model entries pointing to public HuggingFace repos (unsloth, loom-fun) and update llamacpp to new build numbers from upstream — all standard dependency updates. No credentials, network calls, code execution, or auth changes introduced.",
+    "tests": "The PR author reports local validation on a Strix Halo machine: Qwen4-35B-A3B-GGUF loads in 108 s with math, thinking, tool calling, and vision passing; Qwen4-35B-A3B-Loom loads and answers chat, tool, and vision prompts. The validate_llamacpp CI run (47265824734) shows all tested models passing except gpt-oss-120b-mxfp-GGUF on Windows Vulkan (known failure, accepted). However, the CUDA Linux x64 runner was offline, so those pins were not validated. CodeRabbit flagged that checksum entries for the new llamacpp pins are missing in backend_versions.json, which will cause require_pinned_hash failures for ModelScope installs — this is a real blocker for a subset of users."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 196.3,
+  "maintainer_todos": [
+    {
+      "text": "Run lemmade pull and serve Qwen4-35B-A3B-GGUF on the vulkan backend (the primary target) and confirm inference and vision both succeed."
+    },
+    {
+      "text": "Run lemmade pull and serve Qwen4-35B-A3B-Loom on the loom backend and confirm chat, tool calling, and vision prompts produce expected responses."
+    },
+    {
+      "text": "Verify that the updated llamacpp pins (b12973 / b1397) resolve correctly and the backends start without errors — the CodeRabbit review noted checksum entries for the new pins are missing in backend_versions.json, which may block installs from ModelScope."
+    },
+    {
+      "text": "Confirm the CI gate change did not accidentally unblock other required jobs — open the Inference backend tests status page and verify the remaining jobs in the needs list still block the gate."
+    }
+  ],
+  "merge_date": "2026-12-04T14:01:44Z",
+  "pr_number": 4356,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-04T14:07:44+00:00",
+  "reviewers": [
+    "@ramkrishna2910",
+    "@fl0rianr"
+  ],
+  "sha": "1ee8612cb358d7708243d6c20329f04a54f67a34",
+  "shout_outs": [
+    {
+      "handle": "@jeremyfowers",
+      "reason": "Co-authored three of the five commits in the PR (adding the Loom model entry, updating all llamacpp backend pins to b12973, and removing Devlab Dispatch from the merge gate), and performed the cherry-pick to release-v2026.50."
+    }
+  ],
+  "subject": "Add Qwen4-35B-A3B (GGUF + Loom), bump llama.cpp to b12973, ungate Devlab jobs (#4356)",
+  "summary": "Adds Qwen4-35B-A3B-GGUF (unsloth UD-Q4_K_XL) and Qwen4-35B-A3B-Loom (loom-fun) to the model catalog, bumps all llamacpp backend pins to b12973 and rocm-nightly to b1397, and removes test-container-backends and test-exe-devlab-backends from the merge-queue gate.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Three commits were added after the sole human approval by @ramkrishna2910 without renewed review, and CodeRabbit flagged two unresolved concerns (backend pin readiness for the new model and missing checksums for new llamacpp pins) that were not addressed."
+}
