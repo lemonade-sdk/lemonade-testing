@@ -1,0 +1,35 @@
+{
+  "author": "@jeremyfowers",
+  "branch": "release-v2026.50",
+  "bucket": "v2026.50",
+  "cherry_picked_from": "291b21d052d2a172c0d045fe7756f99dfe8ee094",
+  "commit_sha": "1eddc31860738d0c34c382905d2fbf8cfb23408b",
+  "committed_at": "2026-12-04T12:10:13-05:00",
+  "evidence": {
+    "api_compatibility": "Not breaking. The corrected checksums in backend_versions.json fix what was broken (backend_source=modelscope refusing every llama.cpp install at the current pins). The new CI workflow and --write-checksums changes apply only to maintainer tooling and automation workflows, not to user-facing contracts. Documentation in docs/guide/configuration/README.md was updated to reflect the new required process for pin changes.",
+    "documentation": "docs/guide/configuration/README.md was updated to reflect the new atomic pin-checksum process: a PR changing a pin must include checksums (--write-checksums), the CI check fails without them, and the mirror workflow uploads to the mirror after merge. The PR body declares documentation affected and updated. No API spec changes are involved.",
+    "manual_release_testing": "Not applicable. This commit introduces no user-facing features, APIs, CLI commands, GUI changes, config options, or newly supported models. The changes are maintainer-facing: corrected checksums in backend_versions.json, a new CI workflow (backend_checksums.yml), and updated automation scripts in validate_llamacpp.yml and validate_sdcpp.yml that run --write-checksums before committing pin changes. CI checks the checksums automatically on every PR touching backend_versions.json or the mirror tool.",
+    "post_approval_commits": "None. The last commit (783af767582486425ca19f0b622ba1dbdef17557, authored 2026-12-04T15:38:16Z) was committed before the first approval and is the exact commit that was reviewed and approved. No commits were added after approval on the original PR. This cherry-pick to release-v2026.50 at 2026-12-04T17:10:13Z carries the identical code without any additional changes.",
+    "review": "PR #4366 was authored by @jeremyfowers and reviewed by @fl0rianr (CI expertise per contribute.md) and @iswaryaalex. Both substantive reviewers approved after raising issues: @fl0rianr identified three bugs (cross-release checksum conflict via pinned_sha256(), incomplete checksum validation where describe_drift() treats missing asset hashes as non-fatal, and missing unit test coverage). All three were addressed before approval. CodeRabbit independently confirmed the same describe_drift issue and was acknowledged. The first approval came at 2026-12-04T15:48:06Z and the latest at 2026-12-04T15:49:47Z.",
+    "security": "No concerns. The commit only updates SHA-256 digests sourced from GitHub's published release checksums and adds a CI check. No credential handling, network calls, code execution paths, or supply-chain changes beyond standard CI workflows. The co-authorship line includes github-actions[bot] and Claude Opus 5.5 (an AI assistant), both of which are non-person entities.",
+    "tests": "The PR updates tools/modelscope_mirror/test_modelscope_mirror.py to assert that describe_drift() returns (True, ...) for missing asset hashes in a nested release entry, validating the fix to the fatal/non-fatal classification. The new backend_checksums.yml workflow runs the mirror tool's unit tests (python3 -m unittest discover) as a prerequisite to --check-checksums. The original PR on main was merged with all checks passing."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 220.3,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-04T17:09:46Z",
+  "pr_number": 4366,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-04T17:15:59+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@iswaryaalex"
+  ],
+  "sha": "1eddc31860738d0c34c382905d2fbf8cfb23408b",
+  "shout_outs": [],
+  "subject": "Fix ModelScope checksums (llama.cpp b12973, FLM v1.0.14) and require them in pin-bump PRs (#4366)",
+  "summary": "Fixes broken ModelScope checksums for llama.cpp b12973 and re-uploaded FastFlowLM v1.0.14 Windows zips, and adds a required CI check that enforces checksums in the same PR as any backend pin bump.",
+  "verdict": "Clean",
+  "verdict_reason": "Cherry-pick of a thoroughly reviewed fix that restores working checksums for llama.cpp b12973 and FastFlowLM v1.0.14, and adds maintainer-facing CI enforcement of checksums in pin-bump PRs."
+}
