@@ -1,0 +1,41 @@
+{
+  "author": "@jeremyfowers",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "291b21d052d2a172c0d045fe7756f99dfe8ee094",
+  "committed_at": "2026-12-04T16:18:13+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking API change. The only user-facing contract affected is the ModelScope mirror download path, which now requires checksums in backend pin-bump PRs — an internal enforcement mechanism, not a user-visible API.",
+    "documentation": "docs/guide/configuration/README.md updated to explain the new `--write-checksums` workflow step and the \"ModelScope checksums\" CI check. The PR body itself is thorough.",
+    "manual_release_testing": "Users who configure `default_model_source=modelscope` and install llama.cpp or FastFlowLM should verify the new checksums match the ModelScope mirrors. The C++ build failure in the merge group (\"C++ Server Build, Test, and Release\") is unrelated to this PR (which touches no C++ code) and should be investigated separately to rule out a pre-existing flaky build.",
+    "post_approval_commits": "None. All seven commits (c91cfff through 783af76) were authored before the first approval at 2026-12-04T15:48:06Z. The CodeRabbit-fixing commit (d84041b, 15:30:56Z) predates all approvals, so the approved state covers it.",
+    "review": "Two approvals from @fl0rianr and @iswaryaalex. @fl0rianr has CI subject-matter expertise per contribute.md (\"ci\"). No reviewer has ROCm, llamacpp, or FastFlowLM expertise (@superm1 holds those subject areas but did not review). The PR author (@jeremyfowers) has CI expertise. CodeRabbit flagged a partial-checksum-dictionary bug in the new CI check; @jeremyfowers self-fixed it in commit d84041b, which arrived before approvals.",
+    "security": "Checksums are GitHub-published SHA-256 digests; the new CI check validates them before merge. No credential handling, network calls, or code execution changes. No security concerns.",
+    "tests": "The new \"ModelScope checksums\" workflow step runs `python3 -m unittest discover -s tools/modelscope_mirror -p 'test_*.py'`, and the test suite was updated (test_modelscope_mirror.py, line 194: missing entries for unpinned assets now treated as fatal). No C++ or end-to-end release-critical tests are affected — the changes are data and tooling."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 337.1,
+  "maintainer_todos": [
+    {
+      "text": "Run a merge on main with the current C++ build to confirm it is a pre-existing flaky build rather than something this PR triggered."
+    },
+    {
+      "text": "Verify that @superm1 (ROCm, llamacpp, FastFlowLM subject-matter expert) has reviewed or acknowledged the updated checksums in backend_versions.json before this release ships."
+    }
+  ],
+  "merge_date": "2026-12-04T17:09:46Z",
+  "pr_number": 4366,
+  "range_start": "v2026.50.3",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-04T17:17:09+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@iswaryaalex"
+  ],
+  "sha": "291b21d052d2a172c0d045fe7756f99dfe8ee094",
+  "shout_outs": [],
+  "subject": "Fix ModelScope checksums (llama.cpp b12973, FLM v1.0.14) and require them in pin-bump PRs (#4366)",
+  "summary": "Fixes ModelScope checksums for llama.cpp b12973, FastFlowLM v1.0.14 Windows zips, and llamacpp-rocm b1397, and introduces a required \"ModelScope checksums\" CI check that blocks any backend pin-bump PR lacking matching digests.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "No backend subject-matter expert (ROCm/llamacpp/FastFlowLM) reviewed the checksum data, and the merge group's C++ Server Build failed before the merge completed."
+}
