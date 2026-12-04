@@ -1,12 +1,15 @@
-## Lemonade v2026.50.3
+## Lemonade v2026.50.4
 
 ### ⚠️ These notes are AI generated and will be revised by a human ⚠️
 
-@release a quick patch today — two config things need attention, and `@sawansri` added Qwen4-35B-A3B on Loom so you can run it on Strix Halo and R9700 right away. Thanks `@jeremyfowers` for the help.
+@release this hotfix covers the `vllm.rocm_bin` breaking change and fixes the ModelScope checksums that were blocking installs, with a new CI check so it won't happen again.
 
 ### Breaking Changes
 
-- `vllm.rocm_bin` no longer accepts old `lemonade-sdk/vllm-rocm` release tags — set it to `builtin` instead.
-- Managed llama.cpp `:cuda` builds now require NVIDIA driver R580 or newer; R575 and older will be blocked.
+- Setting `vllm.rocm_bin` to an old `lemonade-sdk/vllm-rocm` GitHub release tag now throws a runtime error at startup — set it to `builtin` instead to use the new AMD device-all bundles.
 
-Check the full release on GitHub — https://github.com/lemonade-sdk/lemonade/releases
+### Additional Improvements
+
+- `@jeremyfowers` fixed the broken ModelScope checksums for llama.cpp and re-uploaded the FastFlowLM Windows zips, and added a CI check so every backend pin-bump PR must include the hashes.
+
+Check v2026.50.4 on GitHub Releases — happy to hear how it goes! https://github.com/lemonade-sdk/lemonade/releases
