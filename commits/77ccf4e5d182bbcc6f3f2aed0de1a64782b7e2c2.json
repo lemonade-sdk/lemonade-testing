@@ -1,0 +1,45 @@
+{
+  "author": "@itomek",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "77ccf4e5d182bbcc6f3f2aed0de1a64782b7e2c2",
+  "committed_at": "2026-12-04T17:14:30+00:00",
+  "evidence": {
+    "api_compatibility": "Not breaking. The CSP was null before this change; setting it adds security restrictions but does not change any CLI flags, API endpoints, config schemas, or persisted file formats. The 'dangerousDisableAssetCspModification' for style-src is a Tauri-specific workaround that prevents Tauri from stripping 'unsafe-inline' — it does not change the policy's effective behavior for users. No existing setup stops working on upgrade.",
+    "documentation": "docs/dev/app.md is updated with a paragraph explaining the CSP configuration, its directives, the style-src exception, and the need to verify on all three platforms. The inline-script hash comment in the policy itself serves as a reminder to update it if the handler changes. The PR body references the original issue (#4132) and describes the changes. No user-facing documentation (release notes, settings docs) was affected, which is appropriate since this is a transparent hardening change.",
+    "manual_release_testing": "The CSP config in tauri.conf.json changes the security posture of the desktop app — it was previously null (no CSP). While CI validates the build and the new test exercises the CSP policy in a simulated Chromium context, no human evidence shows the policy applied inside actual Tauri webviews on Windows (WebView2), macOS (WKWebView), or Linux (webkit2gtk). The test uses Playwright, not Tauri's native webview, so edge-case interactions between Tauri's CSP injection and the app's dynamic styles / blob workers may not be fully covered by CI.",
+    "post_approval_commits": "None. The first and latest approvals coincide at 2026-12-03T01:54:26Z, and no commits were added to the branch after that point. The branch was merged via GitHub's merge-group flow.",
+    "review": "PR #4310 requested five reviewers: @kpoineal (GUI/app), @jeremyfowers, @superm1 (security), @ramkrishna2910, and @iswaryaalex. Only one substantive human review was submitted: @Geramy (who has security as a subject area) approved with 'looks good to me' on 2026-12-03. The two other automated bots (CodeQL flagged a regex gap in the inline-script matcher; CodeRabbit left general comments). No other reviewer with GUI/app or security expertise submitted a substantive review before merge. Per docs/dev/contribute.md, PRs should have at least one reviewer with subject area expertise — @Geramy qualifies for security, but the depth of review is thin for a security hardening change. The PR was approved at first and latest approval with no post-approval commits.",
+    "security": "This is a positive security hardening change — it restores the CSP that was dropped during the GUI3 rewrite (#3834). The policy is reasonably tight: default-src 'self', object-src 'none', base-uri 'none', frame-src 'none', form-action 'none'. connect-src allows http/https/ws/wss/blob/data which is appropriate for a local AI app connecting to user-configured servers and MCP endpoints. The script-src includes 'unsafe-hashes' and a hardcoded sha256 hash for the theme boot script in index.html — this hash will need updating if that handler changes (noted in docs). The 'unsafe-inline' on style-src is the broadest directive, justified by the renderer's need for dynamic styles; Tauri's automatic nonce injection is disabled only for style-src to avoid overriding it. No supply-chain concerns, no credential handling, no network calls introduced.",
+    "tests": "The PR adds src/app/tests/tauri-csp.spec.ts, a Playwright test that reads the CSP from tauri.conf.json, injects it as a response header, verifies the app renderer starts without violations, and confirms that dynamically injected untrusted inline scripts are blocked. The test correctly normalizes CRLF→LF line endings before hashing (contributed by co-author @ramkrishna2910) to match Tauri's browser-side behavior. CodeQL flagged a regex that missed <script > end tags with trailing whitespace; this was fixed in a later commit (83e51a7) with <script\\b[^>]*> before approval, so the final code is correct."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 155.3,
+  "maintainer_todos": [
+    {
+      "text": "Start the desktop app on each platform (Windows, macOS, Linux), send a prompt, and confirm the webview loads without CSP violation errors in the dev console."
+    },
+    {
+      "text": "Open the app dev tools on each platform and verify no CSP-violation events fire during normal use (prompt submission, theme switching, server navigation)."
+    }
+  ],
+  "merge_date": "2026-12-04T18:06:26Z",
+  "pr_number": 4310,
+  "range_start": "v2026.50.4",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-04T18:10:54+00:00",
+  "reviewers": [
+    "@Geramy"
+  ],
+  "sha": "77ccf4e5d182bbcc6f3f2aed0de1a64782b7e2c2",
+  "shout_outs": [
+    {
+      "handle": "@ramkrishna2910",
+      "reason": "Co-authored the commit that normalizes CRLF→LF line endings in the CSP test so inline script hashes match Tauri's browser-side normalization, fixing a Windows checkout failure."
+    }
+  ],
+  "subject": "Set content security policy for Tauri app (#4310)",
+  "summary": "Sets a Content Security Policy in tauri.conf.json for the Lemonade desktop Tauri app and adds a Playwright test (tauri-csp.spec.ts) that simulates CSP enforcement and verifies untrusted inline scripts are blocked on Linux.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The PR lacks a substantive human review from someone with security or app expertise — only a single brief approval from a maintainer with security subject-matter knowledge, while the four reviewers requested in the PR never submitted substantive reviews."
+}
