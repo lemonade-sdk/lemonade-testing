@@ -1,15 +1,15 @@
-## Lemonade v2026.50.4
+## Lemonade v2026.50.5
 
 ### ⚠️ These notes are AI generated and will be revised by a human ⚠️
 
-@release this hotfix covers the `vllm.rocm_bin` breaking change and fixes the ModelScope checksums that were blocking installs, with a new CI check so it won't happen again.
+@release v2026.50.5 is out: a quick release today to fix the `vllm.rocm_bin` setting and add Qwen4 support to Gufo.
 
 ### Breaking Changes
 
-- Setting `vllm.rocm_bin` to an old `lemonade-sdk/vllm-rocm` GitHub release tag now throws a runtime error at startup — set it to `builtin` instead to use the new AMD device-all bundles.
+- Setting `vllm.rocm_bin` to an old `lemonade-sdk/vllm-rocm` GitHub release tag (like `vllm0.20.1-rocm7.12.0-gfx1151`) now throws a runtime error — set it to `builtin` instead.
 
-### Additional Improvements
+### 🤖 Qwen4 on Gufo with its own MTP head
 
-- `@jeremyfowers` fixed the broken ModelScope checksums for llama.cpp and re-uploaded the FastFlowLM Windows zips, and added a CI check so every backend pin-bump PR must include the hashes.
+`@jeremyfowers` added Qwen4-35B-A3B to the Gufo catalog with its own MTP head — just run `lemonade pull Qwen4-35B-A3B-Gufo` to try it.
 
-Check v2026.50.4 on GitHub Releases — happy to hear how it goes! https://github.com/lemonade-sdk/lemonade/releases
+Check v2026.50.5 on GitHub Releases — let me know how it works for you! https://github.com/lemonade-sdk/lemonade/releases
