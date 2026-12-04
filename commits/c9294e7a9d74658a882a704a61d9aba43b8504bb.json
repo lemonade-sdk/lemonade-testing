@@ -1,0 +1,43 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "c9294e7a9d74658a882a704a61d9aba43b8504bb",
+  "committed_at": "2026-12-04T13:09:28+00:00",
+  "evidence": {
+    "api_compatibility": "The change is additive only — a new user_registered boolean field appears in every model object in the API response and is listed as required in the JSON schema. It does not remove, rename, or alter any existing field. Clients that ignore unknown fields are unaffected. Older clients will not have the field but will not break. Not a breaking change.",
+    "documentation": "API documentation updated in both docs/api/lemonade.md and docs/api/openai.md, adding the user_registered field to examples and its description. The api_examples_cache.json was regenerated to reflect the new field in sample responses. The PR body declares 'Documentation is affected and has been updated' and the claim is substantiated by the diff.",
+    "manual_release_testing": "This change adds a new API field (user_registered) visible in every model object in the /v1/models listing and /v1/models/{id} endpoints, and modifies the GUI model-list panel grouping behavior. Two items require manual release testing (listed in maintainer_todos). All CI checks passed: Server Download Registry Tests (success), Docs And Style (success), Validate New vLLM Release (success), Validate New stable-diffusion.cpp Release (success).",
+    "post_approval_commits": "Zero commits were added after the first approval (2026-12-03T23:59:54Z) or the latest approval (2026-12-04T05:51:52Z). The PR contains a single commit (b12665ab4ce89759862ca55efa653164611edd49) that was squashed to c9294e7a9d74658a882a704a61d9aba43b8504bb on merge. No post-approval churn.",
+    "review": "The PR has two approvals: @PCAssistSoftware (APPROVED, 2026-12-03T23:59:54Z) with a screenshot showing the feature working, and @bitgamma (APPROVED, 2026-12-04T05:51:52Z) with no comment. Per docs/dev/contribute.md, the project recommends at least one reviewer with subject-area expertise. @bitgamma is a maintainer but his subject areas are thenoise, CLI, recipes, new backends, benchmarking, and new models — not GUI. @PCAssistSoftware does not appear in the maintainers table at all. There were zero inline review comments. The merge guide states to avoid merging PRs that are approved but not thoroughly reviewed; this PR had substantive manual testing from @PCAssistSoftware (a screenshot of the working UI) but no GUI-domain reviewer on staff. This is a quality gap, not a release blocker, given the narrow scope.",
+    "security": "No security concerns. The change adds a boolean field derived from the server's internal is_user_model_name() check. No new network calls, credential handling, code execution paths, or permission changes. The api_examples_cache.json updates are deterministic snapshots matching the new response shape.",
+    "tests": "Test coverage is thorough across all affected layers. The CJS runtime test file src/app/tests/model-engine-variants.runtime.cjs adds assertions for bare user-registered models grouping with built-ins, labelled builtins staying separate, undefined field falling back to the prefix heuristic, and the Krea-2-Turbo reproducer scenario. The Playwright E2E test src/app/tests/features.spec.ts exercises the Krea variant grouping and engine-switch selection in the UI. The C++ store publish test test/cpp/test_store_publish.cpp verifies user_registered survives bare public names and that catalog labels or imported names do not establish registration identity. The Python server endpoint test test/server_endpoints.py checks user_registered on listed, downloaded, and per-model endpoints. No tests were weakened or deleted."
+  },
+  "fixes_prs": [
+    4148
+  ],
+  "generation_seconds": 182.6,
+  "maintainer_todos": [
+    {
+      "text": "Start the server, register a model with a bare public ID (no user.-prefix), open the model list, and confirm the model groups under the correct built-in engine variant heading. Switch between engines and confirm the variant row highlights on selection."
+    },
+    {
+      "text": "Call the /v1/models endpoint and verify each model object in the response data array includes a user_registered field (true for registered models, false for catalog models). Check the /v1/models/{id} endpoint for a single model to confirm the same field appears there."
+    }
+  ],
+  "merge_date": "2026-12-04T14:01:46Z",
+  "pr_number": 4354,
+  "range_start": "v2026.50.2",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-04T14:06:50+00:00",
+  "reviewers": [
+    "@PCAssistSoftware",
+    "@bitgamma"
+  ],
+  "sha": "c9294e7a9d74658a882a704a61d9aba43b8504bb",
+  "shout_outs": [],
+  "subject": "Fix engine variant grouping for user-registered models (#4354)",
+  "summary": "Adds a user_registered boolean field to model-listing API responses and uses it in the frontend engine variant grouping logic, so user-registered models with bare (non-user-.prefixed) public IDs are correctly grouped with matching built-in engine variants while falling back to the user.-prefix heuristic for backward compatibility with older servers.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "All CI checks passed, the change is a clean addition, but both approvals came from reviewers without GUI subject-matter expertise (the merge guide recommends at least one domain-expert reviewer) and the API + GUI modification should be manually verified before shipping."
+}
