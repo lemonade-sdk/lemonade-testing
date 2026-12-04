@@ -1,0 +1,47 @@
+{
+  "author": "@jeremyfowers",
+  "branch": "release-v2026.50",
+  "bucket": "v2026.50",
+  "cherry_picked_from": "ddd944da04fac6c82402907ec2fe3639d07100da",
+  "commit_sha": "f8298d989b6b1141e9a23f766cccb8d3af29d90c",
+  "committed_at": "2026-12-04T15:19:28-05:00",
+  "evidence": {
+    "api_compatibility": "The mtp label logic change (taking mtp from the registry rather than the GGUF) is not breaking: it only affects whether a model gets the mtp label when loaded. Previously, any Gufo model with a GGUF containing nextn_predict_layers would auto-receive the mtp label; now only models explicitly registered with the mtp label will have it. The only MTP model shipped this release is Qwen4-35B-A3B-Gufo, which is properly registered. Flash-Next models that rely on GGUF metadata alone will silently lose the mtp label, but this was never a supported configuration. No CLI flags, config values, API endpoints, or persisted formats change.",
+    "documentation": "No user-facing documentation files are changed. The header comment for build_server_argv() was updated to describe the new speculative=\"mtp\" behavior. The model catalog entry includes labels (chat, reasoning, tool-calling, vision, mtp) and suggested flag, which serve as discoverability metadata. There is no release note, guide, or example for the new Gufo MTP behavior. This is a minor gap for a shipped feature change.",
+    "manual_release_testing": "This commit ships a new Gufo version (v0.40.0 for Windows and ROCm), a new registered model (Qwen4-35B-A3B-Gufo with chat, reasoning, tool-calling, vision, and mtp labels), and changes speculative decoding behavior for MTP models. The PR author only reports \"Ran Qwen4-35B on Gufo on the Linux container\" — there is no evidence of end-to-end testing on the release-candidate installation with the new model, nor manual verification of the MTP behavior with a real download. CI is not a substitute for human exercise of user-visible behavior.",
+    "post_approval_commits": "No commits were added after the approval at 2026-12-04T18:54:04Z. The last PR commit (513eb8e) was submitted at 2026-12-04T16:28:54Z and was reviewed and approved. The cherry-pick onto release-v2026.50 is a clean port of ddd944da with no modifications.",
+    "review": "The PR received one substantive review from @bitgamma, who approved (\"lgtm\") at 2026-12-04T18:54:04Z. @bitgamma has subject matter expertise in new backends per docs/dev/contribute.md. One inline comment questioned whether an explanatory comment in gufo_server.cpp was necessary; the author kept it. No other reviewers participated. CodeRabbit provided an automated review noting a pre-merge checklist item in the PR description was incomplete. The PR description itself was minimal — one paragraph plus a testing note — and did not follow the project's spec-driven development template.",
+    "security": "The commit updates Gufo binary checksums to v0.40.0. SHA-256 hashes are present for the Windows zip and ROCm image. The ROCm image hash changed (from 9548e99... to 5879bce...), which is expected for a version bump. No supply-chain risks are evident beyond the normal dependency update. All changes are within the existing backend implementation.",
+    "tests": "The PR adds 42 lines of C++ unit tests in test/cpp/test_container_manager.cpp covering: (1) build_server_argv with --speculative mtp (no --mtp-model flag), (2) populate_metadata showing mtp label is taken from the registry rather than GGUF, and (3) build_server_argv without any speculative mode. These tests exercise the new MTP-head-in-target behavior and the registry-driven mtp label logic. The PR author reports testing on Linux containers and running Qwen4-35B with acceptable performance. No tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 218.2,
+  "maintainer_todos": [
+    {
+      "text": "Pull Qwen4-35B-A3B-Gufo (unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL) and launch it with --speculative mtp; confirm inference runs at roughly 82 tok/s with ~56% kept drafts."
+    },
+    {
+      "text": "Pull Qwen4-35B-A3B-Gufo and launch it without --speculative; confirm the server starts and produces tokens normally without speculative decoding."
+    },
+    {
+      "text": "Run gufo on any non-MTP model with Gufo v0.40.0 and confirm the MTP label does not appear in the model metadata (no --speculative mtp should be added)."
+    },
+    {
+      "text": "Run the container backend and Devlab Dispatch CI jobs and confirm they pass now that they are re-gated on backends-gate's needs list."
+    }
+  ],
+  "merge_date": "2026-12-04T20:19:28Z",
+  "pr_number": 4368,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-04T20:25:14+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "f8298d989b6b1141e9a23f766cccb8d3af29d90c",
+  "shout_outs": [],
+  "subject": "Gufo v0.40.0 with Qwen4-35B-A3B on its own MTP head; re-gate Devlab backend jobs (#4368)",
+  "summary": "Updates the Gufo backend to v0.40.0 and adds Qwen4-35B-A3B-Gufo as a model in the Lemonade catalog with its own MTP head, while restoring CI Devlab backend job gates for PR merges.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "This commit ships a new backend version with a new model and changes MTP speculative decoding behavior, but there is no evidence of manual end-to-end testing on the release-candidate installation."
+}
