@@ -1,0 +1,34 @@
+{
+  "author": "@sofiageo",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "f7da4407ae3bd63b8302af1567c9f5aee5feb41c",
+  "committed_at": "2026-12-05T12:12:21+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking API changes. The modification is internal to the GufoServer class: it adds a private helper (with_served_model_name) and overrides forward_streaming_request to substitute the model field in the request body before forwarding. The public API endpoints (/v1/chat/completions, /v1/completions, /v1/responses) behave the same from the Lemonade server's perspective. No config keys, CLI flags, schemas, or external contracts are affected.",
+    "documentation": "No documentation changes needed. The fix does not alter documented behavior — it corrects a bug where the existing behavior was broken for user recipes. The issue #4260 serves as the bug report and can be linked in release notes as a fixed bug if desired.",
+    "manual_release_testing": "The PR body states 'The code change has been locally tested' without specifics. No end-to-end run with a live Gufo backend is evident. However, the originating issue #4260 had complete reproduction steps, logs, and a screenshot confirming the failure mode. The fix is mechanically straightforward and was approved. A maintainer with a Strix Halo GPU and Gufo installed could verify user recipes work in the chat UI, but this is a fix for broken functionality rather than a new feature, and the narrow scope plus dual approval lower the risk significantly.",
+    "post_approval_commits": "None. The PR contains a single commit (eb49072b). No commits were added after the first approval at 11:55:51Z or the latest approval at 12:02:35Z. The merge commit f7da440 is the squash/merge of the single commit.",
+    "review": "PR #4379 was authored by @sofiageo (subject areas: linux packaging, flatpak, GUI design language, benchmarking). Two approvals were received: @fl0rianr approved at 2026-12-05T11:55:51Z with LGTM, and @bitgamma approved at 2026-12-05T12:02:35Z. Per docs/dev/contribute.md, @bitgamma covers new backends, making him the appropriate backend SME reviewer. The PR addressed issue #4260, which provided detailed reproduction steps, log output, and root-cause analysis. The PR author self-checked all scope items (one clear issue, reviewed full diff, no unrelated changes). No inline review comments were raised. No CodeRabbit substantive concerns were flagged beyond a description formatting reminder that was not re-applied post-merge.",
+    "security": "No security concerns. The change only touches request body mutation for model name substitution within an already-sandboxed container backend. No new network calls, credential handling, or permission changes. The JSON parsing error fallback (forward original request on parse failure) is a safe no-op.",
+    "tests": "No new tests were added and no existing Gufo-specific tests exist. The project has general backend contract tests (test_backend_contracts.cpp) and system-level tests (test_llamacpp_system_backend.cpp), but none exercise the Gufo backend. The PR author reports local testing but provides no specifics. Given that this is a targeted fix to a single backend's request-forwarding path and not a new feature, the absence of tests is acceptable for now, but adding a unit or integration test for the served-name substitution would be a useful follow-up."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 162.4,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-05T13:04:53Z",
+  "pr_number": 4379,
+  "range_start": "v2026.50.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-05T13:09:16+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@bitgamma"
+  ],
+  "sha": "f7da4407ae3bd63b8302af1567c9f5aee5feb41c",
+  "shout_outs": [],
+  "subject": "fix(backends): gufo served name (#4379)",
+  "summary": "Fixes a model name mismatch in the Gufo backend where user recipes send requests with the recipe name (e.g. Qwen3.8-Flash-Next-Orca-Gufo) but Gufo serves under the prefixed name (user.Qwen3.8-Flash-Next-Orca-Gufo), by intercepting chat_completion, completion, responses, and forward_streaming_request to substitute the request model field with the canonical served-model-name before forwarding to the Gufo server.",
+  "verdict": "Clean",
+  "verdict_reason": "Single-commit bug fix with narrow scope, approved by a backend subject-matter expert, all CI passing, and no post-approval churn."
+}
