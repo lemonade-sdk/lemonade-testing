@@ -1,0 +1,40 @@
+{
+  "author": "@superm1",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "2d935b091830e2e4c826503af6329d426a9c1f59",
+  "committed_at": "2026-12-05T03:13:41+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking API change. The OpenSSL 3.0 requirement on Linux is a build-time dependency; Debian packaging was updated (libmbedtls-dev removed, libssl-dev retained). Windows now requires OpenSSL 3. developer libraries, which setup.ps1 installs automatically via winget. macOS now requires openssl@3 via Homebrew. Linux developers who had libmbedtls-dev installed will need to switch to libssl-dev, but both are standard distro packages. The CMake build system explicitly rejects a system cpp-httplib built with mbedTLS support with a FATAL_ERROR, which is a deliberate hard break for that unsupported configuration rather than a silent behavior change.",
+    "documentation": "docs/dev/getting-started.md was updated to list OpenSSL 3 developer libraries as a Windows prerequisite. The LICENSE file documents the OpenSSL Apache-2.0 dependency. Debian copyright was updated. The PR body itself serves as release notes context. CI workflow was updated to install OpenSSL on the build runners. No user-facing documentation (CLI help, web docs) was affected since this is a build dependency change.",
+    "manual_release_testing": "CI validates the build and a mocked HTTPS test, but no evidence shows a human exercised the actual HTTPS path against a real server or the CLI digest verification path. The OpenSSL migration replaces a core dependency used by both lemonade-tray's HTTPS connections and the CLI's digest verification (SHA-256/SHA-1). A tester should connect the tray to a live HTTPS server and verify digest checks work, since a subtle EVP API mismatch or library loading issue could only surface under real TLS traffic.",
+    "post_approval_commits": "The first approval (from @fl0rianr at 2026-12-04T17:41:13Z) covered commits c6e34cae through 0c91fe74. Four additional commits were added after that approval, all in test/test_tray_https.py only: (1) accept reset/EOF as TLS cert rejection evidence to handle macOS client abort behavior, (2) move the TLS handshake into the handler thread and report connection count so a stalled client cannot hide whether the tray connected, (3) treat a TLS connection closed before any HTTP request as cert rejection to handle TLS 1.3 client verification timing, and (4) require TLS 1.2+ in the mock server to satisfy CodeQL. None of these change the core migration logic, API behavior, or security posture; they improve the test's ability to observe certificate rejection across platforms. They were not re-reviewed but appear within the spirit of the PR (ensuring the HTTPS integration works end-to-end).",
+    "review": "PR #4347 received one substantive approval from @fl0rianr at 2026-12-04T17:41:13Z. The project contribute docs recommend PRs have at least one reviewer with subject area expertise; @fl0rianr's listed areas are Lemonade Mix (LMX) omni models, GUI, CI, and smart router — not C++ build system or cryptographic libraries — so the reviewer did not have explicit build/crypto expertise. All CodeRabbit AI comments were addressed (marked as \"✅ Addressed\"). GitHub Advanced Security flagged insecure SSL/TLS in the test mock server; this was resolved in the final commit by setting `context.minimum_version = ssl.TLSVersion.TLSv1_2`.",
+    "security": "mbedTLS is no longer maintained upstream, so replacing it reduces supply-chain risk. OpenSSL 3.x carries the Apache-2.0 license, which was added to the LICENSE file and Debian copyright. CodeQL flagged that the test mock server allowed TLS 1.0 and 1.1; the final commit fixed this with `context.minimum_version = ssl.TLSVersion.TLSv1_2`. No new network calls, credential handling, or code execution paths were introduced. The OpenSSL static linking on Windows/macOS and system linking on Linux follows the project's established pattern.",
+    "tests": "The PR adds a comprehensive end-to-end test in test/test_tray_https.py that launches lemonade-tray against a mock HTTPS server with an untrusted self-signed certificate, verifies that verification can be bypassed with LEMONADE_SKIP_VERIFY=1, and confirms the untrusted cert is rejected by default with observed failure evidence (UNKNOWN_CA, CERTIFICATE, BAD_CERT, or platform-specific reset/EOF markers). The CMake test suite was updated to replace the cli_composition_mbedtls_isolation case with cli_composition_openssl_isolation, and all CMake test cases had HTTPLIB_IS_USING_MBEDTLS references removed. CI passed on all three platforms (vLLM validation, llama.cpp validation, and C++ Server Build/Test/Release) with the OpenSSL dependencies installed."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 223.3,
+  "maintainer_todos": [
+    {
+      "text": "Run lemonade-tray pointing to an HTTPS server with a valid certificate (for example https://github.com) and confirm the tray starts and the health endpoint responds without TLS errors."
+    },
+    {
+      "text": "Run the CLI digest verification command (e.g. `lemonade verify` on a downloaded artifact) and confirm the SHA-256 hash check passes against the expected value."
+    }
+  ],
+  "merge_date": "2026-12-05T04:07:09Z",
+  "pr_number": 4347,
+  "range_start": "v2026.50.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-05T04:12:42+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "2d935b091830e2e4c826503af6329d426a9c1f59",
+  "shout_outs": [],
+  "subject": "build: migrate from mbedTLS to OpenSSL (#4347)",
+  "summary": "Migrates all TLS and digest integration points from mbedTLS to OpenSSL 3.x: replaces mbedTLS discovery/FetchContent in CMakeLists.txt with static OpenSSL on macOS/Windows and system OpenSSL on Linux, switches cpp-httplib TLS support to CPPHTTPLIB_OPENSSL_SUPPORT, migrates SHA-256/SHA-1 hashing in http_client.cpp and telemetry.cpp from mbedtls_md_* to OpenSSL EVP, drops libmbedtls-dev from Debian packaging, provisions OpenSSL in Windows setup.ps1 and CI workflows, and adds a tray HTTPS test that verifies certificate rejection with TLS 1.2+.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Four test-only commits were added after @fl0rianr's approval; while they only touch the tray HTTPS test to improve certificate-rejection detection robustness, the reviewer did not see these changes and they should be checked."
+}
