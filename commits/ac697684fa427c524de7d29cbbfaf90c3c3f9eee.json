@@ -1,0 +1,51 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "ac697684fa427c524de7d29cbbfaf90c3c3f9eee",
+  "committed_at": "2026-12-05T18:15:10+00:00",
+  "evidence": {
+    "api_compatibility": "No server-side API changes. The Conversation schema gains an optional branchedFrom field, which is backward-compatible (readers that do not know the field simply ignore it). No CLI, config, or persisted format changes affect existing setups. The image registry gains a forkConversation method, which is internal to the app bundle. No breaking changes.",
+    "documentation": "The PR body is well-written and describes the feature scope, scope checklist, testing, and breaking change status. No user-facing documentation files were updated, which is consistent with the PR claiming documentation is not affected. The i18n strings for the new \"Branch conversation\" and \"Branch: {title}\" labels include Chinese translations. A screenshot is included in the PR body. No additional docs needed beyond what is visible in the UI.",
+    "manual_release_testing": "This commit adds a new user-reachable GUI feature: the Branch conversation button on every message bubble in the chat view. The user can branch from any user or assistant message, and branches from user messages restore images and prompts into the composer. No evidence shows a human exercised this feature end-to-end with a release candidate — the PR author notes \"manual chat test runs\" but the reviewer cannot verify those runs. The post-approval async guard commit (9c1ee7a) introduced a race condition fix that further increases the need for manual testing. Two manual tests are written to the maintainer to-do list.",
+    "post_approval_commits": "Two commits were added after the first (and only) approval at 2026-12-05T11:52:50Z, without evidence of renewed review: (1) @meghsat's \"pr feedback: browser prompts and image blob urls retain\" (91c4131) at 12:03:36Z, which introduced draft provenance tracking and the branchDraft state machine, addressing CodeRabbit findings. (2) @fl0rianr's \"fix(gui): guard asynchronous branch attachment restoration\" (9c1ee7a) at 17:47:04Z, which added token-based cancellation for async image encoding and blocks the Send button during restoration — a material behavior change responding to multiple CodeRabbit major findings. These post-approval changes were not re-approved by @meghsat or any other reviewer before merge.",
+    "review": "Only one substantive human review: @meghsat approved the PR at 2026-12-05T11:52:50Z. @meghsat is listed as a GUI maintainer and also co-authored the commit (Co-authored-by trailer), and contributed two commits (bug fixes and PR feedback). Neither of the two requested reviewers (@kpoineal or @jeremyfowers, both listed for GUI/app subject areas) left any substantive inline review comments or a review. @fl0rianr himself is also a GUI maintainer, which gives some coverage but reduces the independence of the review. CodeRabbit automated review flagged several issues that were addressed in post-approval commits but never re-reviewed.",
+    "security": "The commit correctly preserves fromBrowserPrompt provenance through branch operations: when a user message with fromBrowserPrompt: true is branched, the draft tracking ensures the resent message retains the marker, preventing MCP tools from being enabled for imported webpage content in the branch. Resendable images use data URLs rather than blob URLs to avoid sending browser-local references to the server. Resumable video jobs are excluded from branches to prevent shared state from being cancelled from under the source. No security concerns identified.",
+    "tests": "Thorough test additions in src/app/tests/chat-message-actions.runtime.cjs (149 lines of new assertions) covering the createConversationBranch helper: unique IDs, history slicing, error-message exclusion, model preservation, branch title deduplication, video job isolation, and nested branching. New assertions for branch restore flow (token ownership, navigation cancellation, cleanup cancellation), browser prompt provenance retention, image-edit mode restoration, and Send button blocking during async attachment encoding. src/app/tests/image-registry-safety.runtime.cjs gained tests for forkConversation: selective image retention, cross-branch resolution, prune safety after clear, and cleanup of nested forks. The tests are comprehensive but are runtime assertion checks, not end-to-end user flows exercised by a human."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 332.2,
+  "maintainer_todos": [
+    {
+      "text": "Open the Lemonade GUI, start a new conversation, send a few messages, and click the Branch conversation button on a message to confirm a new branch is created with the correct history and title."
+    },
+    {
+      "text": "Branch from a user message that has attached images, confirm the images appear in the composer and that the text prompt is editable, then send the branch and verify the model receives the images."
+    },
+    {
+      "text": "Branch from a message where the selected text was imported via browser prompt (fromBrowserPrompt), confirm the resent message retains the MCP tool restriction (tools remain disabled for the branch)."
+    },
+    {
+      "text": "Branch an image-edit conversation, switch to a different model, and confirm the branch retains image-edit mode with its source images attached."
+    }
+  ],
+  "merge_date": "2026-12-05T19:04:14Z",
+  "pr_number": 4295,
+  "range_start": "v2026.50.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-05T19:11:29+00:00",
+  "reviewers": [
+    "@meghsat"
+  ],
+  "sha": "ac697684fa427c524de7d29cbbfaf90c3c3f9eee",
+  "shout_outs": [
+    {
+      "handle": "@meghsat",
+      "reason": "Co-author of the commit; tested branching with text, image, audio, and error chats, found bugs, and contributed two commits that fixed branch-ending behavior and added the browser-prompt provenance tracking."
+    }
+  ],
+  "subject": "feat(gui): add conversation branching (#4295)",
+  "summary": "Adds conversation branching in the GUI chat view, letting users create a copy of a conversation from any non-error message; branches from assistant messages retain history through that reply, branches from user messages restore the selected prompt and images into the composer for editing, and the image registry forks session-local image references between source and branch.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "A significant new GUI feature shipped with no evidence of manual end-to-end user testing by a human reviewer, and two post-approval commits were merged without re-approval."
+}
