@@ -1,0 +1,37 @@
+{
+  "author": "@ramkrishna2910",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "fe8473aec098ced77785d60936a7eb13c3619059",
+  "committed_at": "2026-12-05T02:43:15+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change for existing setups. Users with >= 30 GiB VRAM are unaffected. The change only corrects mis-detection for cards in the 24.0–30.0 GiB range (specifically the R9700 at ~29.86 GiB). No API, CLI, config, or protocol contracts are altered.",
+    "documentation": "The doc comment in src/cpp/include/lemon/backends/loom/loom_bundle.h was updated to reflect the new 24 GiB threshold, keeping it in sync with the code. No user-facing documentation or release notes appear to be updated by this PR.",
+    "manual_release_testing": "No evidence of manual testing on actual R9700 hardware. The author reports running lemond and loom-serve on an r9700-vm-1 device, but CI cannot confirm this. The behavior is user-facing — a R9700 system with ~29.86 GiB usable VRAM will now select radeon-r9700 instead of gfx1201-16gb — and should be verified before shipping.",
+    "post_approval_commits": "No commits were added after the first (and only) approval. The sole commit (5590834) was authored before the approval timestamp. Review scope was not altered by late changes.",
+    "review": "PR #4375 was approved by @sawansri (subject area expertise in new backends) at 2026-12-05T02:41:46Z, before the merge at 2026-12-05T03:23:42Z. The PR description did not follow the repository template (missing Spec Driven Development section, Breaking Changes checkbox, and Documentation checkbox selections), and CodeRabbit flagged an AI-generated content marker. No human reviewer requested corrections to the template issues. The diff is minimal: one line in loom_bundle.cpp, one doc comment in loom_bundle.h, and updated contract tests — scope is tightly bounded.",
+    "security": "No security concerns. The change is a single numeric threshold comparison. No new network calls, credential handling, code execution paths, or permission changes.",
+    "tests": "test/cpp/test_loom_contract.cpp adds boundary tests at 29.9 GiB (radeon-r9700), 24.0 GiB (radeon-r9700 boundary), 23.9 GiB (gfx1201-16gb boundary), and 15.9 GiB (gfx1201-16gb). The old 30.0 GiB test was removed. These cover both sides of the new 24.0 GiB threshold and the real-world R9700 value (~29.86 GiB)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 200.2,
+  "maintainer_todos": [
+    {
+      "text": "Run lemonade with an R9700 GPU (gfx1201) reporting ~29.86 GiB usable VRAM and confirm the system selects the radeon-r9700 build rather than gfx1201-16gb."
+    }
+  ],
+  "merge_date": "2026-12-05T03:23:42Z",
+  "pr_number": 4375,
+  "range_start": "v2026.50.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-05T03:28:51+00:00",
+  "reviewers": [
+    "@sawansri"
+  ],
+  "sha": "fe8473aec098ced77785d60936a7eb13c3619059",
+  "shout_outs": [],
+  "subject": "Fix Loom R9700 VRAM threshold so 29.9 GiB usable VRAM selects radeon-r9700 (#4375)",
+  "summary": "Lowered the 32 GB class VRAM threshold in loom::device_target() from >= 30.0 GiB to >= 24.0 GiB so that a Radeon AI PRO R9700 (gfx1201, ~29.86 GiB usable VRAM) selects the radeon-r9700 build instead of the gfx1201-16gb build.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The code change is sound and approved, but the PR description contains an AI-generated content marker that violates project policy, and the change has not been manually tested on actual R9700 hardware."
+}
