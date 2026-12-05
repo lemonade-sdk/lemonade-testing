@@ -1,0 +1,33 @@
+{
+  "author": "@sawansri",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "22f08e9834ac8730f6b71f02143b5d0e719f220b",
+  "committed_at": "2026-12-05T19:59:58+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. The change restricts ContainerManager::model_mounts() to regular files and directories only. Any existing setup that names a regular file or directory as a model continues to work. A path naming a socket or FIFO was never a valid model configuration (the PR body says this bug was found while reviewing #4189, where the socket was the container tool's own socket mounted into lemond's container). The PR is explicitly marked non-breaking. No schema, protocol, config, CLI, or persistence format changes.",
+    "documentation": "docs/dev/specs/container-backends.md updated to document the new behavior: 'A path that resolves to anything but a regular file or a directory, such as a socket or FIFO, is refused.' The -v row in the container options table is updated with this sentence.",
+    "manual_release_testing": "Not required. This is a bug fix that tightens model path validation inside the container backend. It changes no API, CLI flag, config option, or user-facing behavior — only the internal check that determines whether a path is mounted into a container. Existing users with regular model files or directories are unaffected.",
+    "post_approval_commits": "One commit (84be98e5, merge of main into fix/model-mounts-regular-files at 2026-12-05T19:28:38Z) was added 11 seconds after the approval. This is a routine branch sync that merged only a GUI conversation-branching feature (PR #4295) — no changes to container_manager.cpp, test_container_manager.cpp, or the container-backends spec. No code changes after approval.",
+    "review": "PR authored by @sawansri (subject areas: agents, tui, cli, new backends, launch, vLLM, new models per contribute.md) and reviewed/approved by @siavashdev (subject area: Docker, containers per contribute.md). Approval submitted at 2026-12-05T19:28:27Z on commit d49cb10. @siavashdev also provided inline review on the test code, noting the CodeRabbit-detected socket pathname truncation edge case was low-probability on standard CI setups. The reviewer has containers expertise. The commit was co-authored with Claude Opus 5.5 (AI), which is consistent with the project's AI content policy; the actual code changes are minimal and clear.",
+    "security": "Fixes a genuine security concern: model_mounts() previously bind-mounted any existing non-directory path (including Unix domain sockets and FIFOs) read-only into the backend container. A read-only mount does not prevent connect() on a Unix socket, so an attacker who could name a socket as a model path could reach into the container daemon. The fix adds an fs::is_regular_file() check before mounting and throws a descriptive error for non-regular, non-directory paths.",
+    "tests": "test_container_manager.cpp gains three new assertions: mkfifo-created FIFO is refused, a bound Unix socket is refused, and a symlink to a FIFO is refused. Each verifies the error string contains 'is not a regular file'. The test runs on CI and passes. The PR body notes both new checks fail on main and pass with the fix."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 213.5,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-05T20:44:42Z",
+  "pr_number": 4205,
+  "range_start": "v2026.50.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-05T20:50:00+00:00",
+  "reviewers": [
+    "@siavashdev"
+  ],
+  "sha": "22f08e9834ac8730f6b71f02143b5d0e719f220b",
+  "shout_outs": [],
+  "subject": "fix(containers): mount only regular files as container backend models (#4205)",
+  "summary": "fix(containers): restrict ContainerManager::model_mounts() to regular files and directories only, refusing FIFOs, sockets, and other non-regular paths that were previously bind-mounted read-only into backend containers",
+  "verdict": "Clean",
+  "verdict_reason": "Security-critical fix with subject-matter-expert review, targeted tests, and updated documentation; no post-approval code changes."
+}
