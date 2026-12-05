@@ -1,0 +1,40 @@
+{
+  "author": "@ramkrishna2910",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "be68ae0cc14711ffc4573153ec418a6e7ff35a6d",
+  "committed_at": "2026-12-04T23:14:10+00:00",
+  "evidence": {
+    "api_compatibility": "Previously --no-mmproj was in the reserved flags list and rejected by the server. Users who had it in their config would have gotten an error and stopped using it. Now the flag is accepted and changes the load behavior — no --mmproj is passed to llama-server. This is a behavioral change for a previously-rejected input, but since the previous behavior was an error, no existing working setup is broken. Other projector flags (--mmproj, --mmproj-auto, --no-mmproj-auto) remain reserved.",
+    "documentation": "The --no-mmproj flag is documented in the route spec (load.cpp) and the generated API reference (docs/api/lemonade.md). The PR body provides usage instructions. The change is small enough that no additional guide is needed.",
+    "manual_release_testing": "No evidence of a human exercising this with a real vision model. The test model has no projector, so --mmproj presence/absence in the command is trivially verifiable. Two concrete end-to-end checks are needed: loading a real vision model with --no-mmproj to confirm the projector is skipped, and then reloading without the flag to confirm the projector is restored for image input.",
+    "post_approval_commits": "No commits were added after the first or latest approval (submitted 2026-12-04T23:07:58Z). All three PR commits predate approval, so there is no post-approval churn.",
+    "review": "One substantive review from @sawansri. The reviewer flagged that the test cleanup (resetting --no-mmproj to None) ran after assertions, risking test contamination. The author fixed it by registering the reset with addCleanup() before the load. The review then approved. @sawansri's expertise per docs/dev/contribute.md covers agents, tui, cli, new backends, launch, vLLM, and new models but not llamacpp specifically (@pwilkin and @superm1 cover that). The review was otherwise light — the 'Looks good' comment was broad, and no reviewer raised questions about the behavior of a vision model loaded without its projector while still reporting vision capability (noted in the PR body).",
+    "security": "No security concerns. The change is a straightforward flag passthrough within the llamacpp backend. No network calls, credential changes, or supply-chain impact.",
+    "tests": "New test test_010b_load_model_with_no_mmproj in test/server_endpoints.py verifies the load endpoint returns 200 and the launch command contains --no-mmproj and not --mmproj. The test model has no projector, so the test confirms argument passing but not the actual text-only load behavior. The PR author acknowledged this gap in the Testing section."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 166.4,
+  "maintainer_todos": [
+    {
+      "text": "POST /v1/load with llamacpp_args set to --no-mmproj for a real vision model (one that ships with an mmproj) and confirm the launch command omits --mmproj and the model loads without the projector."
+    },
+    {
+      "text": "Load a vision model with --no-mmproj, then load the same model again without --no-mmproj and send an image request to confirm the projector is restored and image input works."
+    }
+  ],
+  "merge_date": "2026-12-05T00:11:06Z",
+  "pr_number": 4330,
+  "range_start": "v2026.50.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-05T00:15:36+00:00",
+  "reviewers": [
+    "@sawansri"
+  ],
+  "sha": "be68ae0cc14711ffc4573153ec418a6e7ff35a6d",
+  "shout_outs": [],
+  "subject": "feat(llamacpp): allow --no-mmproj to load vision models text-only (#4330)",
+  "summary": "Accepts --no-mmproj in llamacpp_args so a vision model loads text-only, omitting --mmproj from the llama-server launch command.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The feature is user-facing but the test uses a non-vision model and the PR author explicitly notes no manual run with a real vision model was done."
+}
