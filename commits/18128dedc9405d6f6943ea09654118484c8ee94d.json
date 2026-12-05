@@ -1,0 +1,37 @@
+{
+  "author": "@Bekhouche",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "18128dedc9405d6f6943ea09654118484c8ee94d",
+  "committed_at": "2026-12-05T19:41:11+00:00",
+  "evidence": {
+    "api_compatibility": "Non-breaking. The new progress field is an addition to the GET /v1/videos/{id} response, present only while the video runs and absent when completed or when the backend has no progress to report. Existing clients ignore unknown fields. The IVideoServer::video_generations signature adds an optional callback with a default empty function, so existing callers are unchanged.",
+    "documentation": "docs/api/lemonade.md is updated via the route handler regeneration, documenting the progress field and its three sub-fields (stage, completed, total) with the caveat about Wan2.2 A14B counting steps twice. The API spec change is covered.",
+    "manual_release_testing": "No human has exercised the running-video progress endpoint. CI runs pass but unit and integration tests do not drive the full server lifecycle a user would. The endpoint returns a new progress object while a clip runs — something a tester can reach via GET /v1/videos/{id} after triggering a video generation.",
+    "post_approval_commits": "After fl0rianr's approval, Bekhouche pushed a fix at 2026-12-05T17:46:02Z (commit 173f7b379) resolving the completed:0 vs null issue, then merged at 2026-12-05T20:31:57Z without re-approval. The fix follows the reviewer's guidance and changes only the boundary between 0 and null for a reported field, with no new behavior or risk surface.",
+    "review": "fl0rianr reviewed and approved (APPROVED at 2026-12-05T13:03:26Z) with body 'LGTM! Clean implementation, well-scoped changes, good test coverage.' fl0rianr flagged a minor issue: TheNoise reports completed:0 when of is valid but step is missing or malformed, which should be null. fl0rianr's subject areas per contribute.md are LMX omni models, GUI, CI, smart router — not video backends specifically, but the review was substantive. No other human reviewer engaged. The PR had no requested reviewers.",
+    "security": "No security concerns. Progress data is derived from backend status polls, held in an in-memory map with mutex protection, and cleared on op completion. No credentials, network calls, or permission changes are introduced.",
+    "tests": "Unit tests cover the in-memory progress store (test_video_store.cpp), both backends' poll loops extracting progress (test_sdcpp_backend.cpp and test_thenoise_video_poll.cpp including malformed fields like wrong types and missing step), and an integration test (test_016_running_video_reports_progress in server_video.py) that polls a 12-step clip and confirms progress values are monotonic. Tests are thorough."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 243.1,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with a video model and trigger a generation via POST /v1/videos/generations, then poll GET /v1/videos/{id} while it runs to confirm the progress object appears with stage, completed and total, and disappears once the clip completes."
+    }
+  ],
+  "merge_date": "2026-12-05T20:31:57Z",
+  "pr_number": 4280,
+  "range_start": "v2026.50.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-05T20:37:40+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "18128dedc9405d6f6943ea09654118484c8ee94d",
+  "shout_outs": [],
+  "subject": "Show a running video's progress in GET /v1/videos/{id} (#4280)",
+  "summary": "Adds a progress field with stage, completed and total to GET /v1/videos/{id} while the clip runs, populating it from stable-diffusion.cpp and TheNoise backends.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "A post-approval fix was pushed to address a reviewer's comment about TheNoise returning completed:0 instead of null, but no re-approval was obtained before merge."
+}
