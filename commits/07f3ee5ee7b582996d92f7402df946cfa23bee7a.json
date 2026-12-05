@@ -1,0 +1,58 @@
+{
+  "author": "@Bekhouche",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "07f3ee5ee7b582996d92f7402df946cfa23bee7a",
+  "committed_at": "2026-12-05T10:25:27+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. The change is additive: a new cost classifier type, a new router.router.type (cost_select), CostServices now wired into /routing/validate (previously had no CostServices), and documentation updates. Existing routing configurations with llm router, manual classifiers, and rules continue to work unchanged. The /routing/validate endpoint now returns cost lookups for cost_select policies where it previously returned none — this could affect clients that parse the response, but it is not a contract break because the endpoint was previously unauthenticated and unbounded, making its output less reliable as a contract to build on.",
+    "documentation": "Updated docs/dev/router-policy.md with the cost classifier semantics and frozen-provisional split, docs/guide/configuration/cloud.md to clarify cost fields become the routing input (no longer just reporting), docs/guide/configuration/custom-models.md to document where cost fields come from (/pull body, user_models.json), and the schema README. All major behavior changes are reflected in the docs.",
+    "manual_release_testing": "No evidence that a human exercised the cost-select routing path before merge. CI passes all 61 C++ CI tests and the schema lock test, but CI does not drive the routing end-to-end with real cost metadata. The feature changes routing behavior, adds a new router type, updates the schema, and modifies /routing/validate — all user-reachable surfaces that should be manually verified before release.",
+    "post_approval_commits": "The last substantive pre-approval change batch (three commits: fix(routing): scope the cost memo and correct its invalidation, fix(routing): invalidate the price cache without a routing-helper reconcile, refactor(routing): read the registry generation through Router) was authored by @Bekhouche and reviewed by @SlawomirNowaczyk. These commits were merged into the PR branch before any final approvals were cast. The final approvals came 8 hours before merge, and no commits were added after the last approval (@ramkrishna2910, 2026-12-05T03:15:36Z).",
+    "review": "PR received two rounds of substantial review from two smart-router domain experts. @SlawomirNowaczyk (smart-router expert per contribute.md) filed five blocking items — memoization strategy, rationale formatting, ranking metric choice, invalid price guard, and no-data fallback — all of which were addressed in follow-up commits. @ramkrishna2910 (smart-router + cloud API expert) filed four additional blocking items — free-tier ignored by compute_cost_score, frozen-ranking-metric contradiction with the plan of record, /v1/routing/validate amplification vector, and cloud pricing becoming routing-control input — all addressed. @meghsat and @sdevinenamd provided substantive domain review on the cloud-model refresh and cache-scope fixes. The final approval chain was: @meghsat approved 2026-12-03, @SlawomirNowaczyk approved 2026-12-03 with 'LGTM now', @ramkrishna2910 approved 2026-12-05. @SlawomirNowaczyk posted an additional re-review comment on 2026-11-23 and 2026-11-26 identifying unbounded cache growth and per-classifier vs per-policy caps; both were addressed before the final approvals. No post-approval commits changed behavior or risk profile after the final approval on 2026-12-05T03:15:36Z.",
+    "security": "The commit makes cloud-reported pricing an actual routing input, which is a meaningful trust shift. Mitigations are present: invalid price values (negative, NaN, infinite) are excluded from ranking; a sanity floor excludes implausibly tiny positive values ($0.000001/M); the price cache is bounded at 4096 entries and clears itself; non-model names used in /v1/routing/validate are resolved without being cached; and the candidate count is capped at 64 in the parser. The generation-based cache invalidation prevents stale prices from persisting across registry changes. No credential handling, supply-chain, or obfuscation concerns.",
+    "tests": "Comprehensive: 649 lines of new C++ test code (test_routing_policy_cost_router.cpp) covering 25+ unit and end-to-end test functions — cheapest-wins selection, tie-breaking by listing order, no-data fallback to default_model, free-tier wins over priced, negative/NaN/inf exclusion, sum-overflow guard, sanity floor, price-change visibility on next evaluate(), locale-independent rationale formatting, unset CostServices failure, parser desugaring validation, candidates cap enforcement, explicit-label uniqueness, and e2e routing with estimated_cost output. Additional regression tests in test_model_manager_cost_props.cpp (unknown-model cache skip, bounded cache size), test_routing_classifier_services.cpp (provider price beats tier), and test_routing_fixtures.py (cost classifier schema validation). Every fix that landed in follow-up commits has a matching regression test. No evidence of test weakening or deletion."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 417.9,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with a router collection that uses router.type cost_select, ensure at least one candidate has cost metadata (cost_input_per_million + cost_output_per_million), send a routing request, and confirm the response routes to the lowest-sum candidate and the rationale reports the per-M sum (not per-token, not a 6-decimal padding)."
+    },
+    {
+      "text": "Start the server with a router collection that uses router.type cost_select where no candidate has cost metadata, send a routing request, and confirm the response routes to the configured default_model instead of the first-listed candidate."
+    },
+    {
+      "text": "Run POST /v1/routing/validate with a cost_select policy containing 64 candidates (accepted) and then 65 candidates (rejected), confirming the parser enforces the cap at parse time, not only in the schema."
+    },
+    {
+      "text": "Send a routing request for a candidate that has cost_tier=free among priced candidates and confirm the free-tier candidate wins, with the rationale saying cost_tier=free (not a per-M sum)."
+    }
+  ],
+  "merge_date": "2026-12-05T11:17:03Z",
+  "pr_number": 3100,
+  "range_start": "v2026.50.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-05T11:25:42+00:00",
+  "reviewers": [
+    "@SlawomirNowaczyk",
+    "@ramkrishna2910",
+    "@meghsat",
+    "@sdevinenamd"
+  ],
+  "sha": "07f3ee5ee7b582996d92f7402df946cfa23bee7a",
+  "shout_outs": [
+    {
+      "handle": "@SlawomirNowaczyk",
+      "reason": "Co-author: contributed the cross-router cache isolation fix (CostCache scoped to per-Router CostServices), the generation-race fix (forward-only cached_generation with recheck-before-publish), and a follow-up review catching unbounded cache growth in /routing/validate which the author addressed."
+    },
+    {
+      "handle": "@meghsat",
+      "reason": "Co-author: contributed to the cloud model refresh path fix (replacing notify_models_changed with next_notify_generation) and the cost_select review that informed the final resolution."
+    }
+  ],
+  "subject": "feat(routing): add cost_select deterministic cost-based router (#3100)",
+  "summary": "Adds a new \"cost\" classifier and routing.router.type \"cost_select\" sugar — ranks candidates by cost_input_per_million + cost_output_per_million and routes to the cheapest, falling back to default_model when no candidate has cost data — and wires CostServices into /routing/validate which previously had no cost lookups.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The commit introduces a new shipped router type with significant behavioral and documentation changes, and no evidence shows a human exercised the cost-select routing path before merge."
+}
