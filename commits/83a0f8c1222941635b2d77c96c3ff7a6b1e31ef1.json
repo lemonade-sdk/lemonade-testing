@@ -1,0 +1,49 @@
+{
+  "author": "@bitgamma",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "83a0f8c1222941635b2d77c96c3ff7a6b1e31ef1",
+  "committed_at": "2026-12-05T14:23:06+00:00",
+  "evidence": {
+    "api_compatibility": "The 'upscale' parameter in image and video generation requests now defaults to false when not provided, whereas previously the backend may have forwarded whatever the model or upstream default was. This is a behavioral change for existing callers that relied on the old default; it is not a schema-breaking change because the API contract (the parameter still exists and accepts the same values) is unchanged. Clients that explicitly set upscale are unaffected. New model entries (Wan 2.2 I2V, H3-Video, Fibo-2.0-Edit) add new model IDs, which is non-breaking.",
+    "documentation": "PR body states documentation is not affected. The code change is a backend version bump and model additions — internal catalog changes rather than user-facing API or CLI changes. No spec updates were required.",
+    "manual_release_testing": "Three new model entries (Wan 2.2 I2V-A14B-Turbo, H3-Video-Turbo, Fibo-2.0-Edit-Turbo) ship with new model IDs and checkpoint references. The TheNoise backend version changes from 0.17.0 to 0.18.0 with new SHA-256 hashes for all release artifacts across ROCm (gfx103X, gfx110X, gfx1150, gfx1151, gfx1152, gfx120X) and CUDA for Linux and Windows. The upscaler default behavior change is user-visible in both image and video generation. CI passes but nothing shows a human exercised any of the new models or the changed default.",
+    "post_approval_commits": "No commits were added after the first (and only) approval from @fl0rianr at 2026-12-05T14:00:57Z. The three commits on the branch are: 'bump TheNoise' (685085f), 'add Wan 2.2 I2V, H3 and Fibo 2.0' (337015b), and 'disable upscaler by default' (732a878). All pre-date the approval.",
+    "review": "@bitgamma (author) is the thenoise subject-matter specialist per docs/dev/contribute.md. @fl0rianr, who approved with 'LGTM', specializes in LMX omni models, GUI, CI, and smart router — not thenoise. The PR contains no review from a thenoise expert. The only human approval was a single-line LGTM with no substantive code review. CodeRabbit bot raised a finding that the LTX-2.3-22B-Distilled-INT8-TheNoise entry would render at 2x the requested canvas with the 0.18.0 pin (due to spatial upscaling being on by default in the new backend); the author addressed this in a third commit by disabling upscale by default. The author also self-responded to the bot's 'Inconsistent PR Body' pre-merge check, which flagged that the PR body claimed 'routine maintenance' and 'does not introduce breaking changes' while the code added new models and changed a default behavior.",
+    "security": "The change updates SHA-256 hashes for TheNoise 0.18.0 release assets across all platforms and GPU families. These are backend download verification hashes, updated to match the new release. The new model entries reference models from thenoise-ai/diffusion-models, Comfy-Org, and Kijai repositories — all standard community model sources. No credentials, network calls outside the expected backend download path, or other security concerns identified.",
+    "tests": "Unit tests were updated in test_thenoise_mesh_transport.cpp and test_thenoise_video_poll.cpp. Both test files now assert that the 'upscale' field defaults to false when not specified, that an explicit true value is forwarded, and that an explicit null value is forwarded as null (asking the model). The tests cover the three image request modes (default, explicit true, explicit null) and two video request modes (default, explicit true, explicit null). Test coverage is adequate for the behavior change."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 213.3,
+  "maintainer_todos": [
+    {
+      "text": "Generate an image via the TheNoise backend (text2image endpoint) and confirm the output matches the requested width and height without upscaling, since the upscaler is now disabled by default."
+    },
+    {
+      "text": "Generate an image with the upscale flag set to true and confirm the output is larger than the request dimensions, verifying that explicit upscale forwarding still works."
+    },
+    {
+      "text": "Run the Wan 2.2 I2V-A14B-Turbo model through the video generation endpoint and confirm it produces a 33-frame video at 832x480 as specified."
+    },
+    {
+      "text": "Run the H3-Video-Turbo model through the video generation endpoint and confirm it produces a 124-frame video at 832x480 as specified."
+    },
+    {
+      "text": "Run the Fibo-2.0-Edit-Turbo model through the edit endpoint and confirm it produces a 1024x1024 image as specified."
+    }
+  ],
+  "merge_date": "2026-12-05T15:13:59Z",
+  "pr_number": 4381,
+  "range_start": "v2026.50.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-05T15:19:23+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "83a0f8c1222941635b2d77c96c3ff7a6b1e31ef1",
+  "shout_outs": [],
+  "subject": "Bump TheNoise to v0.18.0 (#4381)",
+  "summary": "Bumps TheNoise backend from v0.17.0 to v0.18.0, adds Wan 2.2 I2V-A14B-Turbo, H3-Video-Turbo and Fibo-2.0-Edit-Turbo model entries, and disables the spatial upscaler by default for both image and video generation unless explicitly enabled.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "No thenoise specialist reviewed the PR despite the code changing backend behavior, adding three new models, and shipping new release artifacts."
+}
