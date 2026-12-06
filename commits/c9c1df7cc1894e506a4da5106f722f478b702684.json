@@ -1,0 +1,40 @@
+{
+  "author": "@pwilkin",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "c9c1df7cc1894e506a4da5106f722f478b702684",
+  "committed_at": "2026-12-06T00:46:55+00:00",
+  "evidence": {
+    "api_compatibility": "Breaking changes exist. `lemonade bench --json` now includes a top-level `metrics_version: 2` and changes scenario-level metric objects (ttft_ms, pp_tps, tps) to include `samples` and `method` fields, and only appear when they have usable samples. Previously these fields were always present or absent based on value > 0, without version metadata. `lemonade bench --compare` now returns `different_metrics` status and `null` percentage changes when the baseline uses a different metric version, instead of always computing percentages. `BenchComparisonDelta.ttft_pct_change` and `.tps_pct_change` are now `std::optional<double>`. Consumers of bench JSON output (CI baselines, external tooling) must handle missing metric objects and the new version key.",
+    "documentation": "PR body documents the breaking changes and migration path ('Regenerate those baselines with the current CLI'). No separate docs file changes detected in the diff, but the PR description adequately covers the scope of change for consumers.",
+    "manual_release_testing": "No evidence a human ran `lemonade bench` against a real backend with the updated code. The PR author reports local CTest success and a successful cmake build, which are automated. The bench --json output format and the ~ estimate markers on CLI table output are user-visible surfaces that should be manually verified. The bench --compare workflow with legacy baselines also deserves a hands-on check.",
+    "post_approval_commits": "None. The five PR commits (1bea787, 0de9d6f, 3ed3ba0, 1da517b, 81305d4) all predate the first/latest approval at 2026-12-06T00:14:37Z. Branch was clean at merge.",
+    "review": "One substantive approval from @fl0rianr at 2026-12-06T00:14:37Z. @bitgamma, @kpoineal, and @jeremyfowers were requested as reviewers but did not approve — @bitgamma covers 'cli, benchmarking' in the maintainer matrix but did not submit an approval review. Five PR commits were added before the approval. No commits were added after approval. CodeRabbit bot flagged and was addressed in follow-up commits (CMake guard, LEMONADE_ADMIN_API_KEY isolation, timing assertions).",
+    "security": "No concerns. No supply-chain changes, credential handling, code execution paths, or permission broadening introduced. HTTP client changes are about timeouts and stream parsing.",
+    "tests": "Three new test files: C++ unit test test_bench_stream_timing.cpp (10 assertions on timing math with fixed timestamps), Python test test_bench_regression.py (covers regression comparison, metric version gating, bad metric handling), and Python end-to-end test test_bench_timing.py (13+ HTTP mock scenarios covering backend timings, usage-only, framing, wire errors, heartbeat timeout, late zeros, tool calls, reasoning content, and bench --compare). All CI checks passed (C++ build, backend checksums, routing schema, container builds)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 369.1,
+  "maintainer_todos": [
+    {
+      "text": "Run `lemonade bench <model>` with the updated CLI binary and confirm the JSON output contains a top-level `metrics_version: 2`, that each scenario's `ttft_ms`, `pp_tps`, and `tps` objects include `samples` and `method` keys, and that estimated rates are prefixed with `~` in the table output."
+    },
+    {
+      "text": "Run `lemonade bench <model> --json --output current.json`, then `lemonade bench <model> --json --output new.json`, then `lemonade bench --compare current.json`, and confirm that matching scenarios show `different_metrics: false` or no `different_metrics` key, and that percentage changes appear only when both runs used the same method."
+    }
+  ],
+  "merge_date": "2026-12-06T01:40:32Z",
+  "pr_number": 4390,
+  "range_start": "v2026.50.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-06T01:48:31+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "c9c1df7cc1894e506a4da5106f722f478b702684",
+  "shout_outs": [],
+  "subject": "fix: streaming throughput in chat and bench (#4390)",
+  "summary": "Fix streaming throughput in chat and bench — uses backend timing and usage tokens when available, marks client-estimated rates with '~', skips comparisons between different measurement methods, handles SSE framing and request deadlines, and bumps bench JSON output to metrics_version 2.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The commit introduces a breaking output format change (metrics_version 2) to bench --json that requires consumer updates, and there is no evidence a human exercised the new benchmark workflow end-to-end on a real backend."
+}
