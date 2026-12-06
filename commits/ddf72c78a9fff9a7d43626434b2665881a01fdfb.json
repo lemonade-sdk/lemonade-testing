@@ -1,0 +1,39 @@
+{
+  "author": "@sofiageo",
+  "branch": "release-v2026.50",
+  "bucket": "v2026.50",
+  "cherry_picked_from": "f7da4407ae3bd63b8302af1567c9f5aee5feb41c",
+  "commit_sha": "ddf72c78a9fff9a7d43626434b2665881a01fdfb",
+  "committed_at": "2026-12-05T20:16:39-05:00",
+  "evidence": {
+    "api_compatibility": "No breaking API change. The fix rewrites the internal model field in forwarded requests to match the served model name. It does not change any public API signature, config key, or command-line flag. Existing setups that worked before this commit will continue to work; the only change is that user recipes which previously failed with a 404 will now succeed. No user-visible API contract is broken.",
+    "documentation": "The PR states documentation is not affected and no documentation files are in the diff. The change fixes a bug in request forwarding behavior; it does not add a new feature or change documented defaults. No documentation update is needed.",
+    "manual_release_testing": "This changes how Lemonade forwards requests to the Gufo backend — specifically the model name field in the request body for chat completion, completion, responses, and streaming endpoints. This is user-reachable behavior (a user recipe that previously failed with a 404 will now work, and the model name sent to the backend changes). No human was observed exercising this path end-to-end on the candidate release. Manual verification is needed before shipping.",
+    "post_approval_commits": "None. The PR had a single commit (eb49072) and was merged immediately after the first human approval at 11:55:51Z. The cherry-pick ddf72c78 was applied to release-v2026.50 and has its own CI status (pending at time of analysis). No post-approval churn.",
+    "review": "PR #4379 had two human approvals: @fl0rianr (LGTM, submitted 2026-12-05T11:55:51Z) and @bitgamma (approval, submitted 2026-12-05T12:02:35Z). Both reviewed the single commit eb49072. @bitgamma has subject-matter expertise in new backends and CLI per docs/dev/contribute.md. No inline comments were raised. CodeRabbit ran automated checks (6 passed, 1 pre-merge description check failed initially but was addressed). No commits were added after approval.",
+    "security": "No security concern. The change modifies the model field in HTTP request bodies forwarded to the Gufo backend. It does not introduce credential handling, network calls beyond the existing backend path, permission broadening, or code execution changes. The JSON parse fallback (forwarding original body on parse failure) is a safe no-op.",
+    "tests": "No automated tests were added or modified. The PR description asserts local testing was performed but gives no commands or results. This is a backend forwarding fix that would benefit from a test, but the narrow scope and the fact that issue #4260 provides a detailed reproduction case mean the risk of regression is low. No evidence of inappropriate test weakening or deletion."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 173.0,
+  "maintainer_todos": [
+    {
+      "text": "Start the Lemonade server with a Gufo backend and a user recipe (any model), then send a chat completion request in the UI or via curl to the chat endpoint and confirm the model responds instead of returning a 404."
+    }
+  ],
+  "merge_date": "2026-12-05T13:04:53Z",
+  "pr_number": 4379,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-06T01:46:51+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@bitgamma"
+  ],
+  "sha": "ddf72c78a9fff9a7d43626434b2665881a01fdfb",
+  "shout_outs": [],
+  "subject": "fix(backends): gufo served name (#4379)",
+  "summary": "Adds a GufoServer helper that rewrites the 'model' field in chat completion, completion, responses, and streaming request bodies to the served model name, fixing user recipes that fail with a 404 'model not served' error because Lemonade sent the bare recipe name while Gufo was started with the 'user.'-prefixed served name.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The fix is sound, narrowly scoped, and well-reviewed, but the release-critical Gufo user-recipe chat path has not been exercised end-to-end on the candidate before shipping."
+}
