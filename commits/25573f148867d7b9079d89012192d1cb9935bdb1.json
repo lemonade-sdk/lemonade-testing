@@ -1,0 +1,37 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "25573f148867d7b9079d89012192d1cb9935bdb1",
+  "committed_at": "2026-12-06T17:25:21+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. This commit adds Gufo to the set of recipes that support vision projectors; it does not remove or change the behavior for any existing recipe. The registration payload schema is unchanged — mmproj simply flows through for Gufo variants in addition to llamacpp.",
+    "documentation": "No documentation changes needed. This is a bug fix that restores expected behavior — the GUI was silently dropping mmproj for Gufo variants. No user-facing docs or API specs are affected.",
+    "manual_release_testing": "The PR changes the Model Manager GUI — specifically the engine variant creation form's handling of the vision projector field when the recipe is Gufo. This is user-visible behavior. No evidence a human tested this flow on a release-candidate installation with a real Gufo backend. The CI includes the C++ Server Build workflow, but that does not exercise the Gufo variant creation path in the web UI.",
+    "post_approval_commits": "No commits were added after approval. The PR contains a single commit (d935bcd9) which is the merge commit for this PR.",
+    "review": "One approval from @bitgamma (submitted 2026-12-06T17:25:10Z). @kpoineal and @jeremyfowers were requested as reviewers but neither submitted an approval. @bitgamma has subject-matter expertise covering CLI, recipes, GUI, and new backends per docs/dev/contribute.md. The approval comment reads: 'this looks good. I'd love to see a followup where all this engine-specific knowledge becomes query-able instead of hardcoded in the webui, but I understand that would be a much larger task, so this is good to go as-is.' The reviewer mentioned the fix was tested locally ('Reproduced with Qwen4-35B-A3B on AMD Strix Halo') in the PR description, but the approval itself does not confirm the Gufo variant path was exercised. Only one approval for a GUI fix affecting variant creation.",
+    "security": "No security concerns. The change only touches GUI components and a variant-configuration helper. No network calls, credential handling, code execution, or permission changes.",
+    "tests": "Adds a full Playwright E2E test (features.spec.ts) that creates a Gufo engine variant from a llama.cpp vision model and verifies the mmproj field survives the recipe switch and the registration payload includes both checkpoints. Also adds unit tests in model-engine-variants.runtime.cjs exercising canAddEngineVariant for Gufo recipes, engineVariantKey grouping, and negative cases for vLLM. No existing tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 138.9,
+  "maintainer_todos": [
+    {
+      "text": "Start Lemonade with a Gufo backend (rocm) installed, register a Qwen4 vision model with an mmproj checkpoint, open the GUI Configuration tab, click Add engine variant, switch the recipe/backend dropdown to Gufo, and confirm the Vision projector (mmproj) field still shows the mmproj value and the registered variant includes both checkpoints."
+    }
+  ],
+  "merge_date": "2026-12-06T18:20:54Z",
+  "pr_number": 4393,
+  "range_start": "v2026.50.7",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-06T18:24:58+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "25573f148867d7b9079d89012192d1cb9935bdb1",
+  "shout_outs": [],
+  "subject": "fix(gui): preserve vision projector for Gufo engine variants (#4393)",
+  "summary": "Adds Gufo as a recipe that supports vision projector (mmproj) checkpoints in the GUI, and refactors the hardcoded llamacpp check into a shared recipeSupportsVisionProjector function, so creating a Gufo engine variant from a llama.cpp vision model preserves the mmproj field instead of silently dropping it.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The GUI change is user-visible but the reviewer noted the fix without testing it on a Gufo backend, and no one verified the end-to-end variant creation path on a real install."
+}
