@@ -1,0 +1,37 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "a6652376f015d8b2b76dc218c70b04aa7b97ef44",
+  "committed_at": "2026-12-07T12:52:16+00:00",
+  "evidence": {
+    "api_compatibility": "Additive only. The `/system-info` API gains `required_checkpoints` and `optional_checkpoints` array fields on each recipe entry. The C++ `BackendDescriptor` struct gains `optional_checkpoints`. The JS `canAddEngineVariant` function accepts an optional second parameter (`systemInfo`) for backward compatibility. No removed fields, changed defaults, or altered behavior on existing setups.",
+    "documentation": "API schema in `system_info_schema()` updated with descriptions for `required_checkpoints` and `optional_checkpoints`. Backend descriptor header includes a comment explaining the meaning of `optional_checkpoints`. No separate guide or release notes update present, but the changes are self-describing through inline documentation and the API schema.",
+    "manual_release_testing": "The Custom Model Editor form behavior changed: checkpoint fields are now dynamically derived from backend descriptors rather than hardcoded. The form can show roles like mmproj, draft, lora, rulehead, text_encoder, vae, and more depending on the recipe and server metadata. No evidence that a human exercised the new GUI paths end-to-end; passing CI does not count as manual exercise.",
+    "post_approval_commits": "None. The single PR commit (b5065bc0f2e77ac4ff996f332f2bdad4a58278e0) was approved before merge. The merge commit a6652376f015d8b2b76dc218c70b04aa7b97ef44 carries no additional changes.",
+    "review": "One approval from @bitgamma at 2026-12-07T12:52:06Z (submitted \"LGTM\"). @bitgamma's subject areas (thenoise, cli, recipes, new backends, benchmarking, new models) cover backend descriptors and validation but not GUI design. The requested reviewers @kpoineal (GUI, app, a11y, Windows) and @jeremyfowers (GUI design language, new endpoints) left no substantive review. @bitgamma did provide one inline comment questioning the legacy fallback, which the author addressed with a clear design rationale. All five inline concerns raised by the CodeRabbit AI bot (ACE-Step companion placement, Halogen tokenizer placement, DFlash draft label enforcement, ThinkSound companion override, collection import deferral) were implemented in the diff.",
+    "security": "No security concerns. The new `validate_companion_directory` function adds stricter validation that rejects companion files outside their expected directory, which improves the security posture for directory-scanning backends (ACE-Step, ThinkSound, Halogen). No credentials, network calls, or supply-chain changes.",
+    "tests": "Comprehensive new test coverage added across four files: Playwright UI test in `src/app/tests/features.spec.ts` exercising engine variant creation with multiple companion checkpoint roles and recipe switches; runtime test in `src/app/tests/model-engine-variants.runtime.cjs` with ~40 assertions covering `companionCheckpointFields`, `collectCompanionCheckpoints`, `modelCompanionCheckpoints`, and `canAddEngineVariant` against new server schemas, legacy (null) servers, empty role lists, required-role enforcement, and custom format-error callbacks; C++ backend contract test in `test/cpp/test_backend_contracts.cpp` covering colocated vs external companion rejection for ACE-Step, ThinkSound, and Halogen, plus DFlash draft label validation; C++ backend mode contract test in `test/cpp/test_backend_mode_contract.cpp` asserting all declared checkpoint roles are distinct, non-empty, and match the deployment catalog. No tests weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 313.4,
+  "maintainer_todos": [
+    {
+      "text": "Open the Custom Model Editor for a model that has companion checkpoints (e.g., a Qwen vision model with an mmproj checkpoint and a draft checkpoint), create an engine variant, and verify that the mmproj and draft fields appear and that selecting different recipes (gufo, rocmfpx) preserves those companion values."
+    }
+  ],
+  "merge_date": "2026-12-07T13:50:59Z",
+  "pr_number": 4401,
+  "range_start": "v2026.50.7",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-07T13:58:04+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "a6652376f015d8b2b76dc218c70b04aa7b97ef44",
+  "shout_outs": [],
+  "subject": "fix(gui): derive engine variant checkpoint fields from backend descriptors (#4401)",
+  "summary": "Replaces hardcoded engine variant checkpoint handling in the Custom Model Editor with dynamic fields derived from `optional_checkpoints` and `required_checkpoints` metadata exposed via the `/system-info` API for backends including llamacpp (mmproj, draft, lora, rulehead), gufo (mmproj, draft), vllm (none), sdcpp (text_encoder, vae, t5xxl), thenoise (text_encoder, vae, dit_low, audio_vae, spatial_upscaler, text_projection), acestep (lm, text_encoder, vae), halogen (lookup_table, vision_tower, chat_template, generation_config, merges, tokenizer, tokenizer_config, vocab), thinksound (t5, metaclip_text, vae, t5_tokenizer, clip_tokenizer), rocmfpx (mmproj, draft), whispercpp (npu_cache), ds4 (draft), openmoss (main_extras, voicegen, voicegen_extras), and others.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The PR received a single approval from @bitgamma whose subject expertise (thenoise, cli, recipes, new backends, benchmarking, new models) covers backend descriptors but not the GUI; the two requested GUI reviewers (@kpoineal, @jeremyfowers) left no review."
+}
