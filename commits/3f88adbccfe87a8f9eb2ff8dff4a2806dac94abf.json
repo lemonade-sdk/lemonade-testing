@@ -1,0 +1,49 @@
+{
+  "author": "@pwilkin",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "3f88adbccfe87a8f9eb2ff8dff4a2806dac94abf",
+  "committed_at": "2026-12-07T14:48:22+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The change is additive: it extends the bundle lookup to search an additional directory and adds a new error message for a previously silent failure path. It does not change any CLI flags, API endpoints, config schema, or existing behavior for bundles loaded from models_dir or the managed Hugging Face cache. The new deletion error applies only to bundles that users manually moved into extra_models_dir, a workflow that did not work at all before this PR.",
+    "documentation": "Updated docs/dev/specs/model-management.md to note that a Loom bundle's weights stay with the bundle beside its card in extra_models_dir. Added a new paragraph to docs/guide/configuration/custom-models.md explaining the placement requirement (cache folder directly under extra_models_dir, not found recursively), the precedence rule (managed cache read first), and the fact that bundle GGUFs are not listed as imported models. The documentation is accurate and addresses the specific user-facing behavior.",
+    "manual_release_testing": "This commit introduces three user-reachable behaviors that no human appears to have exercised: (1) reading a Loom bundle from extra_models_dir, (2) the new deletion error when attempting to remove a bundle stored there, and (3) the changed catalog behavior where bundle payload GGUFs are no longer listed as separate models. CI test coverage is good for the bundle relocation paths, but none of these are end-to-end runs driven by a human with the release candidate installed.",
+    "post_approval_commits": "One commit (e54a03b, 'perf(loom): never digest a moved origin repository's active snapshot for a listing') was added after @fl0rianr's first approval at 08:47. It appeared at 10:02, before @PCAssistSoftware's approval at 14:42. The commit changes cached_origin_copy() to exclude a moved origin's active snapshot from listing candidates entirely (by adding an early continue for unmanaged roots when verify=false), and simplifies the Candidate struct from two bool flags to one. This is a performance optimization within the same feature scope — it does not change the API, security posture, or test coverage, and it was visible to the second approver before they approved. No concerns.",
+    "review": "Two human approvals: @fl0rianr approved at 2026-12-07T08:47:28Z after reviewing the initial four commits, noting a non-blocking performance concern about caching. @PCAssistSoftware approved at 2026-12-07T14:41:51Z after confirming the fix works in practice. The PR author (@pwilkin) addressed CodeRabbit's inline comments on functional correctness issues (read-only extra bundles, moved origin repos, active snapshot digest verification, and documentation accuracy) within the PR itself. The five-commit structure shows an iterative refinement loop: initial feature, read-only handling fix, documentation, docs correction, and active snapshot verification. @fl0rianr has CI and GUI as subject areas per contribute.md; Loom is not listed as their specialty, but the review was substantive and caught the performance consideration correctly.",
+    "security": "No security concerns. The change extends file lookup to a user-supplied directory (extra_models_dir) that the user already controls. It adds a digest verification path for moved origin repos rather than weakening one. There are no network calls, credential handling, or permission broadening.",
+    "tests": "New test_loom_contract.cpp adds 132 lines of integration tests covering six scenarios: a fully moved bundle, an incomplete copy in extra_models_dir, both bundle and origin repository moved, a moved bundle missing its weights, a moved origin repo completing a managed bundle, and a moved origin repo with a mismatched active snapshot. New test_extra_model_discovery.cpp adds 36 lines verifying that a Loom bundle's GGUF payload is not discovered as a separate llama.cpp model. No existing tests were weakened or deleted. All CI checks (C++ build, tests, docs and style, server download registry) passed."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 198.6,
+  "maintainer_todos": [
+    {
+      "text": "Start lemond with the extra_models_dir config set to a directory containing a Loom bundle (cache folder directly under that path, with model.json, lock, and weight GGUF beside it), select the bundle, and confirm it loads without errors."
+    },
+    {
+      "text": "Start lemond with extra_models_dir set, configure a Loom model, run the delete command or call the delete endpoint for that model, and confirm the error message says the bundle is stored in extra_models_dir and must be deleted manually."
+    },
+    {
+      "text": "Point extra_models_dir at a folder containing a Loom bundle, verify that the bundle's GGUF payload is not listed as a separate model in the model catalog, and confirm a standalone GGUF in the same directory still appears as a model."
+    }
+  ],
+  "merge_date": "2026-12-07T15:54:23Z",
+  "pr_number": 4400,
+  "range_start": "v2026.50.7",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-07T15:59:30+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@PCAssistSoftware"
+  ],
+  "sha": "3f88adbccfe87a8f9eb2ff8dff4a2806dac94abf",
+  "shout_outs": [
+    {
+      "handle": "@PCAssistSoftware",
+      "reason": "Performed hands-on end-to-end testing and confirmed the fix works in practice, providing validation beyond the review comments."
+    }
+  ],
+  "subject": "fix(loom): read Loom bundles from extra_models_dir (#4400)",
+  "summary": "Adds support for reading Loom model bundles from extra_models_dir, searches both the managed Hugging Face cache and a user-supplied extra_models_dir when locating a bundle or its origin repository, skips bundle payload GGUF files during the extra directory scan, refuses deletion of bundles stored in extra_models_dir, and verifies a moved origin repo's active snapshot digest before counting it ready.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The commit introduces user-facing behavior changes — a new configuration path for Loom bundles and a new deletion error message — but no evidence shows a human exercised these paths before merge."
+}
