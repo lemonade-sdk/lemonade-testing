@@ -1,0 +1,40 @@
+{
+  "author": "@superm1",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "38bee763981f5899e1b3bc2a2965b744cc3c118b",
+  "committed_at": "2026-12-07T20:38:54+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. The excluded_families field is new, appended to existing structs (RecipeBackendDef, BackendSupport), and initialized as empty on all rows except the llamacpp Vulkan row. Existing setups on non-gfx950 hardware are unaffected. The only behavioral change is that gfx950 hosts will no longer be offered Vulkan — a restrictive change that prevents a broken configuration rather than breaking a working one.",
+    "documentation": "No documentation was updated. The PR claims 'Documentation is not affected by this change.' The generated backend-reference docs do not render excluded_families, so the static docs are indeed unchanged. However, the API response (/v1/system-info) now includes a message naming the excluded GPU family, and the exclusion is not yet visible in the support matrix. CodeRabbit flagged this as a minor finding ('Publish the excluded families in the support matrix'). This is an informational gap rather than a broken reference.",
+    "manual_release_testing": "No evidence of a human exercising this on a gfx950 host. CI does not run on AMD GPU hardware, and the new behavior only manifests on a host with a gfx950 GPU present. Two maintainer to-dos are written for a tester to validate the exclusion and its non-regression.",
+    "post_approval_commits": "One commit (1ecc33200bee0ac7a5defbdeea937cd814dffed2) was added after the sole approval. It changed the exclusion semantics: the first commit filtered individual devices through excluded_families in the device loop; the second commit moved the check upstream, scanning all detected devices for an excluded family and vetoing the entire row (returning false in backend_supports_arch and setting 'Unsupported GPU: <family>' in build_recipes_info). This is a material behavioral change — it prevents a host with a gfx950 GPU from selecting Vulkan through its CPU or through another AMD GPU — that was not re-reviewed by @jeremyfowers. It resolves a CodeRabbit finding but should have triggered a new approval cycle.",
+    "review": "PR #4413 received one human approval from @jeremyfowers (a maintainer with subject-matter expertise in llamacpp, ROCm, system info, and security per contribute.md) at 2026-12-07T19:51:25Z on the first commit (b15ba7a25a). The approval covered adding the excluded_families field and excluding gfx950 from the Vulkan row. However, a second commit (1ecc332) was authored at 2026-12-07T20:09:41Z — after approval — that changed the exclusion from per-device filtering to a whole-row veto and added a status message naming the excluded GPU family. @jeremyfowers did not review or re-approve this post-approval commit. CodeRabbit bot flagged a potential issue (CPU match on gfx950 hosts still selecting Vulkan) and a minor issue (mixed AMD hosts could still expose gfx950 to the Vulkan launch); the post-approval commit addressed the former. The project philosophy ('User Error is a Bug') supports making the exclusion user-visible with a named error message.",
+    "security": "No security concerns. The change adds a device-family exclusion; it does not touch credentials, network calls, permissions, or execution paths in a new way. The Co-authored-by trailer credits Claude Sonnet 5.5 (an AI assistant), which is informational but does not introduce supply-chain risk.",
+    "tests": "No new tests were added. The PR description states 'compile' under Testing, which is a contributor assertion. CI passed (C++ Server Build, Validate New llama.cpp Release, Validate New stable-diffusion.cpp Release all green). The change touches three files in the C++ backend and system-info path, which is testable in isolation but has no unit or integration test coverage in this PR."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 170.0,
+  "maintainer_todos": [
+    {
+      "text": "Start the server on a host with a gfx950 GPU and a compatible AMD dGPU (e.g. gfx103X), run lemonade info or hit the system-info endpoint, and confirm Vulkan is not listed as supported — instead the status should report 'Unsupported GPU: gfx950' and ROCm should be the available AMD path."
+    },
+    {
+      "text": "Start the server on a host with only a non-gfx950 AMD GPU and a CPU, run lemonade info, and confirm Vulkan is still listed as supported for that GPU so the exclusion does not regress other users."
+    }
+  ],
+  "merge_date": "2026-12-07T21:33:57Z",
+  "pr_number": 4413,
+  "range_start": "v2026.50.7",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-07T21:38:32+00:00",
+  "reviewers": [
+    "@jeremyfowers"
+  ],
+  "sha": "38bee763981f5899e1b3bc2a2965b744cc3c118b",
+  "shout_outs": [],
+  "subject": "fix(llamacpp): exclude gfx950 GPUs from the Vulkan backend (#4413)",
+  "summary": "Adds an excluded_families field to backend support rows and excludes gfx950 (MI350 family) GPUs from llamacpp Vulkan support on hosts that contain one.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "A substantive behavioral change — vetoing the entire Vulkan row on a gfx950 host — was added after the sole reviewer approved the first commit but was not re-approved."
+}
