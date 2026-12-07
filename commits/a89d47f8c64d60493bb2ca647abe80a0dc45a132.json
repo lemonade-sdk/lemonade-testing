@@ -1,0 +1,33 @@
+{
+  "author": "@superm1",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "a89d47f8c64d60493bb2ca647abe80a0dc45a132",
+  "committed_at": "2026-12-07T11:34:04+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. Adding Recommends entries does not remove, rename, or change any existing dependency. No command-line flags, APIs, config formats, or behaviors are altered. Existing setups continue to work unchanged.",
+    "documentation": "No documentation changes needed. This is a packaging metadata change that does not affect documented behavior, user-facing commands, or configuration.",
+    "manual_release_testing": "The change modifies Debian Recommends entries. Debian recommends auto-installs these packages by default on fresh installs, so new users of lemonade-server on Debian/Ubuntu will now get libvulkan1 and mesa-vulkan-drivers pulled in automatically. This is a minor dependency surface change with no behavioral risk. No manual exercise is needed; CI verified the package builds cleanly.",
+    "post_approval_commits": "No commits were added after approval. The sole commit (30899268) was submitted before the approval at 2026-12-07T11:33:58Z. The merge commit (a89d47f8) is GitHub's standard squash-merge commit on the readonly queue branch.",
+    "review": "PR #4407 was approved by @fl0rianr (collaborator). The change is a single commit adding two Recommends lines to contrib/debian/control. No subject-matter expertise overlap: @superm1 is the maintainer responsible for 'linux packaging' while @fl0rianr's areas are LMX, GUI, CI, and smart router. However, the change is a straightforward 2-line addition to a debian control file with no code logic, so the approval by a general collaborator is sufficient for this risk level. No inline comments from CodeRabbit were actionable. The PR body correctly marks it as non-breaking, non-documentation-affecting, and scoped to one clear issue (#3958).",
+    "security": "No security concerns. The change only adds two standard Debian Vulkan runtime packages to Recommends. These are well-known, low-surface packages with no network calls, credential handling, or code execution changes. Recommends are optional installs, further limiting attack surface.",
+    "tests": "No unit tests or integration tests accompany this change, which is appropriate for a debian control metadata edit. CI passed on all applicable workflows including the C++ build, Launchpad PPA build triggers, and CodeQL scans. The Debian package build itself ran successfully, confirming the control file is syntactically valid."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 136.4,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-07T12:13:14Z",
+  "pr_number": 4407,
+  "range_start": "v2026.50.7",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-07T12:17:18+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "a89d47f8c64d60493bb2ca647abe80a0dc45a132",
+  "shout_outs": [],
+  "subject": "debian: Set Vulkan UMD packages as recommends (#4407)",
+  "summary": "Adds libvulkan1 and mesa-vulkan-drivers as Recommends dependencies in the lemonade-server Debian package (contrib/debian/control).",
+  "verdict": "Clean",
+  "verdict_reason": "Trivial, well-scoped packaging metadata change with approval and clean CI."
+}
