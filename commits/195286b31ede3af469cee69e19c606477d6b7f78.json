@@ -1,0 +1,33 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "195286b31ede3af469cee69e19c606477d6b7f78",
+  "committed_at": "2026-12-07T18:59:01+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. .github/runners.json is internal CI metadata used by the Monitor Self-Hosted Runners workflow; it is not part of any user-facing contract.",
+    "documentation": "No documentation changes needed. This is internal CI runner inventory, not user or developer documentation.",
+    "manual_release_testing": "Not applicable. This changes an internal CI configuration file; no user-facing behavior is affected.",
+    "post_approval_commits": "None. The sole commit (sha 965d34e) was authored before the approval and unchanged through merge.",
+    "review": "PR #4408 received one approval from @jeremyfowers, an admin maintainer with CI listed as a subject area. The PR targeted @jeremyfowers specifically in the body for unregistering the runners. No inline comments, no review comments, no post-approval commits. The change is a single-file, three-line deletion.",
+    "security": "No security concerns. Removing dead runner entries from a JSON list is a benign internal cleanup. No credential, supply-chain, or network changes.",
+    "tests": "Not applicable — this is a maintenance-only config file change to .github/runners.json. No tests expected."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 108.6,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-07T19:52:12Z",
+  "pr_number": 4408,
+  "range_start": "v2026.50.7",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-07T19:55:50+00:00",
+  "reviewers": [
+    "@jeremyfowers"
+  ],
+  "sha": "195286b31ede3af469cee69e19c606477d6b7f78",
+  "shout_outs": [],
+  "subject": "Remove stale jfowers-* runners (#4408)",
+  "summary": "Removes three unused self-hosted CI runner entries (jfowers-stx-01, jfowers-stx-02, jfowers-phx-rtx-00) from .github/runners.json because the weekly Monitor Self-Hosted Runners job keeps failing on them.",
+  "verdict": "Clean",
+  "verdict_reason": "Trivial config cleanup of unused CI runners with appropriate review and passing checks."
+}
