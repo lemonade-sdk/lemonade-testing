@@ -1,0 +1,54 @@
+{
+  "author": "@Izayauh",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "cherry_picked_from": "235a6845563ebc0e6353ce0c73c4eaeef0b48375",
+  "commit_sha": "7f8cee52d2cbe0e355ff9c5145fa9f63df0b1b08",
+  "committed_at": "2026-12-07T16:17:09+00:00",
+  "evidence": {
+    "api_compatibility": "Additive: new content_block types (thinking, thinking_delta, signature_delta) in /v1/messages responses. Existing clients that handled the old behavior (dropped reasoning_content) will now receive additional blocks. The RouteArg request definitions are unchanged. The thinking block carries a signature field (empty string for converted local responses), consistent with the Anthropic API spec. The docs/api/anthropic.md was updated to document the new types. Not a breaking change for existing setups.",
+    "documentation": "docs/api/anthropic.md was updated to document thinking blocks (fields thinking, signature), thinking_delta and signature_delta in the streaming delta description, and the ping event clarification. The RouteArg request definitions were preserved. However, CodeRabbit flagged that the PR description was not updated to reflect the final PR body (test counts, verification details). This is a pre-existing issue in the original commit and does not affect the shipped docs.",
+    "manual_release_testing": "This commit adds user-visible behavior: local models now emit thinking blocks and signature_delta events in /v1/messages. Clients like Claude Code previously timed out during long reasoning phases (20-60+ seconds with zero content deltas). The new behavior changes what clients see in both streaming and non-streaming mode. No human-end-to-end run was performed; CI (C++ build/test, routing schema, llama.cpp validate) all passed on the merge commit.",
+    "post_approval_commits": "No commits were added after the first (or latest) approval at 2026-12-07T15:46:07Z. The cherry-picked commit (7f8cee52d) is identical to the original PR head (156f44d).",
+    "review": "PR #4334 had substantive human review from @fl0rianr (collaborator, reviewed on 2026-12-02 and 2026-12-07) and @manderson240 (collaborator, contributed a regression test and validation). @fl0rianr's initial review (submitted 2026-12-02T16:56:07Z) caught two critical lifecycle bugs: empty tool_calls arrays prematurely closing thinking/text blocks, and text deltas targeting closed blocks. The author addressed these and @fl0rianr identified further issues in the follow-up (interleaved reasoning after tool calls, fragmented tool arguments). @fl0rianr delivered the final lifecycle fix commits (0e22c77, 156f44d) and provided final approval at 2026-12-07T15:46:07Z, noting 20,000 randomized stream tests all passed. CodeRabbit bot flagged a null-error bug (treating error: null as a real error) which was addressed in commits cb18bc4–0e22c77. No human reviewer had explicit llamacpp/engine expertise assigned per contribute.md, but the code touches the Anthropic-compatible API layer and gateway conversion, which falls under @Izayauh's own domain. @fl0rianr is a collaborator with GUI/CI/smart-router expertise — close but not exact subject-match. No post-approval commits were added.",
+    "security": "No security concerns. The commit adds streaming conversion logic for reasoning_content but does not introduce credential handling, network calls, code execution, or supply-chain changes. The null-error handling fix (making the stream path consistent with the NDJSON path) actually improves robustness by preventing spurious stream terminations.",
+    "tests": "Adds test/cpp/test_anthropic_thinking_stream.cpp with 13 test functions covering: reasoning+text sequential indices (11 events), reasoning+tool_use without dummy text (10 events), whitespace-only /no_think suppression, classic text+tool indices, tool_calls-only at index 0, mid-stream error termination, non-streaming reasoning helpers, split-frame SSE handling, empty/null tool deltas preserving reasoning, interleaved text reopens, reasoning reopening after tool calls, deferred tool abort on error, client disconnect during deferred output, and null-error non-termination. The non-streaming helper tests verify extract_reasoning_block and populate_anthropic_content_blocks. Adds test/test_ollama.py test_028a_anthropic_thinking_tool_roundtrip covering non-streaming and streaming responses through a live mock server with full multi-turn history. The original commit's test added by @manderson240 pins the tool_use index regression (30/30 tests). No evidence of tests being weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 281.8,
+  "maintainer_todos": [
+    {
+      "text": "Send a /v1/messages request to a reasoning-capable model (e.g., Qwen3) in streaming mode and confirm the response contains a content_block_start of type thinking at index 0, followed by thinking_delta events carrying the reasoning text, and a signature_delta before the text block starts."
+    },
+    {
+      "text": "Send a non-streaming /v1/messages request to a reasoning model and confirm the response content array contains a thinking block before any text or tool_use blocks, with the reasoning text and an empty signature field."
+    },
+    {
+      "text": "Send a /v1/messages request with only tool_calls and no content or reasoning, and confirm the response contains a single tool_use block at index 0 with no spurious text or thinking blocks."
+    }
+  ],
+  "merge_date": "2026-12-07T17:05:19Z",
+  "pr_number": 4334,
+  "range_start": "v2026.50.7",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-07T17:11:46+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@manderson240"
+  ],
+  "sha": "7f8cee52d2cbe0e355ff9c5145fa9f63df0b1b08",
+  "shout_outs": [
+    {
+      "handle": "@manderson240",
+      "reason": "Wrote a regression test that pinned a pre-existing tool_use block index bug, then ran 20,000 randomized stream tests with a strict correctness checker that validated all content block lifecycle invariants."
+    },
+    {
+      "handle": "@fl0rianr",
+      "reason": "Substantively reviewed the PR, identified two critical lifecycle bugs (empty tool_calls arrays prematurely closing blocks, text deltas targeting closed blocks), and delivered the follow-up commits that fixed the stream lifecycle including interleaved reasoning, text reopens, and deferred tool aborts."
+    }
+  ],
+  "subject": "fix(anthropic): emit thinking blocks for reasoning_content in /v1/messages (#4334)",
+  "summary": "Adds OpenAiToAnthropicStreamAdapter to emit thinking blocks (thinking_delta, signature_delta) for reasoning_content in /v1/messages streaming, updates the non-streaming path to prepend thinking blocks, and extends API docs to document the new thinking content type.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Significant shipped API behavior change — local models now emit thinking blocks in /v1/messages responses and streaming — that warrants manual release testing, and the PR description documentation was not updated to match the final PR body per CodeRabbit's pre-merge check."
+}
