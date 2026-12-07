@@ -1,0 +1,61 @@
+{
+  "author": "@julianxhokaxhiu",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "606d8dcf93a3bdfbb2d2ec9f78251037167baea4",
+  "committed_at": "2026-12-07T15:01:49+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes detected. The backend_descriptor struct gains an optional `optional_checkpoints` field (backward-compatible — existing descriptors omit it). The `/api/v1/system-info` response adds `required_checkpoints` and `optional_checkpoints` to recipe entries (additive). The `/api/v1/models` response adds a `supported_backends` array (additive). The Strata backend is new, so no existing setup is affected. The Intel Arc GPU detection code (`system_info.cpp`) is guarded behind `#ifdef __linux__` and only populates `intel_gpu` entries — it does not change existing GPU reporting.",
+    "documentation": "The PR updated backend documentation and the model-discovery catalog. The backend_descriptor schema (`optional_checkpoints`) is documented with a comment in the header. The system-info schema is updated in `system_info.cpp` with descriptions for the new fields. The PR body includes usage examples and platform support details. No standalone user guide for Strata was added, but the backend reference docs were reportedly regenerated.",
+    "manual_release_testing": "This commit introduces a brand-new backend with 27 model catalog entries, system-info schema changes, a new HTTP server path, UI components for model configuration, and GPU discovery code for Intel Arc on Linux. No evidence shows a human exercised the end-to-end flow: install a backend, discover a model, load it, and generate text. All CI runs are build/test passes; none drive an actual Strata inference. This requires manual release testing before shipping.",
+    "post_approval_commits": "The last human approval was by @iswaryaalex on 2026-11-25. After approval, the author merged upstream/main three times (Nov 17, Dec 2, Dec 3) and pushed one code-level fix commit on Dec 4 (\"fix(review): Fix CI job errors\" — updated the monitor test's expected Strata message, regenerated stale backend docs, and fixed Strata paths for relative cache directories). These post-approval changes are minor (CI fix + test/doc adjustments) and do not materially alter behavior or risk, but they bypassed renewed review. A reviewer should confirm the CI fix did not silently change behavior.",
+    "review": "Only one human approval was submitted — @iswaryaalex approved on 2026-11-25. @kpoineal and @jeremyfowers were requested as reviewers per the PR but did not submit reviews. The PR has 31 commits spread across 27 days of development; the human review coverage is thin for a 3,700+ line change adding a full new backend. CodeRabbit bot submitted 5 review comment rounds (all actionable items were addressed by the author). @theCalcaholic raised a valid point about missing RDNA2 GPU arches (gfx1030/gfx1031) in strata.h and the author incorporated the fix before merge. The PR author self-declared the code was AI-assisted (GPT-6.1 Sol).",
+    "security": "The Strata backend downloads archives from GitHub Releases (Niko1221/Strata) and verifies SHA-256 checksums against upstream manifests (SHA256SUMS.txt and install-manifest.txt). The metadata fetch uses ExternalHttpsOnly policy. The `release_assets()` function validates asset names against path-traversal patterns and hash format. The `validate_options()` function validates custom arguments against a whitelist. The `validate_companion_directory()` function checks that companion checkpoint files are in the expected model directory (no symlink traversal across directories). The `is_safe_path_component()` guard is applied to version strings. The Strata engine is pulled from a third-party upstream repository (Niko1221/Strata), and the version pin (v0.2.13) should be tracked in the release notes.",
+    "tests": "The PR adds a dedicated C++ contract test file (test/cpp/test_strata_contract.cpp — 199 lines testing launch paths, engine asset selection per GPU/platform, streaming memory pool logic for discrete vs integrated GPUs, checkpoint selection from the model catalog, and option validation). It also adds a Python test (test/test_strata_models.py — 93 lines testing strata_prepare.py and the model catalog). The existing test suite was updated: capabilities.py adds strata entries, server_base.py adds strata backend config, test_latest_version_fallback.cpp adds can_reuse_pinned_backend tests, test_facade_shape.cpp adds a new file to the expected list, and model-engine-variants tests were updated for the new engineVariants API. All CI checks passed (build, backend checksums, routing schema, server download registry). No existing tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 505.1,
+  "maintainer_todos": [
+    {
+      "text": "Run `lemonade backends install strata:rocm` (or strata:cuda) on a machine with a supported GPU and confirm the engine and control archives download, extract, and the backend reports as installed."
+    },
+    {
+      "text": "Run `lemonade run Qwen3.6-35B-A3B-Q8_0-Strata --strata rocm --ctx-size 8192` (or an equivalent Strata model) and confirm the server starts, accepts a chat-completions request via HTTP on localhost, and returns a valid response."
+    },
+    {
+      "text": "Run `lemonade run Swift-1.5-IQ2_XS-Strata --strata rocm` and confirm the model loads and can generate text, verifying the Swift model family works end-to-end."
+    },
+    {
+      "text": "Start the server and call `/api/v1/system-info` to confirm the new `optional_checkpoints` field appears on recipes, and call `/api/v1/models` to confirm `supported_backends` is populated on Strata models."
+    },
+    {
+      "text": "Install a Strata model through the web UI (Model Discovery page), then use the UI to open the model detail view and confirm the new configuration tabs (backend selection, parallel slots, custom args) are visible and functional."
+    },
+    {
+      "text": "Verify the NVFP4 model (CUDA-only) with `lemonade run Qwen3.8-Flash-Next-NVFP4-Strata --strata cuda` on a supported NVIDIA GPU and confirm it loads successfully."
+    }
+  ],
+  "merge_date": "2026-12-07T16:04:33Z",
+  "pr_number": 4128,
+  "range_start": "v2026.50.7",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-07T16:14:48+00:00",
+  "reviewers": [
+    "@iswaryaalex"
+  ],
+  "sha": "606d8dcf93a3bdfbb2d2ec9f78251037167baea4",
+  "shout_outs": [
+    {
+      "handle": "@iswaryaalex",
+      "reason": "Co-author of the merge commit (Co-authored-by trailer) and provided the substantive approval review."
+    },
+    {
+      "handle": "@theCalcaholic",
+      "reason": "Caught that RDNA2 GPUs (gfx1030/gfx1031 — RX 6800/6900 series, RX 6700 XT) were missing from the strata.h backend descriptor and prompted the fix."
+    }
+  ],
+  "subject": "feat(backends): Add Strata v0.2.13 (#4128)",
+  "summary": "Adds Strata v0.2.13 as an experimental backend with 27 supported models across Qwen3.6, Flash-Next, Swift, Coder, Unsloth, Gyro and ready-made NVFP4 families, CUDA/ROCm/Metal/SYCL platform support, per-model GPU memory pool detection, and UI integration for model discovery and loading.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The PR introduces 3,700+ lines of new code spanning a new backend, UI, system-info endpoint, and backend_descriptor schema — yet only one human reviewer provided substantive review, and there were post-approval commits (CI fix) that should be confirmed by the reviewer."
+}
