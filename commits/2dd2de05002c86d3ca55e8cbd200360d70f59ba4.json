@@ -1,0 +1,41 @@
+{
+  "author": "@jeremyfowers",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "2dd2de05002c86d3ca55e8cbd200360d70f59ba4",
+  "committed_at": "2026-12-08T19:07:48+00:00",
+  "evidence": {
+    "api_compatibility": "Adding new entries to server_models.json does not break any existing setup. It adds new model names that users can optionally reference. No flags, configs, schemas, or protocols were changed. No breaking changes.",
+    "documentation": "The server_models.json file is the authoritative list of available models. The new entries include labels (chat, vision, tool-calling, reasoning, mtp), sizes, and HuggingFace checkpoint URLs, which serve as their own documentation. No additional guide or release note text was added in this PR; the summary sentence from the PR body captures what a user would look for.",
+    "manual_release_testing": "Three new downloadable model entries are user-reachable via 'lemonade pull' and 'lemonade run'. No end-to-end download or execution evidence was found. This is a data-only change to a registry, so the risk of regressions is low, but the models should be exercised before release because a bad HuggingFace checkpoint reference would silently fail for users.",
+    "post_approval_commits": "No commits were added after the first approval or the latest approval. The single commit a1773891a2d3bfc53092a69c361b912f331c69e4 was approved in its entirety before merge. The Co-authored-by trailer credits Claude Opus 5.5, an AI assistant, not a person eligible for a shout out.",
+    "review": "The PR received two substantive approvals: @sawansri (first approval at 2026-12-08T18:46:05Z) and @ramkrishna2910 (approval at 2026-12-08T19:07:42Z). @sawansri has documented subject-matter expertise in 'new models' per docs/dev/contribute.md. @ramkrishna2910 has expertise in 'new backends' and 'new models'. No inline review comments were filed. All CI checks passed: Server Download Registry Tests, Validate New llama.cpp Release, and C++ Server Build/Test/Release.",
+    "security": "The commit adds only JSON data entries pointing to HuggingFace repos (loom-fun/). No code execution paths, network logic, credentials, or supply-chain dependencies were modified. No security concerns.",
+    "tests": "The change modifies only src/cpp/resources/server_models.json, adding three JSON model entries. No source code changes were introduced. The existing test/test_strata_models.py validates JSON structure of the model registry (strata recipe entries), but does not exercise model downloads or runtimes for newly added entries. There is no evidence of a human downloading or running any of the three new models before this merge."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 192.7,
+  "maintainer_todos": [
+    {
+      "text": "Run 'lemonade pull Qwen4-35B-A3B-UD-Q4_K_XL-Loom' and confirm the model downloads from loom-fun/Qwen4-35B-A3B-UD-Q4_K_XL-loom without error."
+    },
+    {
+      "text": "Run 'lemonade run Qwen4-35B-A3B-UD-Q6_K_XL-Loom' and confirm the server starts and accepts requests."
+    }
+  ],
+  "merge_date": "2026-12-08T20:10:11Z",
+  "pr_number": 4422,
+  "range_start": "v2026.50.7",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-08T20:15:27+00:00",
+  "reviewers": [
+    "@sawansri",
+    "@ramkrishna2910"
+  ],
+  "sha": "2dd2de05002c86d3ca55e8cbd200360d70f59ba4",
+  "shout_outs": [],
+  "subject": "Add Qwen4-35B-A3B UD-Q4/Q6/Q8_K_XL Loom models (#4422)",
+  "summary": "Adds Qwen4-35B-A3B UD-Q4_K_XL (39.2 GB), UD-Q6_K_XL (55.1 GB), and UD-Q8_K_XL (65.2 GB) Loom model entries with chat, vision, tool-calling, reasoning, and MTP labels to the server model registry.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Three new downloadable model entries are shipped with this release but there is no evidence a human exercised them end-to-end before merge."
+}
