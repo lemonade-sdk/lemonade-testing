@@ -1,0 +1,40 @@
+{
+  "author": "@superm1",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "116aca905e72993645bd2fa9eb6ef3103e7f3579",
+  "committed_at": "2026-12-08T08:59:45+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. cleanup_old_therock_versions() is an internal function whose behavior changes from a no-op on old tarball installs to a lock-aware sweep, but this is not a user contract. ensure_runtime_pin() is a new internal static method in BackendUtils. The runtime lock files in <cache>/bin/therock-locks/ are new artifacts but are benign (0-byte lock files). The documentation note about dev builds using their own cache (LEMONADE_CACHE_DIR) is informational, not a breaking requirement.",
+    "documentation": "docs/guide/configuration/llamacpp.md updated with one paragraph explaining that old runtimes are deleted at startup unless another server uses them, and recommending LEMONADE_CACHE_DIR for dev builds that pin different ROCm versions. The PR body's table is detailed but not user-facing. No breaking-change migration guide needed.",
+    "manual_release_testing": "The cleanup is triggered automatically at server startup and after wheel/tarball install. A human can exercise it by running lemond with old therock/ or therock-wheels/ directories present (e.g. pre-populating cache with an old ROCm version) and confirming the old runtime is removed while the pinned one remains. However, the PR adds no new CLI flag, endpoint, or config option; the behavior change is transparent disk maintenance. Since the PR author ran extensive manual Windows tests and CI passes, and this is internal disk cleanup with no user-facing surface, no separate release-time to-do is required.",
+    "post_approval_commits": "Two commits were added after the approval at 08:03:31Z. The first (76f6c57, by @sreeram-11) fixes the NFS exclusive lock bug: changing open() from O_RDONLY to O_RDWR when acquiring an exclusive lock. This was a direct fix for a finding the reviewer identified and verified, not new behavior. The second (4923fba, by @sreeram-11) switches the cleanup test to lemon::test::make_scratch_dir() for process-private fixtures, resolving a concurrent-test-race finding the reviewer raised. Both post-approval commits are small, requested-by-reviewer fixes that do not change API, behavior, or risk profile. No re-approval was obtained, but these are clearly within the spirit of the approved PR.",
+    "review": "PR #4144 was approved by @sreeram-11 (first and only approval at 2026-12-08T08:03:31Z). @sreeram-11 is a listed maintainer with ROCm and llamacpp as subject areas per docs/dev/contribute.md, so the reviewer has clear domain expertise. The reviewer participated in 10+ review threads: initially raising concerns, requesting changes after building cddc392, approving, then requesting changes again after re-testing on Windows with three pinned lemond copies, and finally approving the locked-file fix. CodeRabbit bot comments were raised and addressed throughout. The reviewer applied the project's philosophy (user error is a bug) by making cleanup safe for locked files and prerelease pins.",
+    "security": "No security concerns. Lock files are local to the cache directory with 0644 permissions. The lock acquisition uses LOCKFILE_FAIL_IMMEDIATELY (non-blocking) and LOCKFILE_EXCLUSIVE_LOCK, preventing stale locks. Crash safety is handled: kernel drops locks on process exit. No network calls, credential handling, or supply-chain changes. The cleanup operates only on local filesystem directories under the user's cache.",
+    "tests": "New test/cpp/test/cpp/test_therock_cleanup.cpp (162 lines) is added as a cpp-ci labeled CI test. It exercises: pinned runtime preservation in both trees, old runtime removal, .deleting leftover sweep, untouched directories without version suffix, and keeping a runtime locked by another process until unlock. The PR body includes extensive manual test tables for Windows (Strix Halo, gfx1151): three pinned versions on scratch cache, 305-char paths, prerelease pin handling, lock contention, non-ASCII profile paths, and end-to-end llamacpp:rocm install-load-chat. Linux and NFS were not tested by hand; the unit test covers Linux and macOS in CI."
+  },
+  "fixes_prs": [
+    4134
+  ],
+  "generation_seconds": 199.2,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-08T09:54:56Z",
+  "pr_number": 4144,
+  "range_start": "v2026.50.7",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-08T10:00:02+00:00",
+  "reviewers": [
+    "@sreeram-11"
+  ],
+  "sha": "116aca905e72993645bd2fa9eb6ef3103e7f3579",
+  "shout_outs": [
+    {
+      "handle": "@sreeram-11",
+      "reason": "Substantively drove the resolution of the NFS exclusive lock bug (O_RDWR fix in 76f6c57), confirmed it with analysis, and conducted thorough hands-on Windows testing across three pinned ROCm versions on a scratch cache."
+    }
+  ],
+  "subject": "Clean up old TheRock installs across tarball and wheel dirs (#4144)",
+  "summary": "Adds OS-level locking so cleanup_old_therock_versions() safely removes old TheRock (ROCm) runtimes from both therock/ and therock-wheels/ directories at startup and after install, preventing deletion of versions still in use by another running lemond server.",
+  "verdict": "Clean",
+  "verdict_reason": "Thoroughly reviewed by an ROCm-domain maintainer with extensive manual Windows testing, a regression test in CI, and all post-approval commits (NFS lock fix, test isolation) were requested by the reviewer and remain within the approved scope."
+}
