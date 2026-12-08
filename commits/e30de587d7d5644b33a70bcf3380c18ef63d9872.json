@@ -1,0 +1,33 @@
+{
+  "author": "@ramkrishna2910",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "e30de587d7d5644b33a70bcf3380c18ef63d9872",
+  "committed_at": "2026-12-08T05:05:36+00:00",
+  "evidence": {
+    "api_compatibility": "The onDone callback in useChatStreaming.ts now accepts an optional fourth parameter (warning?: string) instead of just three. This is a new optional argument appended to the end of the function signature; existing callers that pass fewer arguments remain unaffected in JavaScript/TypeScript. The MessageBubble component renders a new {message.completionWarning && <p role=\"alert\">…</p>} line. No API contracts, CLI flags, config keys, or persistence formats are broken. The change is non-breaking.",
+    "documentation": "The PR changes are entirely within the Desktop App source and tests. No public API, CLI, or external-facing documentation is affected. The PR description references issue #3384 but does not include a formal Summary or Scope section per the Spec Driven Development template; however, this is a PR description hygiene issue rather than a documentation gap for users. The code change is self-documenting: new completionWarning field on Message, rendered as role=\"alert\" in the UI, and documented in the test file.",
+    "manual_release_testing": "This is a Clean verdict; the behavior changes are in the Desktop App ChatView UI (display of completion warnings on assistant messages, behavior after reload, TTS skipping on warnings, conversation history composition). The E2E test suite is thorough and runs under controlled stream mocking rather than live inference, which is a reasonable gap. However, since the behavior is user-visible, the reviewer's manual testing on a Windows NucBox with 'no live inference' means no one exercised a real model completion path end-to-end. This is residual risk rather than a release blocker, given the thorough spec coverage and the reviewer's GUI expertise.",
+    "post_approval_commits": "No commits were added after the final (and only) approval at 2026-12-08T01:21:36Z. The two commits (fa37a9cb and 4a834885) were both present before approval. This is clean.",
+    "review": "PR #4415 has one human reviewer: @fl0rianr, who is listed in docs/dev/contribute.md as having subject-matter expertise in GUI. @fl0rianr submitted an initial COMMENTED review on 2026-12-07T22:29:33Z noting two concerns: (1) that allToolCalls should be considered when deciding between onError and onDone, and (2) that marking partials as isError could exclude them from subsequent history. The author @ramkrishna2910 pushed a second commit (4a834885, 2026-12-07T22:54:17Z) addressing these concerns, and @fl0rianr approved (LGTM) on 2026-12-08T01:21:36Z. The second commit was added before approval, so it was part of the approved set. CodeRabbit (automated bot) also reviewed twice with pre-merge check warnings about the PR description template; these are cosmetic and did not block review.",
+    "security": "No security concerns identified. The change is confined to the frontend chat UI, the streaming hook, and spec tests. No network calls, credential handling, code execution paths, or permission changes are introduced.",
+    "tests": "The PR adds a dedicated E2E spec file: src/app/tests/chat-context-limit.spec.ts with 14 test blocks covering: (1) reasoning-only stop preserving reasoning text and warning after reload, (2) empty stop producing a hard error without reasoning panel, (3) length-limited partial answer with warning surviving reload and remaining in follow-up history, (4) tool-heavy vision chat retry behavior with changed expectations (complete({}, 'length') instead of reasoning), (5) second exhausted response as a hard error without another retry, (6) tools-enabled text completion reporting exhaustion without hidden retry, (7) completed tool result surviving an empty length-limited follow-up (warning persists, completed tools included in next request, no unfinished tools leak), (8) unfinished tool call alone being a hard error excluded from history. The PR body notes the author verified on a Windows NucBox with 32 Chrome tests and typecheck; no live inference was used. CI ran app-regression-tests (conclusion=success) confirming the tests pass. No tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 198.0,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-08T05:58:04Z",
+  "pr_number": 4415,
+  "range_start": "v2026.50.7",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-08T06:03:08+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "e30de587d7d5644b33a70bcf3380c18ef63d9872",
+  "shout_outs": [],
+  "subject": "Preserve partial chat output and completion warnings (#4415)",
+  "summary": "Fixes issue #3384 by preserving reasoning-only and token-limited partial chat replies with visible completion warnings after reload, and excluding incomplete turns from subsequent conversation history.",
+  "verdict": "Clean",
+  "verdict_reason": "The PR was reviewed by a GUI-subject-matter reviewer, passed CI, and is backed by a thorough spec test suite covering the key scenarios."
+}
