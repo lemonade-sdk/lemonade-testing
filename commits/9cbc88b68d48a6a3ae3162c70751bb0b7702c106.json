@@ -1,0 +1,39 @@
+{
+  "author": "@ramkrishna2910",
+  "branch": "release-v2026.50",
+  "bucket": "v2026.50",
+  "cherry_picked_from": "fe8473aec098ced77785d60936a7eb13c3619059",
+  "commit_sha": "9cbc88b68d48a6a3ae3162c70751bb0b7702c106",
+  "committed_at": "2026-12-08T19:11:26-05:00",
+  "evidence": {
+    "api_compatibility": "No breaking API change. The internal VRAM threshold is lowered from 30.0 to 24.0 GiB for gfx1201-class cards. The only behavioral effect is that a card previously misclassified as gfx1201-16gb now correctly selects radeon-r9700. No config, CLI, flag, or persisted file format is affected.",
+    "documentation": "The doc comment in loom_bundle.h is updated to reflect the new 24.0 GiB threshold and the corrected 14-24 GiB range for the 16 GB class. This is sufficient for the internal API contract. No user-facing docs or release notes are required for a bug fix.",
+    "manual_release_testing": "The commit ships nothing new — it changes a threshold in GPU VRAM classification logic for the Loom backend. A release-critical path exists (R9700 cards with ~29.9 GiB usable VRAM loading radeon-r9700 bundles), but the author has already verified it end-to-end on real hardware: pulled a Loom model, launched loom-serve with preset=chat-r9700, and confirmed HTTP 200 from /api/v1/chat/completions. The CI check 'CMake build + MCP smoke test' also passed on main. The existing CI does not appear to exercise the specific R9700 VRAM classification path under a real GPU, but the manual verification on hardware is sufficient for this targeted fix.",
+    "post_approval_commits": "No post-approval commits exist for this PR or the merge commit on main (fe8473aec0). The cherry-picked commit (9cbc88b) is identical to the original, with only the cherry-pick trailer added.",
+    "review": "The PR was opened by @ramkrishna2910 (admin maintainer, new backends) and approved by @sawansri (admin maintainer, new backends) with a substantive APPROVED review at 2026-12-05T02:41:46Z. No review comments were posted and no commits were added after approval. The change is a one-line threshold adjustment (30.0 → 24.0) in the VRAM classification logic, which was fully reviewed before approval. @sawansri's expertise in new backends aligns with the Loom backend being touched.",
+    "security": "No security concerns. The change is a numeric threshold in GPU device-target classification. No credential handling, network calls, code execution paths, or permission changes.",
+    "tests": "test/cpp/test_loom_contract.cpp gains three new cases: 29.9 GiB → radeon-r9700 (the fix target), 24.0 GiB → radeon-r9700 (threshold boundary), and 23.9 GiB → gfx1201-16gb (boundary below the new threshold). The original 30.0 GiB test was replaced. The author confirmed tests pass on both Windows (MSVC) and Linux (r9700-vm-1, GCC 13.3). CI build checks on main all passed with success conclusions."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 187.1,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-05T03:23:42Z",
+  "pr_number": 4375,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-09T01:24:56+00:00",
+  "reviewers": [
+    "@sawansri"
+  ],
+  "sha": "9cbc88b68d48a6a3ae3162c70751bb0b7702c106",
+  "shout_outs": [
+    {
+      "handle": "@ramkrishna2910",
+      "reason": "Authored the fix and verified it end-to-end on real Radeon AI PRO R9700 hardware, including loading a model via lemond and confirming an HTTP 200 response from /api/v1/chat/completions."
+    }
+  ],
+  "subject": "Fix Loom R9700 VRAM threshold so 29.9 GiB usable VRAM selects radeon-r9700 (#4375)",
+  "summary": "Lowers the VRAM threshold in loom::device_target() from >= 30.0 GiB to >= 24.0 GiB so that Radeon AI PRO R9700 cards with ~29.9 GiB usable VRAM are classified as radeon-r9700 instead of falling through to gfx1201-16gb.",
+  "verdict": "Clean",
+  "verdict_reason": "A single, targeted threshold fix that closes a real hardware bug, reviewed by a maintainer with backends expertise, backed by unit tests and verified on actual R9700 hardware, with all CI checks passing."
+}
