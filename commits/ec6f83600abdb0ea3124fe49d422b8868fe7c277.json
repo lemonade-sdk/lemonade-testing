@@ -1,0 +1,45 @@
+{
+  "author": "@jeremyfowers",
+  "branch": "release-v2026.50",
+  "bucket": "v2026.50",
+  "cherry_picked_from": "2dd2de05002c86d3ca55e8cbd200360d70f59ba4",
+  "commit_sha": "ec6f83600abdb0ea3124fe49d422b8868fe7c277",
+  "committed_at": "2026-12-08T19:11:26-05:00",
+  "evidence": {
+    "api_compatibility": "This commit adds entries to a JSON model registry file. It does not change any API, CLI flag, config key, or existing behavior. Users with no change in setup are unaffected. No breaking changes.",
+    "documentation": "No prose documentation files were changed. The server_models.json entries are self-describing: each has a name, checkpoint URL, recipe, suggested flag, labels (chat, vision, tool-calling, reasoning, mtp), and size in GB. The PR body includes a table with the same information. No separate docs update is needed for a registry addition.",
+    "manual_release_testing": "Adding three new models to the registry is user-reachable behavior: users can see them in the GUI model selector, pull them via `lemonade pull <model-name>`, and run them. No evidence exists that anyone exercised these new entries end-to-end before the cherry-pick. CI has no workflow runs for this cherry-picked commit on the release branch. The release notes and Discord post must name the three exact model names (Qwen4-35B-A3B-UD-Q4_K_XL-Loom, Qwen4-35B-A3B-UD-Q6_K_XL-Loom, Qwen4-35B-A3B-UD-Q8_K_XL-Loom) and their checkpoint URLs — the one-sentence summary above is designed to supply those details. See the maintainer to-do list for specific test steps.",
+    "post_approval_commits": "The PR contained exactly one commit (a1773891a2d3bfc53092a69c361b912f331c69e4) and no post-approval changes. The cherry-picked commit (ec6f83600) is a straightforward copy of that same content onto release-v2026.50, carrying the Co-authored-by: Claude Opus 5.5 trailer from the original. No new behavior was introduced in the cherry-pick.",
+    "review": "PR #4422 received two substantive approvals. @sawansri approved at 2026-12-08T18:46:05Z (subject area: new backends, new models, CLI). @ramkrishna2910 approved at 2026-12-08T19:07:42Z and merged at 2026-12-08T20:10:11Z (subject area: new backends, new modalities). Neither reviewer left inline comments. The diff is a single-file JSON addition — 39 lines adding three model entries to src/cpp/resources/server_models.json — so a bare approval is reasonable. No commits were added after either approval.",
+    "security": "The change is purely data: three JSON objects added to a static model registry. It references Hugging Face checkpoint paths (loom-fun/Qwen4-35B-A3B-UD-*) which are the same checkpoints the original PR (#4356, commit 2dd2de0) points to. No code execution paths, supply-chain changes, or credential handling introduced. No security concern.",
+    "tests": "The change only adds JSON data to server_models.json; no source code is touched. Lemonade's model registry is a static data file — the server parses it at startup. There are no unit tests to add, and no existing tests are weakened. CodeRabbit's 'Inconsistent Pr Body' check passed, confirming the PR description matches the diff exactly."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 126.3,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with the release candidate, open the model selector, and confirm that Qwen4-35B-A3B-UD-Q4_K_XL-Loom, Qwen4-35B-A3B-UD-Q6_K_XL-Loom, and Qwen4-35B-A3B-UD-Q8_K_XL-Loom all appear in the list."
+    },
+    {
+      "text": "Run `lemonade pull Qwen4-35B-A3B-UD-Q4_K_XL-Loom`, `lemonade pull Qwen4-35B-A3B-UD-Q6_K_XL-Loom`, and `lemonade pull Qwen4-35B-A3B-UD-Q8_K_XL-Loom` and confirm each downloads from its loom-fun Hugging Face checkpoint and completes without error."
+    },
+    {
+      "text": "Run `lemonade bench --model Qwen4-35B-A3B-UD-Q4_K_XL-Loom` (or whichever variant fits the available GPU VRAM) and confirm it starts generating output successfully."
+    }
+  ],
+  "merge_date": "2026-12-08T20:10:11Z",
+  "pr_number": 4422,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-09T01:27:05+00:00",
+  "reviewers": [
+    "@sawansri",
+    "@ramkrishna2910"
+  ],
+  "sha": "ec6f83600abdb0ea3124fe49d422b8868fe7c277",
+  "shout_outs": [],
+  "subject": "Add Qwen4-35B-A3B UD-Q4/Q6/Q8_K_XL Loom models (#4422)",
+  "summary": "Adds three Qwen4-35B-A3B UD-Q4_K_XL, UD-Q6_K_XL, and UD-Q8_K_XL Loom model registry entries pointing to loom-fun Hugging Face checkpoints, alongside the existing Qwen4-35B-A3B-Loom.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Three new models ship to users but no evidence anyone manually exercised them end-to-end before this cherry-pick."
+}
