@@ -1,0 +1,47 @@
+{
+  "author": "@jeremyfowers",
+  "branch": "release-v2026.50",
+  "bucket": "v2026.50",
+  "cherry_picked_from": "6b853e9fa43551a87af361ff109789c82dfbc6cd",
+  "commit_sha": "25e9884683b17591bf9c3c55cecde5b3dab16adc",
+  "committed_at": "2026-12-08T20:19:44-05:00",
+  "evidence": {
+    "api_compatibility": "No breaking API changes. The Halogen version bump (0.21.0→0.22.4) pins to a new image SHA but follows the same environment-variable contract (HALOGEN_CHECKPOINT, HALOGEN_NGRAM_TABLE, etc.). A new model entry in server_models.json and a new `draft` key in the Halogen recipe's checkpoints are additive. Flash-Next's min_resident_gb increases from 33.0 to 34.4 — a configuration change, not a breaking API change. The release-branch cherry-pick omits the halogen.h `optional_checkpoints` field addition because that field did not exist on release-v2026.50; the code still works because the server reads optional checkpoint roles without requiring them to be declared.",
+    "documentation": "Model entries in server_models.json are self-documenting resource files — no separate spec update needed. The PR body describes the change in detail. No user-facing docs or release notes were touched in this commit, but the model catalog addition is discoverable through the server's model listing.",
+    "manual_release_testing": "No human has exercised the shipped artifacts on this release candidate. The author tested on a personal Strix Halo box with scratch lemond on its own port; the Devlab CI tested Flash-Next, not Qwen4-35B-A3B-Halogen. Two items are written as to-dos: loading each model and verifying the draft head in the logs plus issuing a request.",
+    "post_approval_commits": "One commit was added after the latest human approval (@fl0rianr at 2026-12-08T01:10:56Z): the bump from Halogen 0.22.3 to 0.22.4, addition of the Flash-Next draft head, and change of Qwen4-35B-A3B-Halogen draft from drafter-v1 to drafter-v2. This materially changes the shipped version and model configuration but received no renewed human review — only an automated CodeRabbit comment. The cherry-pick to release-v2026.50 correctly omits the halogen.h `optional_checkpoints` field update since that field arrived on main with #4401.",
+    "review": "Two substantive human reviews: @PCAssistSoftware (tested on Strix Halo, caught that the draft head entry was missing and the author corrected it) and @fl0rianr (noted a potential basename-collision bug when custom models share names with main/lookup-table files, author acknowledged the issue for future handling). No reviewer from the maintainer table (subject-matter area for new backends is @jeremyfowers; @fl0rianr has domain knowledge in GUI/CI/smart router). The first approval was at 2026-12-07T22:54:47Z.",
+    "security": "No security concerns. The Halogen image is pinned to a specific sha256 digest (c91a93e8…). The only network interaction is pulling the image and model checkpoints from ghcr.io and huggingface.co. The halogen_server.cpp change simply resolves and mounts an additional file path.",
+    "tests": "PR author ran local end-to-end tests on Strix Halo with Qwen4-35B-A3B-Halogen (32 tests pass, 17 skipped as unsupported by Halogen) and ctest cpp-ci (142/142 pass). Flash-Next was tested in Devlab CI (32 tests pass, 17 skipped). No dedicated unit tests for server_models.json schema or for the new `draft` key. No automated test drives the Halogen server loading Qwen4-35B-A3B-Halogen with its draft head."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 130.3,
+  "maintainer_todos": [
+    {
+      "text": "Start a lemonade server with model Qwen4-35B-A3B-Halogen and confirm the container log shows `draft head qwen4-35b-a3b-drafter-v2.hgn`, the n-gram table loads, and vision is ON — then issue a chat request and confirm it responds."
+    },
+    {
+      "text": "Start a lemonade server with model Qwen3.8-Flash-Next-Halogen and confirm the container log shows `draft head qwen38-flash-next-drafter-r2-ht4.hgn` and a request succeeds — verify the model now reports min_resident_gb of 34.4 instead of 33.0."
+    }
+  ],
+  "merge_date": "2026-12-09T01:18:44Z",
+  "pr_number": 4416,
+  "range_start": "v2026.49.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-09T01:29:17+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@PCAssistSoftware"
+  ],
+  "sha": "25e9884683b17591bf9c3c55cecde5b3dab16adc",
+  "shout_outs": [
+    {
+      "handle": "@PCAssistSoftware",
+      "reason": "Performed hands-on testing on Strix Halo (gfx1151) with Qwen4-35B-A3B-Halogen, verified the draft head, n-gram table, vision, and manual inference scenarios (chat, reasoning, tool calls, streaming, image requests)."
+    }
+  ],
+  "subject": "feat(halogen): bump Halogen to 0.22.3 and add Qwen4-35B-A3B-Halogen (#4416)",
+  "summary": "Bumps Halogen backend from 0.21.0 to 0.22.4, adds Qwen4-35B-A3B-Halogen (40.5 GB resident) to the model catalog, and adds a `draft` checkpoint to the Halogen recipe and to Flash-Next so HalogenServer::load() mounts the draft head alongside the other model files.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "A post-approval commit (bumping Halogen 0.22.3→0.22.4 and adding the Flash-Next draft head) was merged without renewed review, and the new model plus draft-head behavior has not been manually exercised end-to-end by a human."
+}
