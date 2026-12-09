@@ -3,82 +3,87 @@
   "break_rulings": [
     {
       "breaks": [
-        "Setting vllm.rocm_bin to a lemonade-sdk/vllm-rocm release tag (e.g. vllm0.20.1-rocm7.12.0-gfx1151) now throws a runtime error; set it to builtin instead to use AMD's device-all portable bundles."
+        "The vllm.rocm_bin config key no longer accepts an old lemonade-sdk/vllm-rocm GitHub release tag (e.g. vllm0.20.1-rocm7.12.0-gfx1151); the server now throws a runtime error at startup. Set it to builtin instead."
       ],
       "id": "5cdbdf6",
-      "why": "Existing configs with the old lemonade-sdk/vllm-rocm tag fail on upgrade with a runtime error."
+      "why": "Existing configs that pinned an old release tag fail to start on upgrade."
     },
     {
       "breaks": [],
       "id": "b3a2dff",
-      "why": "The span attribute keys llm.vllm.cpu_cache_usage_factor and llm.vllm.num_requests_swapped are dropped but they never existed in vLLM 0.19/0.20, so no existing setup has been reading them."
+      "why": "The span keys llm.vllm.cpu_cache_usage_factor and llm.vllm.num_requests_swapped are being dropped but they never existed in any vLLM release that ships with Lemonade, so no existing setup relied on them."
     },
     {
       "breaks": [],
       "id": "dfecb75",
-      "why": "This is an internal memory estimation change for ctx_size=-1; no config, API, CLI, or persisted format is affected."
+      "why": "The change only affects the internal auto context size calculation for ctx_size=-1 and does not alter any CLI flag, config key, API endpoint, or persisted format."
     },
     {
       "breaks": [],
       "id": "8b48e29",
-      "why": "The AbortSignal parameter to api.slots() is optional; existing callers omit it and continue to work unchanged."
+      "why": "This PR only updates internal checksum data in a JSON file; no API, CLI, config, or behavior is affected."
     },
     {
       "breaks": [],
       "id": "1a96d2a",
-      "why": "Tightening the image route guard to reject mesh models is a bug fix — existing setups that happened to load a mesh model on an image route would have received a confusing error or crash, not a documented API."
+      "why": "The tightened image route guard is a bug fix that prevents a confusing error; existing setups that worked before continue to work unchanged."
     },
     {
       "breaks": [],
       "id": "00017c5",
-      "why": "Adding max_model_len as a fallback context-window source is additive; providers that already set context_length see no behavior change, and clients that previously got null now get a value."
+      "why": "The change adds a fallback field for cloud model discovery that only applies when existing keys yield no positive value; providers that already set context_length see no change."
     },
     {
       "breaks": [],
       "id": "c71f922",
-      "why": "The telemetry.usage_log config section is opt-in and disabled by default; existing setups see no change unless they opt in."
+      "why": "The usage log is opt-in and disabled by default; the config section telemetry.usage_log did not exist in any prior release, so no user config is affected."
     },
     {
       "breaks": [],
       "id": "278c2e2",
-      "why": "The response schema (fields, types) is unchanged; only the ordering of the gpus array changes from largest-VRAM-first to first-discovery order."
+      "why": "The response schema is unchanged; the array ordering is a behavioral correction and clients that depend on position rather than the primary_gpu_id field would have been fragile before this fix."
     },
     {
       "breaks": [],
       "id": "baf2515",
-      "why": "When no cgroup v2 limit exists or the process is not in a cgroup hierarchy, the prior host-availability estimate is used unchanged."
+      "why": "The cgroup v2 memory read only tightens the auto-tune budget when a limit exists; systems without cgroup v2 or with no limit see no behavior difference."
     },
     {
       "breaks": [],
       "id": "586826e",
-      "why": "Removing the hardcoded Loom SDK pin from backend_versions.json is not breaking — the code falls back to per-model SDK tags before giving up, and there is no documented external contract on backend_versions.json contents."
+      "why": "The removal of the loom entry from backend_versions.json changes a resource file but no external tooling depends on its contents; the new per-model SDK installation is additive behavior that does not break existing setups."
     },
     {
       "breaks": [],
       "id": "1ee8612",
-      "why": "Adding new model entries and updating llamacpp backend pins is additive; no config, API, CLI flag, or persisted format changes."
+      "why": "Adding new model entries to server_models.json and updating backend pins are additive changes; existing setups that do not reference the new models see no difference."
     },
     {
       "breaks": [],
       "id": "1eddc31",
-      "why": "Correcting checksums in backend_versions.json fixes what was broken; no API, CLI, config, or protocol changes."
+      "why": "Correcting checksums in backend_versions.json fixes what was broken (ModelScope refusing installs at the current pins); it restores working behavior rather than introducing a break."
     },
     {
       "breaks": [],
       "id": "f8298d9",
-      "why": "Taking the mtp label from the registry rather than GGUF metadata only affects whether a model gets the mtp label; no CLI flags, config values, API endpoints, or persisted formats change."
+      "why": "The mtp label change takes the label from the registry rather than GGUF metadata, which only affects whether a model gets the label; it does not change any CLI flag, config key, API endpoint, or persisted format."
     },
     {
       "breaks": [
-        "Running `lemonade bench --json` produces a v2 schema with method and samples fields on ttft_ms, pp_tps, and tps objects; existing consumers parsing the v1 schema will fail."
+        "The lemonade bench --json output schema changed: ttft_ms, pp_tps, and tps fields are now objects with a method string and a samples count instead of plain numbers; the model object now carries a metrics_version key; consumers expecting the v1 schema will fail."
       ],
       "id": "6a9e61d",
-      "why": "The bench --json output schema changes — consumers expecting the v1 format (plain numeric ttft_ms, pp_tps, tps) will break when they encounter structured metric objects with method and samples fields."
+      "why": "The CLI JSON output format changed and is incompatible with existing consumers."
+    },
+    {
+      "breaks": [],
+      "id": "25e9884",
+      "why": "Adding new model entries to the catalog and updating the Halogen backend version are additive changes; existing setups see no behavior difference."
     }
   ],
   "breaking_changes": [
-    "Setting vllm.rocm_bin to a lemonade-sdk/vllm-rocm release tag (e.g. vllm0.20.1-rocm7.12.0-gfx1151) now throws a runtime error; set it to builtin instead to use AMD's device-all portable bundles.",
-    "Running `lemonade bench --json` produces a v2 schema with method and samples fields on ttft_ms, pp_tps, and tps objects; existing consumers parsing the v1 schema will fail."
+    "The vllm.rocm_bin config key no longer accepts an old lemonade-sdk/vllm-rocm GitHub release tag (e.g. vllm0.20.1-rocm7.12.0-gfx1151); the server now throws a runtime error at startup. Set it to builtin instead.",
+    "The lemonade bench --json output schema changed: ttft_ms, pp_tps, and tps fields are now objects with a method string and a samples count instead of plain numbers; the model object now carries a metrics_version key; consumers expecting the v1 schema will fail."
   ],
   "bucket": "v2026.50",
   "candidate_issues": [],
@@ -114,7 +119,6 @@
       "commit": "dfecb75155f9190093d438f278c1fae1644d288f",
       "platforms": [
         "Ubuntu PPA",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -127,7 +131,6 @@
       "commit": "dfecb75155f9190093d438f278c1fae1644d288f",
       "platforms": [
         "Ubuntu PPA",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -139,15 +142,23 @@
       "author": "@jeremyfowers",
       "commit": "586826ea6ff5e856c5fb56cf5bb0b63023bbc575",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
-        "Docker",
         "Fedora",
         "Debian"
       ],
       "pr_number": 4312,
       "priority": "P0",
       "text": "Load a Loom model on this release candidate and confirm it installs the SDK release its card names (check the Loom SDK version that lemond uses). Then load a second Loom model whose card names a different SDK release and confirm both models run in the same server session."
+    },
+    {
+      "author": "@sofiageo",
+      "commit": "ddf72c78a9fff9a7d43626434b2665881a01fdfb",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4379,
+      "priority": "P0",
+      "text": "Start the Lemonade server with a Gufo backend and a user recipe (any model), then send a chat completion request in the UI or via curl to the chat endpoint and confirm the model responds instead of returning a 404."
     },
     {
       "author": "@mikemikimike",
@@ -176,8 +187,7 @@
       "author": "@zaneni6",
       "commit": "a2d1a0399d54515169db424dd49db0e18e9b4e7f",
       "platforms": [
-        "Ubuntu PPA",
-        "Debian"
+        "Ubuntu PPA"
       ],
       "pr_number": 4275,
       "priority": "P1",
@@ -247,11 +257,7 @@
       "author": "@fl0rianr",
       "commit": "68ec57c2b7533ebd03a90759b808630cb83ef793",
       "platforms": [
-        "Windows",
-        "Ubuntu PPA",
-        "Docker",
-        "Fedora",
-        "Debian"
+        "all"
       ],
       "pr_number": 4292,
       "priority": "P1",
@@ -261,7 +267,6 @@
       "author": "@fl0rianr",
       "commit": "68ec57c2b7533ebd03a90759b808630cb83ef793",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
         "Docker",
         "Fedora",
@@ -275,7 +280,6 @@
       "author": "@fl0rianr",
       "commit": "6866c959951234a5aa361865efae42420c5b9e7e",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
         "Docker",
         "Fedora",
@@ -289,7 +293,6 @@
       "author": "@fl0rianr",
       "commit": "6866c959951234a5aa361865efae42420c5b9e7e",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
         "Docker",
         "Fedora",
@@ -303,7 +306,6 @@
       "author": "@fl0rianr",
       "commit": "6866c959951234a5aa361865efae42420c5b9e7e",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
         "Docker",
         "Fedora",
@@ -344,7 +346,6 @@
       "commit": "278c2e26cee611cbeb8bf0247a0471f8012b9054",
       "platforms": [
         "Ubuntu PPA",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -356,10 +357,7 @@
       "author": "@hunhoffe",
       "commit": "baf2515c040bc673d43b6becddf99bac13afbfca",
       "platforms": [
-        "Ubuntu PPA",
-        "Docker",
-        "Fedora",
-        "Debian"
+        "Docker"
       ],
       "pr_number": 4303,
       "priority": "P1",
@@ -370,7 +368,6 @@
       "commit": "baf2515c040bc673d43b6becddf99bac13afbfca",
       "platforms": [
         "Ubuntu PPA",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -382,9 +379,7 @@
       "author": "@jeremyfowers",
       "commit": "586826ea6ff5e856c5fb56cf5bb0b63023bbc575",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -396,9 +391,7 @@
       "author": "@jeremyfowers",
       "commit": "586826ea6ff5e856c5fb56cf5bb0b63023bbc575",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -410,9 +403,7 @@
       "author": "@github-actions[bot]",
       "commit": "96405b858c7c7c1989705600e0f67bd8e6beaa75",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -424,9 +415,7 @@
       "author": "@github-actions[bot]",
       "commit": "96405b858c7c7c1989705600e0f67bd8e6beaa75",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -438,9 +427,7 @@
       "author": "@sawansri",
       "commit": "1ee8612cb358d7708243d6c20329f04a54f67a34",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -452,9 +439,7 @@
       "author": "@sawansri",
       "commit": "1ee8612cb358d7708243d6c20329f04a54f67a34",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -466,9 +451,7 @@
       "author": "@sawansri",
       "commit": "1ee8612cb358d7708243d6c20329f04a54f67a34",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -480,7 +463,6 @@
       "author": "@jeremyfowers",
       "commit": "f8298d989b6b1141e9a23f766cccb8d3af29d90c",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
         "Docker",
         "Fedora",
@@ -494,7 +476,6 @@
       "author": "@jeremyfowers",
       "commit": "f8298d989b6b1141e9a23f766cccb8d3af29d90c",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
         "Docker",
         "Fedora",
@@ -503,34 +484,6 @@
       "pr_number": 4368,
       "priority": "P1",
       "text": "Pull Qwen4-35B-A3B-Gufo and launch it without --speculative; confirm the server starts and produces tokens normally without speculative decoding."
-    },
-    {
-      "author": "@jeremyfowers",
-      "commit": "f8298d989b6b1141e9a23f766cccb8d3af29d90c",
-      "platforms": [
-        "Windows",
-        "Ubuntu PPA",
-        "Docker",
-        "Fedora",
-        "Debian"
-      ],
-      "pr_number": 4368,
-      "priority": "P1",
-      "text": "Run gufo on any non-MTP model with Gufo v0.40.0 and confirm the MTP label does not appear in the model metadata (no --speculative mtp should be added)."
-    },
-    {
-      "author": "@sofiageo",
-      "commit": "ddf72c78a9fff9a7d43626434b2665881a01fdfb",
-      "platforms": [
-        "Windows",
-        "Ubuntu PPA",
-        "Docker",
-        "Fedora",
-        "Debian"
-      ],
-      "pr_number": 4379,
-      "priority": "P1",
-      "text": "Start the Lemonade server with a Gufo backend and a user recipe (any model), then send a chat completion request in the UI or via curl to the chat endpoint and confirm the model responds instead of returning a 404."
     },
     {
       "author": "@pwilkin",
@@ -553,20 +506,66 @@
       "text": "Run `lemonade bench MODEL --json --compare PREVIOUS.json` where PREVIOUS.json was generated by an older CLI version and confirm the comparison row status is different_metrics with no percentage deltas."
     },
     {
-      "author": "@pwilkin",
-      "commit": "6a9e61d68c458ba3e249773a5fbd2b3b3490cbd5",
+      "author": "@jeremyfowers",
+      "commit": "ec6f83600abdb0ea3124fe49d422b8868fe7c277",
       "platforms": [
         "all"
       ],
-      "pr_number": 4390,
+      "pr_number": 4422,
       "priority": "P1",
-      "text": "Start the server, run `lemonade chat MODEL --stream`, let it produce tokens, then press Ctrl-C and confirm the stream stops immediately rather than hanging."
+      "text": "Start the server with the release candidate, open the model selector, and confirm that Qwen4-35B-A3B-UD-Q4_K_XL-Loom, Qwen4-35B-A3B-UD-Q6_K_XL-Loom, and Qwen4-35B-A3B-UD-Q8_K_XL-Loom all appear in the list."
+    },
+    {
+      "author": "@jeremyfowers",
+      "commit": "ec6f83600abdb0ea3124fe49d422b8868fe7c277",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4422,
+      "priority": "P1",
+      "text": "Run `lemonade pull Qwen4-35B-A3B-UD-Q4_K_XL-Loom`, `lemonade pull Qwen4-35B-A3B-UD-Q6_K_XL-Loom`, and `lemonade pull Qwen4-35B-A3B-UD-Q8_K_XL-Loom` and confirm each downloads from its loom-fun Hugging Face checkpoint and completes without error."
+    },
+    {
+      "author": "@jeremyfowers",
+      "commit": "ec6f83600abdb0ea3124fe49d422b8868fe7c277",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4422,
+      "priority": "P1",
+      "text": "Run `lemonade bench --model Qwen4-35B-A3B-UD-Q4_K_XL-Loom` (or whichever variant fits the available GPU VRAM) and confirm it starts generating output successfully."
+    },
+    {
+      "author": "@jeremyfowers",
+      "commit": "25e9884683b17591bf9c3c55cecde5b3dab16adc",
+      "platforms": [
+        "Ubuntu PPA",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4416,
+      "priority": "P1",
+      "text": "Start a lemonade server with model Qwen4-35B-A3B-Halogen and confirm the container log shows `draft head qwen4-35b-a3b-drafter-v2.hgn`, the n-gram table loads, and vision is ON — then issue a chat request and confirm it responds."
+    },
+    {
+      "author": "@jeremyfowers",
+      "commit": "25e9884683b17591bf9c3c55cecde5b3dab16adc",
+      "platforms": [
+        "Ubuntu PPA",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4416,
+      "priority": "P1",
+      "text": "Start a lemonade server with model Qwen3.8-Flash-Next-Halogen and confirm the container log shows `draft head qwen38-flash-next-drafter-r2-ht4.hgn` and a request succeeds — verify the model now reports min_resident_gb of 34.4 instead of 33.0."
     },
     {
       "author": "@zaneni6",
       "commit": "a2d1a0399d54515169db424dd49db0e18e9b4e7f",
       "platforms": [
-        "all"
+        "Ubuntu PPA"
       ],
       "pr_number": 4275,
       "priority": "P2",
@@ -576,9 +575,7 @@
       "author": "@jeremyfowers",
       "commit": "586826ea6ff5e856c5fb56cf5bb0b63023bbc575",
       "platforms": [
-        "Windows",
         "Ubuntu PPA",
-        "Docker",
         "Fedora",
         "Debian"
       ],
@@ -600,6 +597,19 @@
       "author": "@jeremyfowers",
       "commit": "f8298d989b6b1141e9a23f766cccb8d3af29d90c",
       "platforms": [
+        "Ubuntu PPA",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4368,
+      "priority": "P2",
+      "text": "Run gufo on any non-MTP model with Gufo v0.40.0 and confirm the MTP label does not appear in the model metadata (no --speculative mtp should be added)."
+    },
+    {
+      "author": "@jeremyfowers",
+      "commit": "f8298d989b6b1141e9a23f766cccb8d3af29d90c",
+      "platforms": [
         "all"
       ],
       "pr_number": 4368,
@@ -614,23 +624,33 @@
       ],
       "pr_number": 4390,
       "priority": "P2",
+      "text": "Start the server, run `lemonade chat MODEL --stream`, let it produce tokens, then press Ctrl-C and confirm the stream stops immediately rather than hanging."
+    },
+    {
+      "author": "@pwilkin",
+      "commit": "6a9e61d68c458ba3e249773a5fbd2b3b3490cbd5",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4390,
+      "priority": "P2",
       "text": "In the chat GUI, start a generation and confirm the throughput display shows the estimated prefix (e.g. a tilde) when the rate comes from the client-side timing fallback rather than backend-reported timings."
     }
   ],
-  "commits_reviewed": 31,
+  "commits_reviewed": 34,
   "commits_unreviewed": 0,
   "evidence": {
-    "blockers": "ROCm vLLM install-infer cycle on real GPU hardware must succeed. AMD iGPU auto context size must not crash or swap-exhaust. Loom per-model SDK resolution must work across different card references. vLLM telemetry, Prometheus metrics, and container cgroup memory limit behavior need manual verification on matching hardware.",
-    "breaking_changes": "The bench --json output schema changed to v2 with structured metric objects; consumers parsing plain numbers will break and need to regenerate baselines. vllm.rocm_bin set to a lemonade-sdk/vllm-rocm release tag now throws a runtime error; set it to builtin. All other behavior changes are additive bug fixes, new features, or internal changes that do not affect existing setups on upgrade.",
-    "coverage": "31 commit reviews spanning the full range from v2026.49.0 to 6a9e61d. All 43 to-dos rated. The hotfixes since v2026.50.5 (Gufo chat routing, bench schema) are included.",
-    "manual_testing": "ROCm Linux with GPU: full install-infer cycle on gfx1151 or gfx942. AMD iGPU with Vulkan/nathanw: auto context size with large models. Loom models: load two models on different SDKs in one session. TheNoise: image generation, edit, and mesh endpoints with queue overflow. Video generation via MCP tools and REST. Multi-GPU system stats ordering. Container with cgroup memory limit. Gufo chat, MTP speculative decoding, and non-MTP label check. vLLM telemetry span attributes. Prometheus /metrics label collision.",
-    "security": "New download sources are SHA-256 verified: AMD's rocm.frameworks-nightlies CDN for vLLM ROCm bundles, ModelScope mirrors for FLM and TheNoise checksums. Usage log files are created with mode 0600 and symlink/hardlink protection. MCP tool image_path validation prevents path traversal. NVIDIA driver minimum bumped to R580 for CUDA 13 managed builds. No suspicious code, credential handling, or supply-chain risks observed."
+    "blockers": "Three installation paths need human exercise before shipping: the ~10 GB vLLM ROCm bundle download from AMD's CDN and GPU inference, the new per-model Loom SDK installation (models must fetch and run on their own SDK version), and the cgroup v2 memory limit path that tightens context-size auto-tuning under --memory container limits. Additionally, the Gufo user recipe fix must be verified end-to-end on a real backend — recipes were failing with 404 before this change. The NVIDIA managed CUDA driver requirement is now R580 (up from 525/528), which will block upgrades on older driver setups.",
+    "breaking_changes": "Two breaking changes ship: the vllm.rocm_bin config no longer accepts old lemonade-sdk/vllm-rocm GitHub release tags (users must set builtin instead), and the lemonade bench --json output schema changed to metrics_version 2 with method/samples fields on individual metrics, making old baselines incompatible.",
+    "coverage": "All 34 commits in the release-v2026.50 range were reviewed, including the seven cherry-picks that landed after the initial ship. The full range from v2026.49.0 to head is covered. No commits in the range were missed.",
+    "manual_testing": "ROCm Linux with a supported GPU: install the release candidate, load a vLLM model, confirm the AMD CDN bundle downloads, extracts, and produces inference output. AMD iGPU Linux (Vulkan or nathanw): load a large model with ctx_size=-1 and confirm the context is larger than the previous release. Loom SDK: install a Loom model, verify it pulls its own SDK version, then install a second model that needs a different SDK — both should run in one server. Container memory limit: start lemonade with --memory=3g and a GGUF, confirm the context size is reasonable and the server does not OOM. Gufo user recipe: start a server with a Gufo backend and a user recipe, send a chat request, confirm it responds (not 404). Benchmark CLI: run lemonade bench --json and inspect metrics_version 2 fields, then compare against a v1 baseline and confirm different_metrics status. Image-to-video: start the server with Wan2.2-TI2V-5B, call POST /videos with an image and no text prompt, confirm the default animation prompt is used. TheNoise image generation: submit a text-to-image request and confirm the queued job returns a PNG. Prometheus labels: scrape /metrics with a colliding backend label and confirm exported_ prefix appears without duplicates. Multi-GPU stats: on a system with two NVIDIA GPUs, call GET /api/system/stats and confirm gpus array follows discovery order, not VRAM size.",
+    "security": "New download sources were added (AMD CDN for vLLM ROCm, per-model Loom SDK installs) — all verified with SHA-256 checksums. The vLLM telemetry fix and Prometheus label renaming are internal parsing changes with no security impact. The container cgroup read is a standard /proc and /sys/fs/cgroup interface the process already accesses. No suspicious credential handling, supply-chain deviations, or code-execution changes observed."
   },
-  "generation_seconds": 509.4,
-  "head_sha": "6a9e61d68c458ba3e249773a5fbd2b3b3490cbd5",
+  "generation_seconds": 664.8,
+  "head_sha": "25e9884683b17591bf9c3c55cecde5b3dab16adc",
   "is_hotfix": true,
-  "last_stable_tag": "v2026.50.5",
+  "last_stable_tag": "v2026.50.7",
   "range_start": "v2026.49.0",
   "repo": "lemonade-sdk/lemonade",
-  "reviewed_at": "2026-12-06T01:59:40+00:00"
+  "reviewed_at": "2026-12-09T01:40:26+00:00"
 }
