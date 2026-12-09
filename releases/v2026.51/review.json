@@ -1,0 +1,636 @@
+{
+  "branch": "release-v2026.51",
+  "break_rulings": [
+    {
+      "breaks": [],
+      "id": "5066b46",
+      "why": "The device summary string is a human-readable label only; the supported GPU family list in the backend descriptor is unchanged from the prior release."
+    },
+    {
+      "breaks": [],
+      "id": "c9294e7",
+      "why": "The user_registered boolean field is an additive API field; older clients that ignore it are unaffected."
+    },
+    {
+      "breaks": [],
+      "id": "77ccf4e",
+      "why": "The CSP was null before this change; setting it adds security restrictions but does not change CLI flags, API endpoints, config schemas, or persisted formats."
+    },
+    {
+      "breaks": [],
+      "id": "2d935b0",
+      "why": "Replacing mbedTLS with OpenSSL 3.x is a build-time dependency change; no CLI flags, API endpoints, config keys, or persisted formats are affected, and the migration is intended to be transparent to users."
+    },
+    {
+      "breaks": [],
+      "id": "07f3ee5",
+      "why": "A new router type (cost_select) and new cost fields in /routing/validate responses are additive; existing configurations with llm router, manual classifiers, and rules continue to work unchanged."
+    },
+    {
+      "breaks": [
+        "The 'upscale' parameter in image and video generation requests now defaults to false when not provided, whereas previously the upstream default was used; existing callers that relied on the old implicit default will see no upscaling."
+      ],
+      "id": "83a0f8c",
+      "why": "The default value changed from the upstream backend's implicit default to false, changing behavior for existing callers that did not explicitly set the parameter."
+    },
+    {
+      "breaks": [],
+      "id": "18128de",
+      "why": "The new progress field is an additive response field present only while the video runs and absent when completed; existing clients ignore unknown fields."
+    },
+    {
+      "breaks": [],
+      "id": "22f08e9",
+      "why": "Refusing FIFOs and sockets from being bind-mounted is a security hardening that only affects previously invalid configurations; regular model files and directories continue to mount."
+    },
+    {
+      "breaks": [],
+      "id": "7f8cee5",
+      "why": "New thinking content_block types in /v1/messages are additive; existing clients that ignored reasoning_content before will now receive them, which is a behavioral improvement, not a contract break."
+    },
+    {
+      "breaks": [],
+      "id": "38bee76",
+      "why": "The excluded_families field is new and only restricts Vulkan on gfx950 hosts; existing setups on non-gfx950 hardware are unaffected, and the change prevents a broken configuration rather than breaking a working one."
+    },
+    {
+      "breaks": [],
+      "id": "84945ab",
+      "why": "The FLM v1.0.15 version bump is a backend binary change; no Lemonade-side API, config key, or CLI flag is altered, and the default config key value (xrt) is unchanged."
+    },
+    {
+      "breaks": [],
+      "id": "e30de58",
+      "why": "The completionWarning field on messages is an additive UI change; the onDone callback gained an optional fourth parameter, and existing callers pass fewer arguments and remain unaffected."
+    },
+    {
+      "breaks": [],
+      "id": "116aca9",
+      "why": "The cleanup_old_therock_versions() lock-aware behavior is internal disk maintenance; no CLI flag, API endpoint, config option, or persisted format is affected."
+    },
+    {
+      "breaks": [],
+      "id": "6b853e9",
+      "why": "Bumping Halogen from 0.21.0 to 0.22.4 and adding optional draft heads is additive; the draft checkpoint is optional and existing setups without it are unaffected."
+    }
+  ],
+  "breaking_changes": [
+    "The 'upscale' parameter in image and video generation requests now defaults to false when not provided, whereas previously the upstream default was used; existing callers that relied on the old implicit default will see no upscaling."
+  ],
+  "bucket": "v2026.51",
+  "candidate_issues": [],
+  "checklist": [
+    {
+      "author": "@itomek",
+      "commit": "77ccf4e5d182bbcc6f3f2aed0de1a64782b7e2c2",
+      "platforms": [
+        "Windows",
+        "Ubuntu PPA",
+        "Snap",
+        "macOS",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4310,
+      "priority": "P0",
+      "text": "Start the desktop app on each platform (Windows, macOS, Linux), send a prompt, and confirm the webview loads without CSP violation errors in the dev console."
+    },
+    {
+      "author": "@itomek",
+      "commit": "77ccf4e5d182bbcc6f3f2aed0de1a64782b7e2c2",
+      "platforms": [
+        "Windows",
+        "Ubuntu PPA",
+        "Snap",
+        "macOS",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4310,
+      "priority": "P0",
+      "text": "Open the app dev tools on each platform and verify no CSP-violation events fire during normal use (prompt submission, theme switching, server navigation)."
+    },
+    {
+      "author": "@superm1",
+      "commit": "2d935b091830e2e4c826503af6329d426a9c1f59",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4347,
+      "priority": "P0",
+      "text": "Run lemonade-tray pointing to an HTTPS server with a valid certificate (for example https://github.com) and confirm the tray starts and the health endpoint responds without TLS errors."
+    },
+    {
+      "author": "@superm1",
+      "commit": "2d935b091830e2e4c826503af6329d426a9c1f59",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4347,
+      "priority": "P0",
+      "text": "Run the CLI digest verification command (e.g. `lemonade verify` on a downloaded artifact) and confirm the SHA-256 hash check passes against the expected value."
+    },
+    {
+      "author": "@julianxhokaxhiu",
+      "commit": "23d403d8b3cb966a836bcd2f68d9af1fbcc9ee2e",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4197,
+      "priority": "P1",
+      "text": "Open the Backend Manager GUI, locate the FastFlowLM backend card, switch the Runtime selector from XRT to HRX, and confirm the UI shows the update-in-progress state and the backend is usable after the selected build downloads."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "856b223045614b9b294509806823655e497f20b3",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 3169,
+      "priority": "P1",
+      "text": "Start the server and call POST /v1/routing/validate with a policy containing {\"min_turns\": 3} and {\"max_turns\": 1}, send a request with one user message and confirm min_turns misses while max_turns matches the declared rule."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "856b223045614b9b294509806823655e497f20b3",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 3169,
+      "priority": "P1",
+      "text": "Call POST /v1/routing/validate with a metadata rule using gte: 2 and lte: 5, send a request with metadata {\"tool_error_streak\": \"2\", \"budget_remaining\": \"5\"} and confirm both comparators match, then send a request with metadata {\"tool_error_streak\": \"1\"} and confirm the request falls through to default."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "856b223045614b9b294509806823655e497f20b3",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 3169,
+      "priority": "P1",
+      "text": "Load a Loom model card that pins SDK 0.3.0, then load one that pins 0.2.0, and confirm both can coexist — they should install into separate release directories under the install path."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "856b223045614b9b294509806823655e497f20b3",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 3169,
+      "priority": "P1",
+      "text": "Push a new Loom card that uses schema_version 2 (higher than kCardSchemaVersion) and confirm the server refuses to download or serve it, returning an error about needing a newer Lemonade."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "65a19577f703d5e9c4a74eae818d11fa135a179c",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4081,
+      "priority": "P1",
+      "text": "Start the app with a video model (Wan2.1-T2V-1.3B), open the Task > Video filter in the model list, confirm the model displays as Video with a play icon, select it in the chat composer, type a prompt, and confirm a video plays in the thread with a download button."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "65a19577f703d5e9c4a74eae818d11fa135a179c",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4081,
+      "priority": "P1",
+      "text": "While a video is generating, click Stop and confirm the status shows 'Stopping video…', then the model reloads and stays selected for the next prompt."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "65a19577f703d5e9c4a74eae818d11fa135a179c",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4081,
+      "priority": "P1",
+      "text": "If the server drops during generation and then recovers, confirm the message shows a 'Resume video' button and the job picks up again with the same clip downloaded."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "65a19577f703d5e9c4a74eae818d11fa135a179c",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4081,
+      "priority": "P1",
+      "text": "Delete a conversation while a video job is running and confirm the job is cancelled and the GPU frees up."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "c9294e7a9d74658a882a704a61d9aba43b8504bb",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4354,
+      "priority": "P1",
+      "text": "Start the server, register a model with a bare public ID (no user.-prefix), open the model list, and confirm the model groups under the correct built-in engine variant heading. Switch between engines and confirm the variant row highlights on selection."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "c9294e7a9d74658a882a704a61d9aba43b8504bb",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4354,
+      "priority": "P1",
+      "text": "Call the /v1/models endpoint and verify each model object in the response data array includes a user_registered field (true for registered models, false for catalog models). Check the /v1/models/{id} endpoint for a single model to confirm the same field appears there."
+    },
+    {
+      "author": "@ramkrishna2910",
+      "commit": "be68ae0cc14711ffc4573153ec418a6e7ff35a6d",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4330,
+      "priority": "P1",
+      "text": "POST /v1/load with llamacpp_args set to --no-mmproj for a real vision model (one that ships with an mmproj) and confirm the launch command omits --mmproj and the model loads without the projector."
+    },
+    {
+      "author": "@ramkrishna2910",
+      "commit": "be68ae0cc14711ffc4573153ec418a6e7ff35a6d",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4330,
+      "priority": "P1",
+      "text": "Load a vision model with --no-mmproj, then load the same model again without --no-mmproj and send an image request to confirm the projector is restored and image input works."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "07f3ee5ee7b582996d92f7402df946cfa23bee7a",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 3100,
+      "priority": "P1",
+      "text": "Start the server with a router collection that uses router.type cost_select, ensure at least one candidate has cost metadata (cost_input_per_million + cost_output_per_million), send a routing request, and confirm the response routes to the lowest-sum candidate and the rationale reports the per-M sum (not per-token, not a 6-decimal padding)."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "07f3ee5ee7b582996d92f7402df946cfa23bee7a",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 3100,
+      "priority": "P1",
+      "text": "Start the server with a router collection that uses router.type cost_select where no candidate has cost metadata, send a routing request, and confirm the response routes to the configured default_model instead of the first-listed candidate."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "07f3ee5ee7b582996d92f7402df946cfa23bee7a",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 3100,
+      "priority": "P1",
+      "text": "Run POST /v1/routing/validate with a cost_select policy containing 64 candidates (accepted) and then 65 candidates (rejected), confirming the parser enforces the cap at parse time, not only in the schema."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "07f3ee5ee7b582996d92f7402df946cfa23bee7a",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 3100,
+      "priority": "P1",
+      "text": "Send a routing request for a candidate that has cost_tier=free among priced candidates and confirm the free-tier candidate wins, with the rationale saying cost_tier=free (not a per-M sum)."
+    },
+    {
+      "author": "@bitgamma",
+      "commit": "83a0f8c1222941635b2d77c96c3ff7a6b1e31ef1",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4381,
+      "priority": "P1",
+      "text": "Generate an image via the TheNoise backend (text2image endpoint) and confirm the output matches the requested width and height without upscaling, since the upscaler is now disabled by default."
+    },
+    {
+      "author": "@bitgamma",
+      "commit": "83a0f8c1222941635b2d77c96c3ff7a6b1e31ef1",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4381,
+      "priority": "P1",
+      "text": "Generate an image with the upscale flag set to true and confirm the output is larger than the request dimensions, verifying that explicit upscale forwarding still works."
+    },
+    {
+      "author": "@bitgamma",
+      "commit": "83a0f8c1222941635b2d77c96c3ff7a6b1e31ef1",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4381,
+      "priority": "P1",
+      "text": "Run the Wan 2.2 I2V-A14B-Turbo model through the video generation endpoint and confirm it produces a 33-frame video at 832x480 as specified."
+    },
+    {
+      "author": "@bitgamma",
+      "commit": "83a0f8c1222941635b2d77c96c3ff7a6b1e31ef1",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4381,
+      "priority": "P1",
+      "text": "Run the H3-Video-Turbo model through the video generation endpoint and confirm it produces a 124-frame video at 832x480 as specified."
+    },
+    {
+      "author": "@bitgamma",
+      "commit": "83a0f8c1222941635b2d77c96c3ff7a6b1e31ef1",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4381,
+      "priority": "P1",
+      "text": "Run the Fibo-2.0-Edit-Turbo model through the edit endpoint and confirm it produces a 1024x1024 image as specified."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "ac697684fa427c524de7d29cbbfaf90c3c3f9eee",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4295,
+      "priority": "P1",
+      "text": "Open the Lemonade GUI, start a new conversation, send a few messages, and click the Branch conversation button on a message to confirm a new branch is created with the correct history and title."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "ac697684fa427c524de7d29cbbfaf90c3c3f9eee",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4295,
+      "priority": "P1",
+      "text": "Branch from a user message that has attached images, confirm the images appear in the composer and that the text prompt is editable, then send the branch and verify the model receives the images."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "ac697684fa427c524de7d29cbbfaf90c3c3f9eee",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4295,
+      "priority": "P1",
+      "text": "Branch from a message where the selected text was imported via browser prompt (fromBrowserPrompt), confirm the resent message retains the MCP tool restriction (tools remain disabled for the branch)."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "ac697684fa427c524de7d29cbbfaf90c3c3f9eee",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4295,
+      "priority": "P1",
+      "text": "Branch an image-edit conversation, switch to a different model, and confirm the branch retains image-edit mode with its source images attached."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "18128dedc9405d6f6943ea09654118484c8ee94d",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4280,
+      "priority": "P1",
+      "text": "Start the server with a video model and trigger a generation via POST /v1/videos/generations, then poll GET /v1/videos/{id} while it runs to confirm the progress object appears with stage, completed and total, and disappears once the clip completes."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "25573f148867d7b9079d89012192d1cb9935bdb1",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4393,
+      "priority": "P1",
+      "text": "Start Lemonade with a Gufo backend (rocm) installed, register a Qwen4 vision model with an mmproj checkpoint, open the GUI Configuration tab, click Add engine variant, switch the recipe/backend dropdown to Gufo, and confirm the Vision projector (mmproj) field still shows the mmproj value and the registered variant includes both checkpoints."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "a6652376f015d8b2b76dc218c70b04aa7b97ef44",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4401,
+      "priority": "P1",
+      "text": "Open the Custom Model Editor for a model that has companion checkpoints (e.g., a Qwen vision model with an mmproj checkpoint and a draft checkpoint), create an engine variant, and verify that the mmproj and draft fields appear and that selecting different recipes (gufo, rocmfpx) preserves those companion values."
+    },
+    {
+      "author": "@pwilkin",
+      "commit": "3f88adbccfe87a8f9eb2ff8dff4a2806dac94abf",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4400,
+      "priority": "P1",
+      "text": "Start lemond with the extra_models_dir config set to a directory containing a Loom bundle (cache folder directly under that path, with model.json, lock, and weight GGUF beside it), select the bundle, and confirm it loads without errors."
+    },
+    {
+      "author": "@pwilkin",
+      "commit": "3f88adbccfe87a8f9eb2ff8dff4a2806dac94abf",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4400,
+      "priority": "P1",
+      "text": "Start lemond with extra_models_dir set, configure a Loom model, run the delete command or call the delete endpoint for that model, and confirm the error message says the bundle is stored in extra_models_dir and must be deleted manually."
+    },
+    {
+      "author": "@pwilkin",
+      "commit": "3f88adbccfe87a8f9eb2ff8dff4a2806dac94abf",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4400,
+      "priority": "P1",
+      "text": "Point extra_models_dir at a folder containing a Loom bundle, verify that the bundle's GGUF payload is not listed as a separate model in the model catalog, and confirm a standalone GGUF in the same directory still appears as a model."
+    },
+    {
+      "author": "@julianxhokaxhiu",
+      "commit": "606d8dcf93a3bdfbb2d2ec9f78251037167baea4",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4128,
+      "priority": "P1",
+      "text": "Run `lemonade backends install strata:rocm` (or strata:cuda) on a machine with a supported GPU and confirm the engine and control archives download, extract, and the backend reports as installed."
+    },
+    {
+      "author": "@julianxhokaxhiu",
+      "commit": "606d8dcf93a3bdfbb2d2ec9f78251037167baea4",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4128,
+      "priority": "P1",
+      "text": "Run `lemonade run Qwen3.6-35B-A3B-Q8_0-Strata --strata rocm --ctx-size 8192` (or an equivalent Strata model) and confirm the server starts, accepts a chat-completions request via HTTP on localhost, and returns a valid response."
+    },
+    {
+      "author": "@julianxhokaxhiu",
+      "commit": "606d8dcf93a3bdfbb2d2ec9f78251037167baea4",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4128,
+      "priority": "P1",
+      "text": "Run `lemonade run Swift-1.5-IQ2_XS-Strata --strata rocm` and confirm the model loads and can generate text, verifying the Swift model family works end-to-end."
+    },
+    {
+      "author": "@julianxhokaxhiu",
+      "commit": "606d8dcf93a3bdfbb2d2ec9f78251037167baea4",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4128,
+      "priority": "P1",
+      "text": "Start the server and call `/api/v1/system-info` to confirm the new `optional_checkpoints` field appears on recipes, and call `/api/v1/models` to confirm `supported_backends` is populated on Strata models."
+    },
+    {
+      "author": "@julianxhokaxhiu",
+      "commit": "606d8dcf93a3bdfbb2d2ec9f78251037167baea4",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4128,
+      "priority": "P1",
+      "text": "Install a Strata model through the web UI (Model Discovery page), then use the UI to open the model detail view and confirm the new configuration tabs (backend selection, parallel slots, custom args) are visible and functional."
+    },
+    {
+      "author": "@julianxhokaxhiu",
+      "commit": "606d8dcf93a3bdfbb2d2ec9f78251037167baea4",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4128,
+      "priority": "P1",
+      "text": "Verify the NVFP4 model (CUDA-only) with `lemonade run Qwen3.8-Flash-Next-NVFP4-Strata --strata cuda` on a supported NVIDIA GPU and confirm it loads successfully."
+    },
+    {
+      "author": "@Izayauh",
+      "commit": "7f8cee52d2cbe0e355ff9c5145fa9f63df0b1b08",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4334,
+      "priority": "P1",
+      "text": "Send a /v1/messages request to a reasoning-capable model (e.g., Qwen3) in streaming mode and confirm the response contains a content_block_start of type thinking at index 0, followed by thinking_delta events carrying the reasoning text, and a signature_delta before the text block starts."
+    },
+    {
+      "author": "@Izayauh",
+      "commit": "7f8cee52d2cbe0e355ff9c5145fa9f63df0b1b08",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4334,
+      "priority": "P1",
+      "text": "Send a non-streaming /v1/messages request to a reasoning model and confirm the response content array contains a thinking block before any text or tool_use blocks, with the reasoning text and an empty signature field."
+    },
+    {
+      "author": "@Izayauh",
+      "commit": "7f8cee52d2cbe0e355ff9c5145fa9f63df0b1b08",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4334,
+      "priority": "P1",
+      "text": "Send a /v1/messages request with only tool_calls and no content or reasoning, and confirm the response contains a single tool_use block at index 0 with no spurious text or thinking blocks."
+    },
+    {
+      "author": "@superm1",
+      "commit": "38bee763981f5899e1b3bc2a2965b744cc3c118b",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4413,
+      "priority": "P1",
+      "text": "Start the server on a host with a gfx950 GPU and a compatible AMD dGPU (e.g. gfx103X), run lemonade info or hit the system-info endpoint, and confirm Vulkan is not listed as supported — instead the status should report 'Unsupported GPU: gfx950' and ROCm should be the available AMD path."
+    },
+    {
+      "author": "@superm1",
+      "commit": "38bee763981f5899e1b3bc2a2965b744cc3c118b",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4413,
+      "priority": "P1",
+      "text": "Start the server on a host with only a non-gfx950 AMD GPU and a CPU, run lemonade info, and confirm Vulkan is still listed as supported for that GPU so the exclusion does not regress other users."
+    },
+    {
+      "author": "@zaneni6",
+      "commit": "84945ab3a82f1760f3365d177a086da8d539fd7c",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4414,
+      "priority": "P1",
+      "text": "Run `lemonade backends` on an NPU-enabled system, confirm the FLM v1.0.15 package is listed, and load a small FLM model to verify it runs end-to-end on NPU."
+    },
+    {
+      "author": "@jeremyfowers",
+      "commit": "6b853e9fa43551a87af361ff109789c82dfbc6cd",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4416,
+      "priority": "P1",
+      "text": "Start lemond with Qwen4-35B-A3B-Halogen selected, send a chat request, and confirm the model loads without error and responds — the reviewer tested the model itself but not the draft head mount that the second commit added."
+    },
+    {
+      "author": "@jeremyfowers",
+      "commit": "6b853e9fa43551a87af361ff109789c82dfbc6cd",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4416,
+      "priority": "P1",
+      "text": "Start lemond with Flash-Next selected, send a chat request, and confirm the model loads without error — the draft head for Flash-Next was added in the second commit and has no manual test record."
+    },
+    {
+      "author": "@bitgamma",
+      "commit": "82a28a43e290eff993e1a15de40f2d7cb2459ec6",
+      "platforms": [
+        "Windows"
+      ],
+      "pr_number": 4425,
+      "priority": "P1",
+      "text": "Start TheNoise server with the ROCm backend on Windows and confirm generation still works with torch.compile disabled by default."
+    },
+    {
+      "author": "@bitgamma",
+      "commit": "82a28a43e290eff993e1a15de40f2d7cb2459ec6",
+      "platforms": [
+        "Windows"
+      ],
+      "pr_number": 4425,
+      "priority": "P1",
+      "text": "Start the server with TheNoise CUDA backend on Windows and confirm it loads and generates without requiring a system compiler."
+    }
+  ],
+  "commits_reviewed": 28,
+  "commits_unreviewed": 0,
+  "evidence": {
+    "blockers": "Four items are rated P0: the CSP hardening on all six desktop platforms (Windows, Ubuntu PPA, Snap, macOS, Fedora, Debian) must be verified in real Tauri webviews, and the OpenSSL migration must be verified against live HTTPS servers and digest verification paths. If either fails, the desktop app is unusable. The remaining 50 items are P1, covering new features that need manual end-to-end exercise before release.",
+    "breaking_changes": "The only breaking change shipping in this release is the TheNoise upscale default changing to false: callers that relied on the upstream backend's implicit default will no longer see upscaling. All other changes are additive — new fields, new router types, new backends, new model entries, or security hardening that tightens behavior rather than breaking working setups.",
+    "coverage": "All 28 commits in the release range were reviewed. The digest covers a new Strata backend (3,700+ lines), video generation features, Loom SDK multi-release support, routing conditions and cost routing, a CSP hardening change, mbedTLS-to-OpenSSL migration, TheNoise backend bumps, Strata v0.2.13 as an experimental backend, and numerous GUI and packaging fixes.",
+    "manual_testing": "A tester needs to: (1) exercise the CSP config in real Tauri webviews on Windows (WebView2), macOS (WKWebView), and Linux (webkit2gtk) to confirm no violations; (2) connect lemonade-tray to a live HTTPS server and verify digest verification works post-OpenSSL migration; (3) install and run the new Strata backend on supported hardware (ROCm, CUDA, Metal, SYCL); (4) exercise the video generation pipeline end-to-end including stop, resume, and delete; (5) test the new routing conditions (min_turns/max_turns, metadata gte/lte, cost_select); (6) verify the FLM runtime selector switch; (7) test the Gufo vision projector variant creation; (8) validate the gfx950 Vulkan exclusion on an affected host; (9) run TheNoise Windows ROCm and Windows CUDA paths.",
+    "security": "Positive security changes: Content-Security-Policy restored for the desktop app (was null after GUI3 rewrite), model_mounts() now refuses FIFOs and sockets (preventing Unix socket mount into containers), and OpenSSL 3.x replaces unmaintained mbedTLS. The cost_select routing includes mitigations for untrusted pricing (NaN/infinite/negative exclusion, sanity floor, bounded cache). The Loom SDK auto-discovery validates version strings and checksums. No regression in security posture observed."
+  },
+  "generation_seconds": 202.2,
+  "head_sha": "82a28a43e290eff993e1a15de40f2d7cb2459ec6",
+  "is_hotfix": false,
+  "last_stable_tag": "",
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-09T16:11:51+00:00"
+}
