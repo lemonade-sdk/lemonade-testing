@@ -1,16 +1,21 @@
-## Lemonade v2026.50.7
+## Lemonade v2026.50.10
 
 ### ⚠️ These notes are AI generated and will be revised by a human ⚠️
 
-@release v2026.50.7 is out: streaming throughput in chat and benchmarks is now accurate, a Gufo model name bug that broke user recipes is fixed, and there are two breaking changes to be aware of.
+@release v2026.50.10 is out: Qwen4-35B-A3B lands on Loom, Halogen gets a draft checkpoint, and `lemonade bench --json` gets a more detailed schema.
 
 ### Breaking Changes
 
-- The `vllm.rocm_bin` config option no longer accepts old `lemonade-sdk/vllm-rocm` GitHub release tags — set it to `builtin` instead to use AMD's device-all portable bundles.
-- `lemonade bench --json` now outputs a v2 schema with `method` and `samples` fields on the `ttft_ms`, `pp_tps`, and `tps` objects — consumers still parsing the v1 schema will fail.
+- The `vllm.rocm_bin` config key no longer accepts an old `lemonade-sdk/vllm-rocm` GitHub release tag — the server throws a runtime error at startup. Set it to `builtin` instead.
+- `lemonade bench --json` fields `ttft_ms`, `pp_tps`, and `tps` are now objects with a method string and samples count instead of plain numbers, and the model object carries a `metrics_version` key — consumers expecting the v1 schema will break.
 
-### Hotfixes
+### 🤖 Qwen4-35B-A3B joins Loom and llama.cpp
 
-`@pwilkin` fixed streaming throughput calculations in chat and benchmarks by using backend timing and usage data — the numbers you see are now the real numbers. `@sofiageo` fixed a Gufo model name bug that sent the bare recipe name instead of the served name, causing user recipes to fail with a 404 "model not served" error.
+`@jeremyfowers` added Qwen4-35B-A3B entries to the Loom catalog — three new quantizations alongside the original so you can pick the right balance of speed and quality. Loom users with Strix Halo or an R9700 should go `lemonade pull Qwen4-35B-A3B-Loom` for the fastest speeds, and llama.cpp users on any platform can grab `lemonade pull Qwen4-35B-A3B-GGUF`.
 
-Check v2026.50.7 on GitHub Releases — please let us know if you run into anything! https://github.com/lemonade-sdk/lemonade/releases
+### Additional Improvements
+
+- `@jeremyfowers` bumped the Halogen backend to 0.22.4, added Qwen4-35B-A3B-Halogen, and introduced a `draft` checkpoint for speculative decoding.
+- `@ramkrishna2910` lowered Loom's VRAM detection threshold so the Radeon AI PRO R9700 (~29.9 GiB usable) is properly recognized as radeon-r9700 instead of falling back to gfx1201-16gb.
+
+Check v2026.50.10 on GitHub Releases — I'd love to see your Qwen4 results! https://github.com/lemonade-sdk/lemonade/releases
