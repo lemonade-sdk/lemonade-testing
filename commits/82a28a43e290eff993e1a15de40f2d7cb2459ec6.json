@@ -1,0 +1,40 @@
+{
+  "author": "@bitgamma",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "82a28a43e290eff993e1a15de40f2d7cb2459ec6",
+  "committed_at": "2026-12-09T09:18:27+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The cuda platform was previously restricted to linux only in the descriptor and get_install_params; adding windows is an expansion. The error message text changed slightly ('cuda (Linux)' → 'cuda') but this is not a user-facing contract. All README, backends-reference.md, and backend_versions.json updates are consistent with the platform expansion.",
+    "documentation": "README.md updated: TheNoise CUDA now lists 'Windows, Linux' instead of 'Linux'. docs/dev/backends-reference.md updated: thenoise cuda row now includes windows. backend_versions.json comment updated to describe Windows asset naming conventions. All documentation updates are consistent with the code changes.",
+    "manual_release_testing": "The Windows ROCm torch.compile default change is a released behavior modification (users who relied on the previous default will now see torch.compile disabled). The new Windows CUDA support is a new backend target (experimental tier, x86_64 only). The ROCm runtime is bumped from 10.1.0 to 10.3.0, altering the DLL path ordering in env_vars_for. The author states they tested by 'update thenoise, load a model, generate an image' but does not specify which backend/platform. Two manual verification items are written as to-dos.",
+    "post_approval_commits": "No commits added after approval. PR contains two commits: 'bump TheNoise' (2026-12-08T18:20:39Z) and 'disable torch compile for windows/rocm by default' (2026-12-09T06:03:55Z), both submitted before @fl0rianr's approval at 2026-12-09T09:17:05Z.",
+    "review": "One substantive approval from @fl0rianr (2026-12-09T09:17:05Z). The reviewer did not have TheNoise-specific subject-area expertise according to docs/dev/contribute.md (@bitgamma owns thenoise, cli, recipes, new backends, benchmarking, new models). The review was timely — both PR commits predated approval. No post-approval commits were added. @coderabbit flagged the intentional difference in torch.compile defaults between ROCm and CUDA branches; @bitgamma clarified it was by design, and the finding was withdrawn. The reviewer noted 'Please make sure that the changes to the Windows ROCm compile and BLAS environment defaults are intentional and have ideally been tested' — the author confirmed intent but no evidence of hands-on Windows ROCm testing was provided.",
+    "security": "SHA-256 asset checksums updated for v0.19.1; no evidence of tampering. The ROCm runtime DLL path ordering change could theoretically affect which libraries are loaded first, but the new ordering matches the upstream bundle layout and is scoped to the Windows ROCm path only. No network calls, credential handling, or code execution path changes beyond the standard backend launch.",
+    "tests": "C++ unit test updated in test/cpp/test_runtime_config_backend_validation.cpp: adds a Windows CUDA install-params assertion and adjusts the non-Windows path to reflect that CUDA is now accepted on Windows x86_64 instead of being rejected. The test exercises the code paths for install parameter selection but does not exercise the actual runtime launch environment or generation. No end-to-end test evidence was found for the Windows ROCm torch.compile default change or the new Windows CUDA runtime path."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 232.7,
+  "maintainer_todos": [
+    {
+      "text": "Start TheNoise server with the ROCm backend on Windows and confirm generation still works with torch.compile disabled by default."
+    },
+    {
+      "text": "Start the server with TheNoise CUDA backend on Windows and confirm it loads and generates without requiring a system compiler."
+    }
+  ],
+  "merge_date": "2026-12-09T10:12:10Z",
+  "pr_number": 4425,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-09T10:18:12+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "82a28a43e290eff993e1a15de40f2d7cb2459ec6",
+  "shout_outs": [],
+  "subject": "bump TheNoise to v0.19.1 (#4425)",
+  "summary": "Bumps TheNoise backend to v0.19.1 (ROCm 10.3.0), adds Windows x86_64 CUDA support, and disables torch.compile by default for Windows ROCm launches.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The Windows ROCm torch.compile default change and ROCm runtime bump are user-visible behavior modifications that should be manually verified before release."
+}
