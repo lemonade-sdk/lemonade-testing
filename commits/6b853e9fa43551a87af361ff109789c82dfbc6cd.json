@@ -1,0 +1,41 @@
+{
+  "author": "@jeremyfowers",
+  "branch": "main",
+  "bucket": "v2026.51",
+  "commit_sha": "6b853e9fa43551a87af361ff109789c82dfbc6cd",
+  "committed_at": "2026-12-09T00:24:35+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The Halogen version is bumped from 0.21.0 to 0.22.4 (container image pin changed), but this is a backend version bump, not a public API change. Adding 'draft' to optional_checkpoints is additive. The new Qwen4-35B-A3B-Halogen model is a new registration. The existing Flash-Next model gains an optional draft head that changes min_resident_gb from 33.0 to 34.4 but does not break existing setups — the draft is optional.",
+    "documentation": "PR description documents the changes but still references version 0.22.3 in the body despite the title and code being 0.22.4 — an inconsistency that should be corrected. CodeRabbit flagged this as a failed pre-merge check. No release notes or changelog entry was added, but this is typical for model-catalog additions in this repo. No breaking changes documentation needed.",
+    "manual_release_testing": "Qwen4-35B-A3B-Halogen was exercised by @PCAssistSoftware but they explicitly did not test the draft part — only the second commit added the draft head mount. Flash-Next on 0.22.4 with its draft head was not tested locally at all. Both the Qwen4 draft path and the Flash-Next draft path need manual verification on a release candidate before shipping, since both are user-reachable model configurations.",
+    "post_approval_commits": "After @PCAssistSoftware's first approval (2026-12-07T22:54:47Z), jeremyfowers added a second commit (28816c5 at 2026-12-08T14:30:40Z) bumping Halogen from 0.22.3 to 0.22.4, adding the Flash-Next draft head (drafter-r2-ht4) to server_models.json, and switching Qwen4's draft head from drafter-v1 to drafter-v2. @fl0rianr re-approved this post-approval change in the same review at 01:10:56Z on 2026-12-08, which is appropriate. The post-approval commit added behavior (Flash-Next draft head mount and version bump) but did not change the substance of the review.",
+    "review": "PR received two substantive human approvals: @PCAssistSoftware approved at 2026-12-07T22:54:47Z after locally testing Qwen4-35B-A3B-Halogen on Strix Halo (gfx1151), and caught that the draft checkpoint was not yet in the config. @fl0rianr approved at 2026-12-08T01:10:56Z with 'LGTM. Clean PR' but flagged one concern: if a custom Halogen model gives the draft the same basename as the main or lookup-table file, ServerProcess mounts the draft at /mnt/models/2/<name> while Halogen looks for it beside the checkpoint — recommending a guard at registration or a test. CodeRabbit flagged the same issue. Neither the reviewer nor the author added a registration guard for basename collisions.",
+    "security": "The commit pins the Halogen container to a specific SHA-256 digest (0.22.4@sha256:c91a93e8...). No network calls, credential handling, or supply-chain changes beyond the expected container image pin. No security concerns identified.",
+    "tests": "@PCAssistSoftware tested Qwen4-35B-A3B-Halogen locally on Strix Halo with Docker: chat with reasoning, tool call (get_weather), streaming, and an image request. They also ran server_llm.py tests with the test model swapped to Qwen4-35B-A3B-Halogen (32 tests, OK, 17 skipped). CI halogen Devlab job: 32 tests OK (17 skipped). ctest -L cpp-ci: 142/142 pass. The draft head for Flash-Next was not tested locally due to disk constraints but CI ran the halogen suite with the draft head in the log. No regression tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 165.5,
+  "maintainer_todos": [
+    {
+      "text": "Start lemond with Qwen4-35B-A3B-Halogen selected, send a chat request, and confirm the model loads without error and responds — the reviewer tested the model itself but not the draft head mount that the second commit added."
+    },
+    {
+      "text": "Start lemond with Flash-Next selected, send a chat request, and confirm the model loads without error — the draft head for Flash-Next was added in the second commit and has no manual test record."
+    }
+  ],
+  "merge_date": "2026-12-09T01:18:44Z",
+  "pr_number": 4416,
+  "range_start": "v2026.50.7",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-09T01:23:18+00:00",
+  "reviewers": [
+    "@PCAssistSoftware",
+    "@fl0rianr"
+  ],
+  "sha": "6b853e9fa43551a87af361ff109789c82dfbc6cd",
+  "shout_outs": [],
+  "subject": "feat(halogen): bump Halogen to 0.22.3 and add Qwen4-35B-A3B-Halogen (#4416)",
+  "summary": "Bumps Halogen from 0.21.0 to 0.22.4, adds Qwen4-35B-A3B-Halogen to the model catalog with its draft head (drafter-v2), and adds an optional draft checkpoint to the Halogen recipe so Flash-Next also mounts its drafter-r2-ht4 draft head.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The new Qwen4-35B-A3B-Halogen model was merged after its draft head mount path was not tested by the reviewer, and a basename-collision edge case in the draft mount was noted by both a reviewer and CodeRabbit but left unfixed."
+}
