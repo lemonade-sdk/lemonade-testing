@@ -1,0 +1,43 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "7fdbe4e78a3c119aeeeff53f7d9c1e9b89555bf6",
+  "committed_at": "2026-12-10T22:22:10+00:00",
+  "evidence": {
+    "api_compatibility": "Breaking changes are documented by the author. The vllm:rocm config key in backend_versions.json is replaced by vllm:rocm-stable and vllm:rocm-nightly. The public backend name stays \"rocm\" but resolves differently based on rocm_channel. An existing install moves to rocm-nightly at startup unless vllm.rocm_bin points into it. /system-info now reports two version entries under vllm instead of one. These are real breaking changes but are well-documented in the PR body.",
+    "documentation": "Breaking changes are documented in the PR body with numbered items covering the migration, the stable download, retention of the old install, and the backend_versions.json key changes. The new rocm_channel config key and /system-info behavior change are implicit in the code changes but not called out in separate docs. The project philosophy (User Error is a Bug) is respected: offline users get a hint to switch channels, and the migration preserves installs that rocm_bin points into.",
+    "manual_release_testing": "The migration path (old rocm install → rocm-nightly), the default-channel behavior (new stable download on fresh install), and the /system-info reporting after channel changes are not covered by any human end-to-end run on a release-candidate binary. Two of the three to-dos exercise these user-visible surfaces.",
+    "post_approval_commits": "None. Approval was at 2026-12-10T22:20:51Z and merge occurred at 2026-12-10T23:50:35Z. The six PR commits were all authored by @sreeram-11 and completed before approval. All CI checks (C++ Server Build, Validate llama.cpp, Validate vLLM) passed.",
+    "review": "Approved by @ramkrishna2910 (vLLM subject-matter expert per contribute.md) with a re-test on real hardware (gfx1151): the old bundle migrated to rocm-nightly, offline errors pointed to rocm_channel=nightly, and all tests passed. CodeRabbit (bot) identified two issues during review — a symlink-preservation bug in adopt_unchanneled_rocm_install and a flaky host-probe blocking installs — both were fixed by the author in follow-up commits before merge. One rare nested-symlink edge case in the path guard was acknowledged by the author as an acceptable trade-off for a one-time migration. First and latest approval came at 2026-12-10T22:20:51Z, ~30 minutes before merge. No commits were added after approval.",
+    "security": "Downloads use SHA-256 checksums keyed per channel. No credentials, telemetry, or code execution paths added. The migration code operates on local filesystem paths and handles errors gracefully. No supply-chain or network exposure concerns.",
+    "tests": "Unit tests in test/cpp/test_vllm_cdna_gating.cpp extensively cover the channel resolution, install params for both hosts, migration logic with symlinks, offline error hints, and channel-bound binary paths. Server-side tests in test/server_gfx_topology.py verify each channel resolves the correct host URL across all supported GPU architectures. Validation script test/validate_vllm.py was updated to accept --channel and verify the installed pin. All reported local test suites pass (143/143 ctest, 30/30 pin tests, 22/22 modelscope tests)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 235.2,
+  "maintainer_todos": [
+    {
+      "text": "Install lemonade with an existing `bin/vllm/rocm` directory, start the server, and confirm the directory is moved to `bin/vllm/rocm-nightly` and no new install is triggered."
+    },
+    {
+      "text": "After migration, set `rocm_channel=stable` via `lemonade config set` and confirm `/system-info` reports the stable pin under `vllm.rocm-stable` while `vllm.rocm-nightly` still shows the migrated version."
+    },
+    {
+      "text": "Run `lemonade install vllm:rocm` on a machine with a fresh install (no `rocm-nightly` present) and confirm the server downloads the stable bundle (~10 GB) into `bin/vllm/rocm-stable`."
+    }
+  ],
+  "merge_date": "2026-12-10T23:50:35Z",
+  "pr_number": 4387,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-10T23:56:29+00:00",
+  "reviewers": [
+    "@ramkrishna2910"
+  ],
+  "sha": "7fdbe4e78a3c119aeeeff53f7d9c1e9b89555bf6",
+  "shout_outs": [],
+  "subject": "feat(vllm): stable and nightly ROCm channels (#4387)",
+  "summary": "Splits vLLM's single `rocm` backend into stable (ROCm 10.2, https://rocm.frameworks.amd.com/) and nightly (ROCm 10.3, https://rocm.frameworks-nightlies.amd.com/) channels, each with its own pin, SHA-256 checksum, download URL, and install directory; existing `bin/vllm/rocm` installs are migrated to `rocm-nightly` at startup.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Well-reviewed with comprehensive tests and CI, but the breaking migration moves existing installs and downloads a 10 GB stable bundle on upgrade — the tester needs to confirm the migration path and system-info reporting work as expected."
+}
