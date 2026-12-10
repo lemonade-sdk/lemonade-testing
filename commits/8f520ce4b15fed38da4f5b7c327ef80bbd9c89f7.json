@@ -1,0 +1,40 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "8f520ce4b15fed38da4f5b7c327ef80bbd9c89f7",
+  "committed_at": "2026-12-10T11:54:14+00:00",
+  "evidence": {
+    "api_compatibility": "The new x_lemonade_context extension field is additive and follows the OpenAI pattern of x_ vendor extensions — clients that do not expect it will ignore it. Existing setups will not break on upgrade. No breaking changes.",
+    "documentation": "The OpenAI spec at docs/api/openai.md is updated with the x_lemonade_context schema for both non-streaming and streaming response shapes, including descriptions for each field (slot_id, last_prompt_tokens, evaluated_prompt_tokens, cached_prompt_tokens, uncached_prompt_tokens, capacity_tokens, retained_context_tokens). The PR body documents motivation and scope.",
+    "manual_release_testing": "This PR adds a new response field (x_lemonade_context) that users will see in every chat completion from supported backends. CI alone does not exercise this path end-to-end with a real backend serving real model responses. The feature is user-visible and should be manually verified before release.",
+    "post_approval_commits": "No post-approval commits. The sole PR commit (d68ff5b6) was approved at 09:39 UTC and the PR was merged at 12:52 UTC — no intermediate changes on the branch after approval.",
+    "review": "One human approval from @bitgamma (submitted 2026-12-10T09:39:05Z, LGTM). No commits were added after approval. CodeRabbit posted automated comments on every review pass flagging minor issues (unbounded Stream buffers, a potential telemetry mismatch on terminal write failure, fragmented [DONE] detection, and a test harness framing gap). These were not addressed by the author. @bitgamma's documented subject areas are thenoise, cli, recipes, new backends, benchmarking, and new models — this PR touches telemetry, the OpenAI response schema, SSE stream parsing, and per-backend slot ID extraction, which do not align with any reviewer's documented expertise.",
+    "security": "No credentials, network calls, telemetry exfiltration, or permission broadening. The code makes loopback-only GET requests to backend /v1/models endpoints for optional context metadata and parses the results as JSON. No supply-chain risk.",
+    "tests": "New C++ test file test/cpp/test_chat_context.cpp (327 lines) covers capacity parsing, non-streaming request injection and response enrichment, streaming with multiple backends (Loom, Gufo, llama.cpp, vLLM), multiline SSE, heartbeat passthrough, error passthrough, multi-choice rejection, mismatched usage IDs, fragmented SSE writes, buffer overflow limits, and client-disconnect propagation. Existing test test_streaming_silent_stream.cpp was extended with tests for fragmented [DONE] detection and synthetic [DONE] write failure. Integration tests in test/server_llm.py assert the new x_lemonade_context field on both streaming and non-streaming paths for all five supported backends. No tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 238.2,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with a supported backend (llamacpp, gufo, loom, or vllm), make a non-streaming chat completion request, and confirm the response contains an x_lemonade_context object with at least last_prompt_tokens matching usage.prompt_tokens and no __verbose field present."
+    },
+    {
+      "text": "Make a streaming chat completion request to the same backend, collect the final chunk, and confirm it contains x_lemonade_context with last_prompt_tokens and the streaming output is not corrupted by rewritten JSON or missing blank-line SSE delimiters."
+    }
+  ],
+  "merge_date": "2026-12-10T12:52:35Z",
+  "pr_number": 4403,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-10T12:58:20+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "8f520ce4b15fed38da4f5b7c327ef80bbd9c89f7",
+  "shout_outs": [],
+  "subject": "feat(server): expose request-scoped context telemetry across LLM backends (#4403)",
+  "summary": "Adds an optional x_lemonade_context extension field to chat completion responses (both streaming and non-streaming) that exposes per-request prompt token accounting — including total, cached, and uncached prompt tokens, slot ID, retained context tokens, and per-model context capacity — across llama.cpp, Gufo, Loom, vLLM and cloud backends.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The PR introduces a user-facing API extension with no human subject-matter-expertise review and the only human approver (@bitgamma) does not cover telemetry or OpenAI spec — plus this new field requires manual release testing."
+}
