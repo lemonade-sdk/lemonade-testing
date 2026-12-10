@@ -1,0 +1,37 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "9e41a48eb00126110f60730145a52c6c6b222a4e",
+  "committed_at": "2026-12-10T21:53:33+00:00",
+  "evidence": {
+    "api_compatibility": "Non-breaking. Adds a new POST /v1/load body field (parallel_requests) and a new parallel object in GET /v1/health responses. No existing fields were removed or changed in type. The help text wording change (\"compute at once\" to \"run at the same time in total\") is cosmetic and does not alter behavior.",
+    "documentation": "Comprehensive. Updated docs/api/lemonade.md (API reference table for the new field and health schema), docs/guide/cli.md (CLI flags for llamacpp, loom, gufo recipes), docs/guide/configuration/multi-model.md (parallel requests section), docs/dev/backends-reference.md (all backend option tables for the three affected recipes), plus inline help strings in the backend descriptors for llamacpp, gufo and Loom. The parallel field is documented in the GET /v1/health schema in health.cpp with per-property descriptions.",
+    "manual_release_testing": "The parallel_requests feature itself has thorough unit tests but was not manually exercised on real GPU hardware. The core user path — loading a model with --parallel-requests and verifying concurrent request capacity via GET /v1/health — should be validated with an actual llamacpp, gufo, or Loom model before release.",
+    "post_approval_commits": "Two commits were added after @bitgamma's approval (2026-12-10T17:56:03Z): (1) 4c1d4728 at 20:43 UTC, implementing drop_legacy_parallel_pin to strip a saved --parallel 1 from llamacpp_args when a new parallel_requests value is loaded, and (2) 768c4449 at 21:24 UTC, rewriting that function to use source-faithful character-span extraction instead of token-based parsing to preserve quoted arguments containing apostrophes. Both commits modified the same function without re-approval. They do not change the API surface or add new behavior — they only refine how a legacy pin is removed from saved args. The risk to existing setups is low, but the project's emphasis on reviewer expertise and the subject matter gap warrant a quick re-read.",
+    "review": "@bitgamma gave one approval (LGTM) at 2026-12-10T17:56:03Z after leaving two inline comments on trivial issues (redundant comment, comment length). The PR requested reviews from @kpoineal and @jeremyfowers but neither submitted a review. According to docs/dev/contribute.md, @bitgamma's subject areas are thenoise, cli, recipes, new backends, benchmarking, and new models — they overlap with the CLI flag and broader backend scope, but neither they nor the PR's authors @jeremyfowers or @pwilkin specialize in llamacpp or server backends (@superm1 and @pwilkin do). CodeRabbit raised six findings (all Minor / Quick wins); the author addressed all six in follow-up commits (84498375, f2194f87, df23457c, 0be367e7, 4c1d4728, 768c4449). The gap in reviewer subject-matter expertise in the llamacpp server path is real but the substantive issues were caught during review.",
+    "security": "No credential handling, no new network calls, no permission changes. The new code adds argument parsing and flag injection for backend launch commands — a well-scoped server-side change with no obvious supply-chain or execution risk.",
+    "tests": "New file test/cpp/test_parallel_requests.cpp with ~220 lines covering option validation, legacy pin stripping, context budget math, slot/session verification, and report generation. New test block test/cpp/test_backend_contracts.cpp::llamacpp_parallel_pin with six scenarios for the saved pin interaction (explicit count drops saved pin, one-request pin drops, merge_args=false drops it, another saved count stays for conflict, no parallel_requests keeps saved pin, parallel_requests 0 keeps saved pin). All listed CI tests pass: test_parallel_requests, test_chat_context, test_backend_contracts, test_loom_contract, test_backend_mode_contract, test_auto_tune, test_auto_context_flow, test_recipe_options_precedence, test_recipe_options_persistence, test_launch_command, test_facade_shape, test_streaming_silent_stream, test_docs_endpoint, test_custom_args. No tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 566.1,
+  "maintainer_todos": [
+    {
+      "text": "Load a chat model with `--parallel-requests 4` and check GET /v1/health to confirm the model reports `parallel.requests` as 4 with `kv` set to `per_request`, then send a few concurrent requests to verify they compute simultaneously."
+    }
+  ],
+  "merge_date": "2026-12-10T22:47:24Z",
+  "pr_number": 4448,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-10T22:58:35+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "9e41a48eb00126110f60730145a52c6c6b222a4e",
+  "shout_outs": [],
+  "subject": "feat(server): parallel requests per backend (#4448)",
+  "summary": "Adds parallel_requests (1–8) to POST /v1/load and --parallel-requests to CLI, enabling llamacpp, gufo and Loom backends to run multiple chat requests simultaneously with per-request context allocation, and exposes a parallel field on GET /v1/health per loaded chat model.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Two bug-fix commits were added after the sole approval without re-approval, and the PR's requested specialists in llamacpp/server backends (@pwilkin, @superm1) never reviewed, though all substantive issues were addressed during review."
+}
