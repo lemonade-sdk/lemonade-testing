@@ -1,0 +1,37 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "0a181b2590e5e7ed788c9e3e9ac9c1ae0dcb1307",
+  "committed_at": "2026-12-10T22:05:12+00:00",
+  "evidence": {
+    "api_compatibility": "This is a behavior relaxation, not a breaking change. It makes the server respond faster to existing requests; no API, CLI flag, config value, or protocol is changed.",
+    "documentation": "The PR body states documentation is not affected. No user-facing CLI, config, or API is changed; the behavior change is internal server responsiveness.",
+    "manual_release_testing": "The commit changes server behavior visible to users: inference requests to resident models no longer block when another model is loading. The PR author tested the scenario on their machine but there is no evidence of manual verification in a release-grade build. CI checks passed: Backend checksums (success), Routing Schema Tests (success), C++ Server Build/Test/Release (success). Publish News was skipped. Two things about the test exercise the fixed path — the new unit test and the author's manual retry — but neither is a human running the release candidate.",
+    "post_approval_commits": "The single commit 2ef9d4263bfc70cb8f8b8a97fe42d9908029a020 predates the approval (committed 2026-12-10T19:32:25Z, approved 2026-12-10T20:07:40Z). No commits were added after approval.",
+    "review": "PR #4464 received one approval from @superm1 (Approve, submitted 2026-12-10T20:07:40Z). No inline review comments. @superm1's subject areas include ROCm, llamacpp, NPU, and FastFlowLM — the smart router is explicitly listed under @eddierichter-amd, @SlawomirNowaczyk, and @fl0rianr. @superm1's review is valid but does not come from a dedicated router expert.",
+    "security": "No security concerns. The change is a concurrency/locking adjustment in src/cpp/server/router.cpp. No new network calls, credential handling, permissions, or third-party dependencies are introduced.",
+    "tests": "New test test_resident_reuse_during_load in test/cpp/test_routing_helper_reconcile.cpp (70 lines) validates the fix: it confirms resident models are reused during another model's load, missing/dead models still wait for the load slot, residency transitions still wait, and a foreign exclusive owner blocks reuse. The test runs with a Router initialized with model_manager=nullptr (unit-test harness), so it exercises the routing logic directly but is not an end-to-end integration test."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 139.0,
+  "maintainer_todos": [
+    {
+      "text": "Start the Lemonade server with model A loaded, then begin loading model B, and send inference requests to model A to confirm they are served immediately rather than blocked until model B finishes."
+    }
+  ],
+  "merge_date": "2026-12-10T22:47:25Z",
+  "pr_number": 4464,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-10T22:51:30+00:00",
+  "reviewers": [
+    "@superm1"
+  ],
+  "sha": "0a181b2590e5e7ed788c9e3e9ac9c1ae0dcb1307",
+  "shout_outs": [],
+  "subject": "fix: Allow inference on resident models during other model loads (#4464)",
+  "summary": "Fixes the smart router so inference requests to already-loaded resident models are served immediately when a different model is loading, instead of being blocked by the global is_loading_ flag.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "All CI checks pass and the single reviewer with subject-matter expertise approved, but this is a user-visible behavior change with no evidence of manual end-to-end testing before release."
+}
