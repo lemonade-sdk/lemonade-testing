@@ -1,0 +1,37 @@
+{
+  "author": "@bitgamma",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "ae63fd8af4204cdfe0847005078ce7b32269272f",
+  "committed_at": "2026-12-10T18:02:07+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. Two JSON resource files were modified. The backend version pin change from 0.19.1 to 0.20.0 is a data upgrade — users running a thenoise recipe after upgrading will download the new v0.20.0 artifacts instead, which is expected behavior for a backend bump. The Ideogram-4.6 entry is entirely additive.",
+    "documentation": "No user-facing documentation is affected. The model is a data addition to server_models.json with no CLI command, config option, API endpoint, or GUI layout change. The PR body correctly notes 'Documentation is not affected.'",
+    "manual_release_testing": "The Ideogram-4.6 entry is a new model that users can reach by selecting it in the GUI or CLI. It triggers a ~26 GB checkpoint download from AcademiaSD/Ideogram4.6_weights. No evidence exists that anyone started the server, selected this model, and confirmed it downloads and generates images end-to-end. The TheNoise version bump also changes download artifacts for all supported GPU families but is less immediately user-visible since it only matters when a thenoise recipe is run.",
+    "post_approval_commits": "No commits were added after approval. The PR contains a single commit (fa1b32baedf88efd8c403faeeefad82b640f2583 / ae63fd8) authored by @bitgamma, approved by @fl0rianr, with zero post-approval churn.",
+    "review": "The single review was an LGTM from @fl0rianr (submitted 2026-12-10T17:30:38Z, before the merge at 18:47:54Z). @fl0rianr's subject areas per contribute.md are LMX omni models, GUI, CI, and smart router — not thenoise, recipes, or new models (those are @bitgamma's areas). The PR body and diff are straightforward version bumps and JSON data additions with no code logic changes, so the shallow review depth is reasonable for the change type, though no thenoise-explicit reviewer was present.",
+    "security": "SHA-256 asset digests were updated for TheNoise v0.20.0 release artifacts; the old v0.19.1 entries were replaced, not retained alongside. The Ideogram-4.6 checkpoints point to Hugging Face repositories (AcademiaSD, Comfy-Org) — no new code paths or network logic. No supply-chain or credential concerns identified.",
+    "tests": "This is a data-only PR (two JSON files: backend_versions.json and server_models.json). No source code changed, so no new code tests were added. The Routing Schema Tests and C++ Server Build/Test workflows both passed. The version bump includes updated SHA-256 asset digests, and the reviewer would need to verify those hashes match the actual v0.20.0 release artifacts — there is no evidence this was done."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 157.7,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with the Ideogram-4.6 model selected, trigger an image generation, and confirm the 26 GB checkpoint downloads and the image is produced without errors."
+    }
+  ],
+  "merge_date": "2026-12-10T18:47:54Z",
+  "pr_number": 4459,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-10T18:52:21+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "ae63fd8af4204cdfe0847005078ce7b32269272f",
+  "shout_outs": [],
+  "subject": "bump TheNoise, add Ideogram 4.6 (#4459)",
+  "summary": "Bumps TheNoise backend to v0.20.0 and adds the Ideogram-4.6 image generation model with a ~26GB checkpoint sourced from AcademiaSD/Ideogram4.6_weights.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The Ideogram-4.6 model adds a new ~26 GB download and generation path with no evidence of manual end-to-end exercise before release."
+}
