@@ -1,0 +1,43 @@
+{
+  "author": "@meghsat",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "2a839d841f178821d62b5aca3afd0d4bca88587a",
+  "committed_at": "2026-12-10T06:28:29+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The do_not_upgrade key is a new optional boolean field in router JSON; parsers that reject unknown keys now explicitly allow it. Router JSON that previously failed to load now succeeds. The C++ is_downloaded() change preserves a collection's existing downloaded state instead of incorrectly marking it false — existing setups see corrected behavior, not breakage. The patch_removed() call adding dependent-collection state updates is an internal fix to a stale-state bug; it does not change any external API.",
+    "documentation": "The PR body declares documentation is not affected. The changes fix internal GUI/server behavior without changing user-facing commands, config options, or documented contracts. No documentation update is needed.",
+    "manual_release_testing": "The changes touch user-visible GUI behavior (router editor JSON Preview and router picker now showing saved routers that were previously blank) and server-side download status for routers and omni collections in the model list. Both are reachable through the GUI without any special flags. CI unit tests cover the parsing logic and C++ store logic but do not exercise the end-to-end user flow of loading a router from a running server and seeing it in the GUI. The to-dos direct a tester to exercise those exact flows.",
+    "post_approval_commits": "None. The final commit (d55ad8e, 'pr feedback: model name matching and strip user.') was immediately followed by the approval from @fl0rianr at 2026-12-09T21:02:49Z. No post-approval commits were added.",
+    "review": "Reviewer @fl0rianr has subject-area expertise in smart router and GUI (per docs/dev/contribute.md). Submitted two substantive safety concerns in an initial comment: (1) mirrorsRegisteredComponents() identifies redundant embedded models by id alone, which could weaken the lossy-save guard if embedded definitions are not actually mirrors of registered components; (2) componentIdentity() strips user. unconditionally, making user.foo and foo indistinguishable during dependency validation and potentially causing collisions between custom and built-in names. The reviewer also asked for a regression test confirming a collection becomes unavailable when a required component is removed. The author addressed all concerns in the 'pr feedback: model name matching and strip user.' commit (d55ad8e) before the final approval. CodeRabbit flagged that dependent collections should be updated when a built-in component is deleted; the author addressed this in the same commit by adding the patch_removed() loop that updates collection state. The reviewer approved with 'LGTM once CI passes. Please coordinate with #4427, as the server-side fix overlaps.' No commits were added after the final approval (submitted 2026-12-09T21:02:49Z).",
+    "security": "No security concerns. The changes add validation (do_not_upgrade must be a boolean) and tightening of component name reconciliation. No credential handling, network calls, or permission broadening.",
+    "tests": "Four files changed with 203 lines added. The TypeScript test file (src/app/tests/router-editor.runtime.cjs) gains 96 lines of regression tests covering: server detail loading of routers with embedded component models, unregistered embedded models still failing closed, manifest definitions without the object field failing closed, file imports keeping the lossy-save guard, deleted user components allowing the router to open for repair, user component name collisions with built-in names, bare vs user-prefixed coexistence, file import strictness, and do_not_upgrade boolean validation. The C++ test file (test/cpp/test_store_publish.cpp) gains 47 lines with two new tests: collections are never corrected to not-downloaded when their components are downloaded, and deleting a component marks dependent collections as not-downloaded while leaving unrelated collections intact."
+  },
+  "fixes_prs": [
+    4169,
+    4424
+  ],
+  "generation_seconds": 260.5,
+  "maintainer_todos": [
+    {
+      "text": "Open a saved router in the GUI router editor and confirm the JSON Preview and router picker display the saved router content instead of remaining blank."
+    },
+    {
+      "text": "Open the model list page and confirm that routers and omni collections show as downloaded without requiring a manual pull or a server restart."
+    }
+  ],
+  "merge_date": "2026-12-10T08:27:46Z",
+  "pr_number": 4445,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-10T08:33:53+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "2a839d841f178821d62b5aca3afd0d4bca88587a",
+  "shout_outs": [],
+  "subject": "fix(server, GUI3): Router JSON loading GUI errors (#4445)",
+  "summary": "Fixes the GUI router editor staying blank when the server sends embedded component model data alongside saved router JSON, and fixes the server incorrectly marking routers and omni collections as not downloaded because they have no files of their own.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Well-scoped fix with thorough regression tests and expert review, but the GUI router editor (previously blank for saved routers) and the server-side download status for routers in the model list are user-visible surfaces that were not exercised end-to-end before merge."
+}
