@@ -1,0 +1,34 @@
+{
+  "author": "@zaneni6",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "38d76a461efdb23a4b0afa94982fbb702ff24c0b",
+  "committed_at": "2026-12-11T09:32:17+00:00",
+  "evidence": {
+    "api_compatibility": "Non-breaking. The amd_npu.error field can now be set while available is true (e.g. 'NPU present but not accessible (permission denied)'). The schema description was updated in both src/cpp/server/routes/lemonade/system/system_info.cpp (source of truth) and docs/api/lemonade.md (generated). Existing clients handle the error field since it was already described as 'says why'.",
+    "documentation": "Strong. New 95-line Docker NPU passthrough section in docs/guide/install/docker.md covering rootful Docker/Podman, rootless Podman (keep-groups and subgid mapping), EPERM from bind mounts, merging NPU entries into existing devices/group_add lists, how to verify, and the amd_npu.error field. API schema description updated to match. Compose YAML example fixed to valid block-sequence format.",
+    "manual_release_testing": "The NPU detection code change affects the amd_npu error field in the system-info API and the 'lemonade backends --all' output. The author tested these paths on an XDNA2 host with LD_PRELOAD shims (real hardware). Docker/Podman NPU passthrough was NOT tested in actual containers. The Docker guide section is a 95-line document with standard --device/--group-add commands; the NPU feature requires an AMD XDNA2 NPU, so manual exercise in containers is hardware-dependent.",
+    "post_approval_commits": "Three commits arrived after the first approval: 36b3b22 (move amd_npu error note into schema source + fix Compose YAML), 286474a (significant refactor replacing the mutable g_npu_access_denied global with an NpuDetection struct and path-injectable detect_npu_arch_linux helper), and 67e46d9 (test header guards for non-Windows). @fl0rianr re-approved after all three (commit 67e46d9), so the branch was re-reviewed. Zero commits arrived after the latest approval.",
+    "review": "Two human approvals: @julianxhokaxhiu (first, 2026-12-10T21:14:00Z) and @fl0rianr (latest, 2026-12-11T01:22:47Z, 'All my previous concerns have been addressed. LGTM once CI passes!'). Per docs/dev/contribute.md maintainers table, neither reviewer has NPU, system info, or Docker subject area expertise — @superm1 and @ramkrishna2910 hold that domain knowledge. The third-party bot CodeRabbit caught a generated-docs mismatch and invalid Compose YAML; the author fixed both. The PR is a focused fix for issue #2742.",
+    "security": "No concerns. The change actually improves security posture by documenting that users should NOT use MODE=0666 as a workaround (which would give every host user NPU access). No credential handling, network calls, or permission broadening.",
+    "tests": "Excellent new test file test/cpp/test_npu_access_denied.cpp (313 lines) with 12+ test cases: EACCES detection, EPERM detection, other errno treated as not denied, successful detection, incompatible NPU, PCI fallback, non-amdxdna driver ignored, mixed denied/ok nodes where ok wins, denied+incompatible reports denied, missing device node, no leakage between calls, and build_recipes_info recipe message. CI passes 145/145 cpp-ci tests. The author also ran LD_PRELOAD shims on an XDNA2 host to exercise EACCES and EPERM paths on real hardware."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 304.1,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-11T10:28:34Z",
+  "pr_number": 4463,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-11T10:35:34+00:00",
+  "reviewers": [
+    "@julianxhokaxhiu",
+    "@fl0rianr"
+  ],
+  "sha": "38d76a461efdb23a4b0afa94982fbb702ff24c0b",
+  "shout_outs": [],
+  "subject": "fix(docker): document NPU passthrough and report NPU permission denied (#4463)",
+  "summary": "Adds AMD NPU (FastFlowLM) device passthrough documentation to the Docker guide and refactors identify_npu_arch_linux() to report permission denied (EACCES/EPERM) with actionable --group-add or --device hints instead of silently missing an accessible XDNA2 NPU.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Neither approving reviewer has NPU, system info, or Docker subject area expertise per docs/dev/contribute.md, and a significant refactor introducing the NpuDetection struct was added after the first approval."
+}
