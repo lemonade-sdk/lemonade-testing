@@ -1,0 +1,36 @@
+{
+  "author": "@bitgamma",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "967b55bb5fccd759ab3df282041f3b40e21dd8df",
+  "committed_at": "2026-12-11T10:28:17+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. This is a behavior improvement: Windows paths that previously silently failed now succeed. No new APIs, no CLI flag changes, no config value changes, no schema changes. The manifest addition is transparent to users. The PR body self-identifies as non-breaking, and no existing setup stops working on upgrade.",
+    "documentation": "No documentation is affected by this change per the PR author. The code is self-documenting via comments explaining the \\?\\ prefix behavior. This fix warrants a release note mentioning that Windows installs with deep directory structures (e.g. TheNoise v0.20.0+) are no longer affected by MAX_PATH limits.",
+    "manual_release_testing": "This is a Windows-only change with no API, CLI, or GUI surface to exercise directly. The behavior a user encounters is installing or uninstalling a backend into a directory tree that exceeds MAX_PATH (e.g. TheNoise v0.20.0 with the deep hipdnn_plugins_heuristics_uuid_dir layout). The tests cover the helpers but do not drive the full install-uninstall path as a user would. Residual risk: Windows users with deep installs should be able to install and uninstall without hanging or silently failing. A release-tester on Windows could validate by installing a backend whose staging tree goes deep and confirming the install completes and the tray shows the backend as installed.",
+    "post_approval_commits": "Zero post-approval commits. The single PR commit (b9211d3c) was the only commit on the branch; no churn was added after either approval.",
+    "review": "Two approvals on a single commit PR: @PCAssistSoftware approved at 2026-12-11T10:16:15Z with a screenshot confirming the fix works on their Windows install, and @fl0rianr (maintainer for GUI, CI, and LMX) approved with 'LGTM' at 2026-12-11T10:28:11Z. No inline review comments were filed. @PCAssistSoftware's evidence-based approval is a strong signal. @kpoineal (the Windows-maintaining reviewer) was not requested; the reviewer guidelines recommend at least one reviewer with subject-matter expertise, and the subject areas table lists Windows under @kpoineal only. That is a gap in reviewer coverage even though the fix was substantively correct. No inline comments and no requested reviewers set on the PR.",
+    "security": "No security concerns. The change adds a standard Windows \\?\\ prefix for long paths and moves a local implementation into a shared utility header. No credential handling, network calls, code execution paths, or permission changes are introduced. The CMake manifest change is a Windows security feature declaration, not a risk.",
+    "tests": "174 lines of new C++ tests in test/cpp/test_long_path.cpp covering: long_path shape and idempotency, UNC paths, find_executable_in_dir reaching past MAX_PATH, commit_staged_install swapping deep trees, and remove_all_long clearing deep stale trees. The test is compiled via add_cpp_ci_test(LongPathTest CI ON ...), so it runs in CI. No test was weakened or deleted. The existing \\?\\ implementation in backend_utils.cpp was extracted into the new shared header, eliminating duplication — no regression risk from that refactor."
+  },
+  "fixes_prs": [
+    4466
+  ],
+  "generation_seconds": 161.0,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-11T11:23:40Z",
+  "pr_number": 4474,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-11T11:28:10+00:00",
+  "reviewers": [
+    "@PCAssistSoftware",
+    "@fl0rianr"
+  ],
+  "sha": "967b55bb5fccd759ab3df282041f3b40e21dd8df",
+  "shout_outs": [],
+  "subject": "make windows build long-path safe (#4474)",
+  "summary": "Fixes Windows long-path failures in backend install and removal by adding the longPathAware manifest declaration and refactoring all filesystem operations to use a \\?\\-prefixed path helper, addressing issue #4466.",
+  "verdict": "Clean",
+  "verdict_reason": "A narrowly scoped Windows-only bugfix with thorough unit tests, all CI checks passing, and substantive review with evidence of fix confirmation."
+}
