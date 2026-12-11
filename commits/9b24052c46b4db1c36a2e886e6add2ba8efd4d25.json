@@ -1,0 +1,48 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "9b24052c46b4db1c36a2e886e6add2ba8efd4d25",
+  "committed_at": "2026-12-11T20:29:27+00:00",
+  "evidence": {
+    "api_compatibility": "No API change. This is a pure frontend UI adjustment to DownloadManager.tsx and styles.css. Existing configs, commands, and API calls are unaffected.",
+    "documentation": "Not affected. The change modifies download status display text and progress styling only; no user-facing documentation, CLI flags, or API specs are involved.",
+    "manual_release_testing": "CI passes (Launchpad PPA, vLLM validation, stable-diffusion.cpp validation, C++ Server Build/Release all succeeded). However, CI does not drive the actual download-manager UI; no human is documented as having exercised the download manager with a real container backend pull. Three manual release tests are recommended: (1) pull a container backend and confirm 'Installing backend' / indeterminate bar replaces '0 B / 0 B', (2) verify ~N% approximate progress appears when layer-based percentage is received without byte counts, and (3) resize the window to check no horizontal overflow on long image references.",
+    "post_approval_commits": "The PR branch tip is 30af844faf447189610d1e7f8d646b0b444b912b, which matches the commit ID of the APPROVE review by @meghsat. There are no post-approval commits.",
+    "review": "PR #4386 requested reviews from @kpoineal and @jeremyfowers, but neither submitted a review. The sole human approval came from @meghsat, who is also the co-author of the commit (Co-authored-by: Satya Devineni <meghasri.devineni@gmail.com>). The project contribute.md states: \"Whenever possible, PRs should have at least one reviewer with subject area expertise. Try to avoid merging PRs that are approved, but not thoroughly reviewed.\" CodeRabbit produced an auto-skip review noting the change is localized UI. The PR touches @fl0rianr's own GUI area (from the ownership table). This is not a security or API-risk change, so the lack of a second independent reviewer is a quality gap rather than a blocker.",
+    "security": "No security concern. The change is frontend rendering logic; no new network calls, credential handling, code execution, or permission changes.",
+    "tests": "A new Playwright test (download-manager-order.spec.ts) adds 49 lines of end-to-end coverage: it starts a backend download with zero byte telemetry and confirms it shows 'Installing backend', does not show '0 B / 0 B', the progress element gets the indeterminate class with no aria-valuenow, and the download-manager__body scrollWidth does not exceed clientWidth (layout overflow guard). It then advances percent to 49 and checks for ~49% and aria-valuetext. It completes the download and confirms 'Completed' without 'Completed · 0 B'. A second ordinary download with byte telemetry is verified to show normal aria-valuenow. Tests are thorough for the change scope."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 226.6,
+  "maintainer_todos": [
+    {
+      "text": "Pull a container backend image and confirm the Download Manager shows 'Installing backend' instead of '0 B / 0 B' and the progress bar animates indeterminate."
+    },
+    {
+      "text": "Pull a container backend that reports layer percentage without byte counts (e.g. ~49%) and confirm the progress text shows the approximate indicator (~49%) and the progress bar renders normally."
+    },
+    {
+      "text": "Resize the Download Manager window to a narrow width while a download item has a long container image reference and confirm no horizontal scrollbar appears."
+    }
+  ],
+  "merge_date": "2026-12-11T21:21:22Z",
+  "pr_number": 4386,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-11T21:27:05+00:00",
+  "reviewers": [
+    "@meghsat"
+  ],
+  "sha": "9b24052c46b4db1c36a2e886e6add2ba8efd4d25",
+  "shout_outs": [
+    {
+      "handle": "@meghsat",
+      "reason": "Co-author of the commit (Co-authored-by: Satya Devineni <meghasri.devineni@gmail.com>); contributed directly to the code."
+    }
+  ],
+  "subject": "fix: container download progress display and layout overflow (#4386)",
+  "summary": "Fixes horizontal overflow from long container image references in the DownloadManager and adds indeterminate or approximate progress display for backend downloads (e.g. container pulls) that report layer progress without byte counts.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The only human review was from the co-author; the project recommends at least one reviewer with subject matter expertise review separate from the author, and kpoineal and jeremyfowers (both requested) did not review."
+}
