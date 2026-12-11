@@ -1,0 +1,39 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "dd17e320b55fcc96ae9075185075a39d9141b7c9",
+  "committed_at": "2026-12-10T23:28:31+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The ping event type was already documented in docs/api/anthropic.md. The change only makes the server emit ping events for prefill heartbeats where it previously emitted nothing; clients that handled the old behavior (no activity) continue to work, and clients that expect ping events (like Claude Code) now receive them. The API spec and inline schema description were updated to mention 'during prompt processing'.",
+    "documentation": "docs/api/anthropic.md was updated to clarify that a ping can be sent during prompt processing (previously only mentioned buffered content or relayed providers). The inline JSON schema in src/cpp/server/routes/anthropic/messages.cpp was updated to match. The PR author self-identified documentation as affected.",
+    "manual_release_testing": "The change modifies the /v1/messages streaming endpoint behavior — SSE comments during prefill are now relayed as ping events instead of being dropped. No end-to-end evidence shows the streaming proxy path was exercised with a real request. The new unit tests cover the adapter in isolation but do not drive the full HTTP streaming path a user would encounter.",
+    "post_approval_commits": "Two commits total. Commit 76499d77 (the initial fix) existed before approval at 23:02:24Z. Commit 67b96607 (\"fix(test): byte slip corrected\") also predates approval (authored at 21:36:52Z) and was included in the approved diff. No commits were added after approval.",
+    "review": "PR #4457 was opened by @fl0rianr and reviewed by @abn, who requested one change (a byte-count error in the new test) and then approved. The inline comment caught that test_split_comment_frame passed length 5 for the literal `\"ng\\n\\n\"` (4 bytes), which would feed a trailing NUL into the sse_buffer_ and corrupt subsequent reads. The author fixed this in a second commit before approval. @abn has subject-area expertise in telemetry, sandboxing, and HTTP (see docs/dev/contribute.md), which covers the Anthropic streaming adapter. The fix follows the project philosophy of treating user-visible errors as bugs (#4327 reported clients timing out during prefill).",
+    "security": "No security concerns. The change is a minimal four-line addition in the SSE-to-Anthropic conversion adapter. No credential handling, network calls, or permission changes. Only relays existing proxy heartbeats as a recognized event type.",
+    "tests": "New test file test/cpp/test_anthropic_stream_keepalive.cpp with 4 test functions covering: (1) SSE comment-to-ping conversion, (2) heartbeats split across input chunks, (3) interleaving pings with normal streaming content, (4) write-failure abort on client disconnect. CI C++ Server Build, Test, and Release workflow passed. No existing tests were weakened or deleted. The test byte-slip caught by @abn was corrected before approval."
+  },
+  "fixes_prs": [
+    4327
+  ],
+  "generation_seconds": 176.9,
+  "maintainer_todos": [
+    {
+      "text": "Send a streaming request to /v1/messages with a large prompt that triggers a long prefill phase and confirm the stream does not time out and produces text output."
+    }
+  ],
+  "merge_date": "2026-12-11T00:18:50Z",
+  "pr_number": 4457,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-11T00:23:41+00:00",
+  "reviewers": [
+    "@abn"
+  ],
+  "sha": "dd17e320b55fcc96ae9075185075a39d9141b7c9",
+  "shout_outs": [],
+  "subject": "fix(anthropic): relay prefill heartbeats as ping events in /v1/messages (#4457)",
+  "summary": "Adds /v1/messages streaming support for prompt-prefill heartbeats by having the Anthropic conversion adapter relay OpenAI SSE comment lines as native 'ping' events, fixing stream-idle-timeout failures in clients like Claude Code during long prompt prefills.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The fix is focused and well-reviewed but touches the /v1/messages streaming path and nothing shows the actual endpoint behavior was manually exercised with a long-prefill request before merge."
+}
