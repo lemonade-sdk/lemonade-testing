@@ -1,0 +1,33 @@
+{
+  "author": "@anditherobot",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "df0f9b9505e4b124d5b9c9910d5082f8a2273a10",
+  "committed_at": "2026-12-11T22:23:28+00:00",
+  "evidence": {
+    "api_compatibility": "No API, CLI, config, or code changes. Purely a markdown formatting fix in docs/guide/configuration/README.md. No breaking changes.",
+    "documentation": "The PR fixes a rendering problem in the backend configuration documentation. Issue #4333 reported that tables under the llamacpp, whispercpp, sdcpp, flm, ryzenai, and kokoro headings were not rendered as Markdown tables. The fix adds a blank line between each bold backend heading and its table, which is the standard Markdown requirement for table blocks to follow paragraph lines. The change is minimal and correct.",
+    "manual_release_testing": "This change is purely documentation — it adjusts whitespace in a markdown file so tables render correctly. It does not affect any API, CLI, GUI, config, backend, model, or installed artifact. No manual release testing is required.",
+    "post_approval_commits": "There is exactly one commit on the PR (d82fe4e), and the approval came after that commit was pushed. No commits were added after approval.",
+    "review": "PR #4429 was approved by @fl0rianr (COLLABORATOR) with a single \"LGTM\" comment submitted at 2026-12-11T21:17:01Z. @fl0rianr's documented subject areas are LMX models, GUI, CI, and the smart router; documentation is not listed. However, the change is six blank-line insertions in one markdown file, so a brief approval is proportionate. There were no inline review comments and no code-level discussion. CodeRabbit ran pre-merge checks and reported \"Merge Risk: Minimal.\"",
+    "security": "No security concerns. The change adds only blank lines to a markdown file. No code execution, credentials, network calls, supply-chain changes, or permission modifications.",
+    "tests": "No automated tests apply to this change. The PR touches only docs/guide/configuration/README.md. The author verified the fix by checking all six tables in a local docs preview, which is appropriate for a documentation-only change."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 161.4,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-11T23:21:25Z",
+  "pr_number": 4429,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-11T23:25:49+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "df0f9b9505e4b124d5b9c9910d5082f8a2273a10",
+  "shout_outs": [],
+  "subject": "Fix Markdown tables in the configuration guide (#4429)",
+  "summary": "Adds a blank line before each of six backend configuration tables (llamacpp, whispercpp, sdcpp, flm, ryzenai, kokoro) in docs/guide/configuration/README.md so Markdown renders them as tables instead of plain text.",
+  "verdict": "Clean",
+  "verdict_reason": "A six-line documentation-only fix with an approval, all CI passing, and no post-approval changes."
+}
