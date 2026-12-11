@@ -1,0 +1,37 @@
+{
+  "author": "@zaneni6",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "ba405dab85197f90fc379b3693b02c9a0c485af3",
+  "committed_at": "2026-12-11T10:32:33+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. ProcessLineClassifier and ProcessLineLevel are new additions; the classifier parameter has a default empty value so existing callers (other backends) are unaffected. The only user-visible change is that FLM error messages now appear in the server log at the default info level, which is additive, not breaking. No schema, protocol, config, or persistence format changes.",
+    "documentation": "Documentation is not affected. The PR is a behavioral fix to the FastFlowLM backend's log output. No API, CLI, config, or user-facing docs change. The PR body's inline table describes the changes thoroughly for internal reference.",
+    "manual_release_testing": "No human manually exercised this change on a real FLM instance before merge. The author reports: 'Not run: Windows/macOS builds, real FLM on NPU.' The change alters server-log output behavior at the default info level for the FastFlowLM backend — a user-reachable surface. CI tests cover the classifier in isolation but do not exercise the full process spawn + FLM pipeline. A manual end-to-end run with FLM is needed to confirm errors surface at info and framing noise stays out.",
+    "post_approval_commits": "No commits were added after approval. The first and latest (and only) approval came at 2026-12-11T10:32:26Z on commit 4d021e, which is the same as the merge commit ba405dab. The post-approval-commits script confirms an empty list.",
+    "review": "PR #4461 received one substantive approval from @fl0rianr at 2026-12-11T10:32:26Z, which was the same commit as the final push (commit ba405dab). @fl0rianr is listed as a maintainer with FastFlowLM expertise in docs/dev/contribute.md. CodeRabbit flagged three issues: (1) CreateThread failure leaving a pipe unread on Windows — fixed in commits d8ed065 to 0868eef; (2) multi-line JSON request bodies leaking to INFO — fixed in 1cad1b5 and a568e7e; (3) reader-thread failure losing the child PID on POSIX — fixed in 074de2849 and ba4fa93. The author replied to CodeRabbit comments confirming the fixes. The reviewer had subject-matter expertise (FastFlowLM) and applied the project philosophy. There are zero commits after the approval, so the reviewed diff is what was merged.",
+    "security": "No security concerns. The change adds output classification for a backend process — it does not introduce network calls, credential handling, new execution paths, or permission changes. The resource-leak fixes (closing pipe fds, terminating leaked children) reduce risk of descriptor exhaustion, which is a reliability improvement.",
+    "tests": "New file test/cpp/test_flm_output_log.cpp (181 lines) covers classification of probe/framing lines, http_response status levels, warning/error lines, multi-line JSON bodies (including CRLF, top-level arrays, interleaved lines, bare-bracket openings, and empty objects/arrays), per-stream state isolation, and ProcessLineClassifier copy semantics. CMakeLists.txt registers the FlmOutputLogTest. The PR author reports local test runs (ctest -L cpp-ci, ./test_process_manager) passing. Windows and macOS builds were not compiled locally per the author's known limits section, but the C++ Server Build workflow passed on all platforms in CI."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 171.3,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with FastFlowLM, trigger a model load failure, and confirm the FLM [ERROR] message (e.g. \"Failed to load model: <reason>\") appears in the server log at the default info level instead of being hidden."
+    }
+  ],
+  "merge_date": "2026-12-11T11:26:07Z",
+  "pr_number": 4461,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-11T11:33:47+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "ba405dab85197f90fc379b3693b02c9a0c485af3",
+  "shout_outs": [],
+  "subject": "fix(flm): forward FastFlowLM output at the info log level (#4461)",
+  "summary": "Forwards FastFlowLM process output at the info log level (instead of only debug), adds a per-line classifier that drops request framing noise and keeps multi-line JSON request bodies at DEBUG, and fixes resource leaks and reader-thread-failure handling across Linux, macOS, and Windows.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "All CI passed, review had subject-matter-expert approval with no post-approval churn, but the change alters user-visible server-log output for the FastFlowLM backend and nobody has manually exercised it on a real FLM instance."
+}
