@@ -1,0 +1,37 @@
+{
+  "author": "@zaneni6",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "fb41ef98604bde1b6f2f074a52760102e97670e9",
+  "committed_at": "2026-12-11T01:20:24+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. This is an internal fix to WindowsProcessPlatform::run_command(). All existing callers continue to work; the fix only corrects behavior that was previously broken for paths with parentheses.",
+    "documentation": "Not affected. The change is internal to the Windows process platform layer; no API, CLI flag, config option, or user-facing documentation changes.",
+    "manual_release_testing": "No evidence of manual execution on Windows. The fix changes Windows process execution behavior for all run_command() callers (FLM discovery, version, validate, nvidia-smi, llama-server). Without a real Windows run, a reviewer must verify the fix against the actual issue scenario.",
+    "post_approval_commits": "One commit (caefdd8f) was added after approval at 2026-12-10T23:32:08Z. It registers test_cmd_command_line with an EXISTS guard so the Docker build context (which omits test/) does not fail. This is a build-system-only change that does not alter behavior, so no renewed review was needed.",
+    "review": "One human review from @fl0rianr (APPROVED at 2026-12-10T23:05:39Z). The reviewer confirmed the cmd /d /s /c approach is correct and raised a valid concern that the regression test models cmd.exe's quote rules rather than exercising the actual Windows command interpreter. No other human reviewer comments or inline comments were found.",
+    "security": "No security concerns. The change replaces cmd /c with cmd /d /s /c, where /d skips AutoRun and /s handles quoting correctly. This does not broaden permissions or introduce new execution paths.",
+    "tests": "New unit test test_cmd_command_line.cpp models cmd.exe's documented quote-handling rules and checks that the helper produces correct output for a quoted path with '('. The test passed on Linux (ctest 2/2). The PR author reports the Windows build and real '(' path were not run locally. The test validates the string construction but does not exercise the real cmd.exe, so it cannot prove the original issue is fixed."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 153.6,
+  "maintainer_todos": [
+    {
+      "text": "On a Windows machine with a user profile containing parentheses (e.g. C:\\Users\\bob(x)\\), run the server and confirm that FLM discovery (flm list), version check, and model validate all succeed instead of failing with \"'C:\\Users\\bob' is not recognized\"."
+    }
+  ],
+  "merge_date": "2026-12-11T02:12:27Z",
+  "pr_number": 4460,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-11T02:16:52+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "fb41ef98604bde1b6f2f074a52760102e97670e9",
+  "shout_outs": [],
+  "subject": "fix(server): quote whole command for cmd.exe in Windows run_command (#4460)",
+  "summary": "Fixes FLM discovery, version and validate commands on Windows when the user profile path contains parentheses (e.g. C:\\Users\\bob(Technology)\\) by switching run_command() from cmd /c <command> to cmd /d /s /c \"<command>\".",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The fix is well-scoped and reviewed, but the Windows behavior it targets was never verified on an actual Windows system and the regression test only models cmd.exe's quoting rules rather than exercising the real command interpreter."
+}
