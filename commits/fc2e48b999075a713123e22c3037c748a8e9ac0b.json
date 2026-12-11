@@ -1,0 +1,39 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "fc2e48b999075a713123e22c3037c748a8e9ac0b",
+  "committed_at": "2026-12-11T12:07:40+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. The commit only changes what Lemonade sends internally to the vLLM subprocess; the external API contract (request/response shape at /chat/completions, /completions, /responses) is unchanged. vLLM still answers 200 when the model matches its --served-model-name — the fix just ensures the request names it correctly. Previously, the behavior was broken for user models (404), so this is a bug fix restoring expected behavior.",
+    "documentation": "No documentation affected per the PR author. The change fixes a bug in an existing API path without adding new endpoints, flags, config options, or documented behavior — so no docs update is needed.",
+    "manual_release_testing": "The /v1/chat/completions, /v1/completions, and /v1/responses endpoints now behave differently for user models — the 'model' field is rewritten to the canonical user model name before reaching vLLM. This is user-visible behavior on a supported backend. CI ran the validate script but no human ran the path with a real vLLM instance. One manual test item is written.",
+    "post_approval_commits": "One commit was added after the first approval (2026-12-11T09:48:36Z): test(vllm): stream to the user model and unregister it after validation. This commit only touches test/validate_vllm.py (adds streaming support and cleanup). It follows reviewer guidance — the reviewer asked for both the cleanup and the streaming test — and was re-approved by @fl0rianr. No behavior or risk changes.",
+    "review": "The C++ backend fix was approved by @fl0rianr, a maintainer with vLLM subject-area expertise (per contribute.md). @fl0rianr verified the canonical model name matches the launch argument and that --served-model-name is protected by the argument resolver. The reviewer noted a minor test issue — the registered user model leaves the persistent catalog — and suggested unregistering it during cleanup, which the author addressed in a post-approval test-only commit.",
+    "security": "No security concerns. The change only rewrites a JSON field in the request body before forwarding; no new auth, credential handling, network calls, or code execution paths are introduced.",
+    "tests": "The PR adds comprehensive test coverage in test/validate_vllm.py: register_user_model(), is_downloaded(), delete_user_model(), stream_chat(), and integrates a full user-model lifecycle into main() including streaming and cleanup. The PR author claims 20/20 requests pass after the fix, down from 10 failing with 404. All CI workflows (C++ build, vLLM validate, llamacpp validate, server download registry) passed."
+  },
+  "fixes_prs": [
+    2610
+  ],
+  "generation_seconds": 261.1,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with a vLLM backend and register a user model, then send a streaming chat/completions request using the public model ID (without the user. prefix) and confirm the response succeeds instead of returning 404."
+    }
+  ],
+  "merge_date": "2026-12-11T13:05:03Z",
+  "pr_number": 4472,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-11T13:11:12+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "fc2e48b999075a713123e22c3037c748a8e9ac0b",
+  "shout_outs": [],
+  "subject": "fix(vllm): forward the served model name for user models (#4472)",
+  "summary": "Adds a with_served_model_name() helper that overwrites the 'model' field in every vLLM request body to the canonical user model name (e.g. user.X) before forwarding to vLLM's /v1/chat/completions, /v1/completions, and /v1/responses endpoints, fixing 404 errors when clients call user models by the public ID that /models returns.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The /v1/chat/completions, /v1/completions, and /v1/responses endpoints now behave differently for user models — user-visible behavior that should be manually verified before release, though no release-blocking risk was identified."
+}
