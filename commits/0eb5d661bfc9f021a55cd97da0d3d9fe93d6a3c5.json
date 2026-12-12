@@ -1,0 +1,34 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "0eb5d661bfc9f021a55cd97da0d3d9fe93d6a3c5",
+  "committed_at": "2026-12-12T06:21:00+00:00",
+  "evidence": {
+    "api_compatibility": "No API impact. Changes are confined to GitHub Actions workflows and a Dockerfile; no CLI, no config schema, no exported interface.",
+    "documentation": "Not applicable — no shipped user feature, CLI, API, or config change. Inline comments in the workflows explain the rationale for each change (ports-mirror reliability, PPA-baseline validation, deb-caching). The project has no dedicated docs/dev/contribute.md or docs/dev/philosophy.md deviation for build-image changes.",
+    "manual_release_testing": "No user-visible surface; this is CI build-image and release-pipeline infrastructure. All three modified files are under .github/workflows/ or .ubuntu/Dockerfile — only maintainers and release automation touch them.",
+    "post_approval_commits": "None. The merge commit 0eb5d66 is the same as the last-reviewed commit 89f15c3 (squashed by the merge queue). No new behavior was introduced after approval.",
+    "review": "PR #4468 was authored by @sreeram-11 and approved by two reviewers with relevant expertise: @fl0rianr (CI subject area) on 2026-12-11T12:06:01Z and @danielholanda on 2026-12-11T17:38:18Z. Both reviews were substantive — @fl0rianr flagged the PPA package completeness and stable-baseline selection as follow-ups (both were addressed in the commit itself), and @danielholanda confirmed the safety of all changes. The PR has no inline review comments, no unresolved threads, and no commits added after the latest approval. The first approval was on commit 89f15c3922c37d625493c45b841a60e43884d012, and the merge-sha 0eb5d66 is the same commit — zero post-approval churn.",
+    "security": "No new network calls, credentials, or code execution paths. The ARM64 workflow now pulls the custom build-environment image from GHCR, which requires GITHUB_TOKEN credentials — this is a controlled image registry pull, not a supply-chain risk. The PPA debs are downloaded via standard apt-get and cached locally; no user data is involved.",
+    "tests": "The commit adds CI-level verification: build-container.yml now checks that /opt/lemonade-ppa-debs contains .deb files after the image build, and launchpad-ppa.yml now validates that the installed stable version is actually served by ppa:lemonade-team/stable (not the Ubuntu repo or a missing-index fallback). These are integration checks inside existing workflows, not standalone unit tests — appropriate for build-image and deployment-configuration changes."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 126.8,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-12T07:08:20Z",
+  "pr_number": 4468,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-12T07:12:12+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@danielholanda"
+  ],
+  "sha": "0eb5d661bfc9f021a55cd97da0d3d9fe93d6a3c5",
+  "shout_outs": [],
+  "subject": "Build ARM64 PPA packages in the build image, verify the upgrade baseline, save PPA debs in the image (#4468)",
+  "summary": "Build ARM64 PPA packages inside the build-environment image instead of fetching them from Ubuntu ports mirrors on every run, verify that the stable-baseline upgrade test actually installs from ppa:lemonade-team/stable, and cache the downloaded PPA .debs in /opt/lemonade-ppa-debs for offline use.",
+  "verdict": "Clean",
+  "verdict_reason": "Well-scoped CI refactoring with two subject-matter-approved reviews, no post-approval churn, and all checks passing."
+}
