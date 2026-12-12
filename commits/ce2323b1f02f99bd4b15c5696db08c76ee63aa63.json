@@ -1,0 +1,33 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "ce2323b1f02f99bd4b15c5696db08c76ee63aa63",
+  "committed_at": "2026-12-12T13:08:04+00:00",
+  "evidence": {
+    "api_compatibility": "No API or user-facing behavior changes. The `setup-venv` action gained an optional `constraints-file` input (default empty), preserving backward compatibility for all 14 existing callers that do not set it. The `test/constraints.txt` file is used only in CI install steps. No breaking changes.",
+    "documentation": "The PR description states 'Documentation is not affected by this change' — correct for CI-only work. The constraints file includes a header documenting how to refresh it (run `pip install -r test/requirements.txt && pip freeze` on Python 3.10, 3.11, and 3.12). The only ongoing maintenance note: the pinned versions will need periodic refresh as upstream PyPI packages update (the author noted `idna` 3.22 and `filelock` 4.5.0 were released after the pins were taken).",
+    "manual_release_testing": "This commit touches only CI workflows and a new test/constraints.txt file. It does not change any user-facing surface — no API, CLI command, config option, GUI, installed artifact, or documented behavior. The constraints file and workflow edits are developer/CI tooling; they do not reach end users. No manual release testing item is needed.",
+    "post_approval_commits": "Zero commits after the first (and only) approval at 13:07:58Z. The merge commit was created at 13:58:59Z with no intervening changes. All three author commits (8e8786f, 2b1fd2a, 2ff2653) landed before approval.",
+    "review": "PR #4471 was reviewed by @fl0rianr, whose subject areas include CI. The reviewer found two substantive issues: (1) several dependency pins were only for Python 3.10 and 3.12, leaving seven packages unconstrained on fallback interpreters (self-hosted runners may pick Python 3.11+); (2) the `setup-venv` action pasted `requirements-file` and `constraints-file` directly into shell without quoting, risking `$` and space expansion. Both were addressed by the author in follow-up commits. The only human approval came from @fl0rianr at 2026-12-12T13:07:58Z.",
+    "security": "The change to pass file inputs through environment variables instead of interpolating them directly into shell commands fixes a shell-expansion risk (a `$` or space in a path would be interpreted by the shell). The winget retry loop uses no new network paths. The constraints file pins known-good versions for CI use. No security concerns.",
+    "tests": "No new automated tests were added — this is appropriate for CI-only changes. The author performed extensive local validation: fake-winget retry loop (0, 2, and 3 failures), 36 CI jobs verified with `-c test/constraints.txt` and version-matched, `pip check` across Python 3.10/3.11/3.12/3.13/3.14 (all clean), `uv pip compile` for the same range on Linux and Windows (every package pinned), and local `setup-venv` tests with spaces and `$` in paths (arguments passed through as-is). No tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 224.6,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-12T13:58:59Z",
+  "pr_number": 4471,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-12T14:04:42+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "ce2323b1f02f99bd4b15c5696db08c76ee63aa63",
+  "shout_outs": [],
+  "subject": "CI: retry the Windows OpenSSL install, pin Python test dependencies (#4471)",
+  "summary": "Retries the Windows winget OpenSSL install (three attempts with 30 s and 60 s delays) and pins all Python test dependencies via a new test/constraints.txt file applied across 18 CI workflow steps.",
+  "verdict": "Clean",
+  "verdict_reason": "This is internal CI infrastructure — the author provided thorough local testing, the reviewer had CI subject-matter expertise and found real issues that were addressed, and there are no post-approval commits."
+}
