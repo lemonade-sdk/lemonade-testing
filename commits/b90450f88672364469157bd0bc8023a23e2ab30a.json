@@ -1,0 +1,37 @@
+{
+  "author": "@meghsat",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "b90450f88672364469157bd0bc8023a23e2ab30a",
+  "committed_at": "2026-12-12T13:31:22+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. This is a frontend-only behavior change that hides a configuration field for certain backend/recipe combinations. It does not alter any API, CLI, config format, or persistence schema. The fallback to true when systemInfo is absent preserves existing behavior for any code path that has not yet received updated recipe metadata.",
+    "documentation": "No documentation update required. This is a bug fix that corrects user-visible behavior to match backend capabilities. The issue it fixes (#4404) describes the user-facing symptom.",
+    "manual_release_testing": "GUI3 model configuration panel — the context size setting should no longer appear for Loom models and should still appear for llamacpp models. No evidence of a human exercising the GUI with Loom or llamacpp backends before merge. A maintainer to-do is written above for verification.",
+    "post_approval_commits": "No commits were added after the latest approval at 2026-12-12T13:31:14Z. The merge commit (b90450f) was created by the merge action. The final PR head (48e498b) was pushed before approval and addressed all reviewer feedback (pr feedback: more robust checks). No post-approval churn.",
+    "review": "PR #4479 was reviewed by @fl0rianr, whose subject area per docs/dev/contribute.md includes GUI. He provided an initial COMMENTED review noting a dirty-state side effect when the context-size control is hidden, and requested gating both hasLoadSettingChanges and hasSavedOptions on supportsContextSize. The author addressed the hasLoadSettingChanges gating in the follow-up commit (48e498b). The hasSavedOptions gating was also added in that same commit. @fl0rianr then approved (APPROVED) shortly after. CodeRabbit flagged the same dirty-state issue and its comment was resolved. There is exactly one human reviewer with GUI expertise, and their feedback was substantively incorporated before approval.",
+    "security": "No security concerns. The change only reads an existing field (uses_ctx_size) from the recipe metadata supplied by the server and gates a UI control. No credential handling, network calls, or code execution paths are introduced.",
+    "tests": "The PR adds src/app/tests/context-size-support.runtime.cjs, a runtime webpack-bundle test exercising modelSupportsContextSize against systemInfo with three recipe entries: llamacpp (uses_ctx_size: true), loom (uses_ctx_size: false), and collection.router (absent key). It asserts correct true/false/true defaults for known and unknown recipes, verifies embeddings models return false, and checks null model handling. No existing tests were weakened or deleted. The test validates the new function and the fallback behavior (returns true when metadata is absent, preserving prior behavior)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 202.0,
+  "maintainer_todos": [
+    {
+      "text": "Open the model detail panel for a model using the loom recipe and confirm the context size field is not displayed, then switch to a model using the llamacpp recipe and confirm the context size field is displayed."
+    }
+  ],
+  "merge_date": "2026-12-12T14:06:22Z",
+  "pr_number": 4479,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-12T14:11:30+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "b90450f88672364469157bd0bc8023a23e2ab30a",
+  "shout_outs": [],
+  "subject": "fix(GUI3): Reject ctx size filter when the backend doesn't support it (#4479)",
+  "summary": "Hides the context size setting in the GUI3 model configuration panel for backends (e.g. loom) whose recipe descriptor sets uses_ctx_size to false.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "User-visible GUI fix without evidence of manual exercise before merge — the context size hiding behavior should be verified with a loom recipe model."
+}
