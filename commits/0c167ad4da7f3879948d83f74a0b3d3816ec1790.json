@@ -1,0 +1,48 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "0c167ad4da7f3879948d83f74a0b3d3816ec1790",
+  "committed_at": "2026-12-12T22:51:05+00:00",
+  "evidence": {
+    "api_compatibility": "This commit does not introduce a breaking change. The CONTAINER_HOST environment variable is explicitly opt-in; without it, tool() falls back to Podman on PATH or Docker. The --internal network behavior, GPU device annotations, and rootless checks all apply only to the new remote Podman path, not to existing setups.",
+    "documentation": "docs/guide/install/docker.md gains a new section 'Container backends through host Podman (Linux)' (~77 lines) covering setup, the docker run command, GPU device group requirements, SELinux configuration, and a security note. docs/guide/configuration/container-backends.md links to the new section. The comment in container_manager.h is updated to reflect podman-remote support.",
+    "manual_release_testing": "The Dockerfile now includes podman-remote (a new package dependency). The container_manager selects Podman when CONTAINER_HOST is set and podman-remote is present. A user following the documented setup — host Podman socket, podman-remote in the container, CONTAINER_HOST env var — should be able to run container backends through the remote endpoint. CI runs the docker-build-smoke-test which includes 'docker exec lemonade-test podman-remote --version' to confirm the binary is present, but no human exercised the full end-to-end Podman-through-Docker flow. The health check probes a hardcoded port 13305; the guide tells users to change the port when another server occupies it, which means the health check may report unhealthy even when the server works on a different port. The device group check is also addressed in docs — the guide now states the host account must belong to the group owning each GPU device, not only render.",
+    "post_approval_commits": "None. The only commits are the original feature commits plus a merge of main (by @siavashdev) to resolve conflicts. The merge occurred before the approval review was submitted, so the approved SHA (fbecd86ce267284ad325ac676323cf533bb4e788) contains the merge and no unreviewed churn.",
+    "review": "Reviewer @siavashdev has subject-area expertise in Docker and containers per docs/dev/contribute.md. He submitted an APPROVED review on 2026-12-12T19:45:22Z with 'Reviewed and tested on Ubuntu.' All CodeRabbit inline comments were addressed in the final diff — device group documentation, SELinux tradeoffs, port naming in error messages, and service restart instructions are all present. No post-approval commits were added after the approval.",
+    "security": "The Dockerfile adds podman-remote, a lightweight client binary with no network-facing surface. Access to the host Podman socket is explicitly documented as a trust boundary — the guide warns that socket access permits arbitrary container operations and advises against exposing it over unauthenticated TCP. The socket is mounted read-only, and the container binds to host loopback. SELinux tradeoffs are documented: --security-opt label=disable removes label separation for the Lemonade container but does not affect the host or backend containers.",
+    "tests": "Adds 84 lines of unit tests covering the remote Podman client scenario: unconfigured client behavior, explicit CONTAINER_HOST precedence over Docker, rootless info caching without client-side GPU checks, run_command using podman-remote, image inspection, failure reporting, crun detection on the daemon host, and the interaction with rootful CNI. The FakeHost mock was extended to accept podman-remote as a tool name. No existing tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 192.8,
+  "maintainer_todos": [
+    {
+      "text": "Start the Lemonade Docker image with --network host, mount the host's Podman socket at /run/host-podman, set CONTAINER_HOST=unix:///run/host-podman/podman.sock, and run podman-remote info from inside the container to confirm the remote endpoint is reachable."
+    },
+    {
+      "text": "Run the curl health check against the port specified in the Dockerfile (13305) and confirm the Lemonade server responds on that same port."
+    },
+    {
+      "text": "Use the Backend Manager to install a container backend through the remote Podman endpoint and confirm the backend container starts and reports GPU devices accessible."
+    }
+  ],
+  "merge_date": "2026-12-12T23:41:39Z",
+  "pr_number": 4388,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-12T23:46:34+00:00",
+  "reviewers": [
+    "@siavashdev"
+  ],
+  "sha": "0c167ad4da7f3879948d83f74a0b3d3816ec1790",
+  "shout_outs": [
+    {
+      "handle": "@siavashdev",
+      "reason": "Co-authored the commit (Co-authored-by trailer) and merged main into the feature branch to resolve conflicts, contributing directly to the code."
+    }
+  ],
+  "subject": "feat(docker): support container backends through host Podman (#4388)",
+  "summary": "Adds support for running container backends through the host's rootless Podman service by including podman-remote in the official Docker image and selecting it when CONTAINER_HOST is set.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The commit introduces a significant new user-facing feature — running container backends through host Podman — that should be manually exercised with the Docker image before release to verify the documented setup works end to end."
+}
