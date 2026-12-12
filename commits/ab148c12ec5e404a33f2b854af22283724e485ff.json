@@ -1,0 +1,33 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "ab148c12ec5e404a33f2b854af22283724e485ff",
+  "committed_at": "2026-12-12T13:06:53+00:00",
+  "evidence": {
+    "api_compatibility": "No API, CLI, config, schema, or persistence changes. This is a CI-only change with zero API compatibility impact.",
+    "documentation": "Author checked 'Documentation is not affected by this change' in the PR body. The PR is purely CI workflow changes; no release notes or user documentation is needed.",
+    "manual_release_testing": "This PR changes only CI workflow YAML files and one helper script reference. There is no user-facing surface — no CLI, no API, no config, no GUI, no new artifact, no new backend or model. CI passing for the merge queue is the human exercise needed.",
+    "post_approval_commits": "No commits were added after approval. The PR has two commits (d7e657e, d1c80de), the first at 2026-12-11T02:16 and the second at 2026-12-12T05:27. Approval came at 2026-12-12T13:06 — after both commits. The merge happened at 2026-12-12T13:58 through the merge queue, triggered by @fl0rianr.",
+    "review": "Reviewer @fl0rianr (CI subject-matter expertise per contribute.md) raised two concerns: (1) disabling fail-fast on the Linux embeddable matrix might not fully isolate x86 from ARM64 failures, and (2) the new 360-minute llama.cpp validation timeout should be checked against historical full-validation runs. The PR body directly addresses both — the author changed `test-embeddable-posix` to `!cancelled()` with `fail-fast: false` so the x86 smoke test runs independently, and verified the 360-minute limit against 184 legs with a longest successful run of 37.1 minutes (two historical hangs near 360 were already killed by GitHub's 360 default). The reviewer re-approved after these were in the PR. No inline comments were left.",
+    "security": "No credential handling, no network calls beyond existing CI patterns, no supply-chain changes. The new model-cache-writability check runs a harmless directory creation probe before expensive model downloads. The `always()` → `!cancelled()` change is a logic refinement that prevents cancelled merge groups from holding runners — a reliability improvement, not a security concern.",
+    "tests": "Author ran the full PR with ci:backends (run 48697179722, green in 38 min: 51 passed, 14 skipped, 0 failed) and with ci:upgrades (run 48735083402: 51 passed, 0 failed). The author also simulated the App checks API error path and the model-cache-check path (unset, writable, blocked, HF_HUB_CACHE set). Merge queue runs for the commit all passed: cpp_server_build_test_release (upload workflow), validate_llamacpp, validate_sdcpp, validate_vllm — all success."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 164.5,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-12T13:58:58Z",
+  "pr_number": 4470,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-12T14:03:27+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "ab148c12ec5e404a33f2b854af22283724e485ff",
+  "shout_outs": [],
+  "subject": "CI hygiene: time limits, App checks concurrency, Devlab cache check, more apt retries (#4470)",
+  "summary": "Adds timeout-minutes to 51 CI jobs, introduces concurrency groups on the App checks workflow, adds a runner model-cache-writability check before container backend tests, switches seven `always()` conditions to `!cancelled()`, widens two validate build timeouts, and widens the embeddable Linux matrix fail-fast handling to keep the x86 smoke test independent of ARM64.",
+  "verdict": "Clean",
+  "verdict_reason": "Well-scoped CI hygiene with thorough author self-testing, subject-matter review from a maintainer with CI expertise, no post-approval changes, and no user-facing surface requiring manual release testing."
+}
