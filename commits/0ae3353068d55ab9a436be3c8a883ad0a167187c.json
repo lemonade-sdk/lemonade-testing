@@ -1,0 +1,33 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "0ae3353068d55ab9a436be3c8a883ad0a167187c",
+  "committed_at": "2026-12-12T11:48:00+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. All changes are confined to test utilities (test/utils/server_base.py), test modules (server_cli2.py, server_endpoints.py, server_jobs.py, server_omni.py, test_llamacpp_system_backend.py, test_ollama.py), a new test file, and a CI workflow. The new test helper functions (post_pull_with_registry_retry, take_registry_throttle_delay, registry_throttle_budget_left, is_registry_throttle_message) are internal to the test suite and not part of any public API.",
+    "documentation": "No user-facing documentation is affected. The PR is self-contained to test code and a CI workflow, both of which are internal.",
+    "manual_release_testing": "This PR touches only test code and test infrastructure (test utilities, test fixtures, and a CI workflow). No user-facing API, CLI command, config option, GUI, model support, or installed artifact is added or changed. No manual release testing is needed.",
+    "post_approval_commits": "One commit (726060cfc49a4bf85927339f1fda44149ea61f6f) was added after the first approval. It adds test/test_registry_throttle_retry.py (221 lines, regression tests for the shared retry budget across post-pull, streaming, and CLI paths) and wires it into the Docs And Style pre-commit workflow. This aligns with the reviewer's explicit recommendation and did not change the approved logic; the second approval confirms the reviewer reviewed the diff. No commits were added after the latest approval.",
+    "review": "@fl0rianr (subject-area expertise in CI per contribute.md) APPROVED twice. The first approval on 2026-12-11T11:19:30Z noted the retry handling was consistent with server responses, recommended adding mocked regression tests covering shared budget exhaustion and verifying generic 500s are not retried. A second approval on 2026-12-12T11:47:53Z followed the post-approval commit that added those exact tests. No inline comments were raised.",
+    "security": "No security concerns. The change adds test helper functions and a test file; no credential handling, network calls, code execution paths, auth changes, or dependency changes are introduced.",
+    "tests": "New file test/test_registry_throttle_retry.py adds 10 regression tests (via sub-tests) covering: throttled 503 retried until success, generic 500 not retried, 503 without registry_unavailable code not retried, persistent throttle stops at the 330 s budget, budget shared across multiple pulls, streaming pull waits on shared budget, CLI pull waits on shared budget, CLI pull stops when budget exhausted, is_registry_throttle_message recognition, and _is_transient_cli_pull_failure classification. All run with time.sleep mocked so they execute in under a second without a running server. Tests were also added to the Docs And Style pre-commit workflow. The omni temperature pin (test_005_image_input_passthrough adding temperature=0.0) is a one-line test fix backed by the PR author's local testing data (200 requests per config across 3 machines, with the pin eliminating all image-visibility failures)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 124.3,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-12T12:25:18Z",
+  "pr_number": 4467,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-12T12:29:09+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "0ae3353068d55ab9a436be3c8a883ad0a167187c",
+  "shout_outs": [],
+  "subject": "Tests: wait out Hugging Face rate limits, fix omni image test sampling (#4467)",
+  "summary": "Makes test model pulls share a 330-second Hugging Face rate-limit wait budget, fixes the CLI retry pattern to match the real server error text, adds retry to four previously-unretried setup pulls, pins omni test_005 temperature=0.0 to fix nondeterministic image classification, and adds regression tests for the retry helpers.",
+  "verdict": "Clean",
+  "verdict_reason": "The PR makes only test-infrastructure changes with thorough regression tests, was reviewed by a CI-sufficient reviewer who recommended the exact tests that were subsequently added, and no commits were added after final approval."
+}
