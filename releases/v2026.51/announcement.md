@@ -1,44 +1,36 @@
-## Lemonade v2026.51.0
+## Lemonade v2026.51.4
 
 ### ⚠️ These notes are AI generated and will be revised by a human ⚠️
 
-@everyone v2026.51 is out: Strata debuts as an experimental backend with 27 models; TheNoise gets Windows CUDA and three new Wan 2.2 families; video generation gets its own chat tab; the router can now rank by cost; and FLM runtime is switchable from the GUI.
+@everyone v2026.51.4 is out: Strata debuts as an experimental backend with 27 models; TheNoise gets Wan 2.2 video, Ideogram-4.6, and Windows CUDA; video models land their own tab in chat; the router ranks by cost; and the FLM NPU runtime becomes selectable from the GUI.
 
-### Breaking Changes
+### 🧪 Strata backend with 27 models across four platforms
 
-- The `upscale` parameter in image and video generation requests now defaults to `false` — callers that relied on the upstream implicit default will no longer see upscaling unless they set it explicitly.
+`@julianxhokaxhiu` added Strata v0.2.13 as an experimental backend — 27 models spanning Qwen3.6, Flash-Next, Swift, Coder, Unsloth, Gyro and ready-made NVFP4 families, with CUDA, ROCm, Metal and SYCL support and per-model GPU memory pool detection. Thanks `@iswaryaalex` and `@theCalcaholic` for the help.
 
-### 🔬 Strata v0.2.13
+### 🎬 TheNoise v0.20.0: Wan 2.2 video, Ideogram-4.6, Windows CUDA
 
-`@julianxhokaxhiu` brought in Strata as an experimental backend with 27 models spanning Qwen3.6, Flash-Next, Swift, Coder, Unsloth, Gyro, and NVFP4 families, across CUDA, ROCm, Metal, and SYCL. Thanks `@iswaryaalex` and `@theCalcaholic` for the integration work.
+`@bitgamma` brought Wan 2.2 I2V-A14B-Turbo, H3-Video-Turbo and Fibo-2.0-Edit-Turbo video models to TheNoise, added the Ideogram-4.6 image model, landed Windows x86_64 CUDA support (alongside Linux), and disabled the spatial upscaler by default for both image and video generation.
 
-### 💥 TheNoise v0.19.1 with Windows CUDA
+### 🎥 Video models get their own tab in chat
 
-`@bitgamma` bumped TheNoise to v0.19.1 with Windows CUDA support, added the Wan 2.2 I2V-A14B-Turbo, H3-Video-Turbo, and Fibo-2.0-Edit-Turbo families, and disabled the spatial upscaler by default for image and video generation.
+`@Bekhouche` made video models appear as "Video" in the chat model list with a dedicated filter tab — you can send prompts to a video model, watch it generate, stop or resume, and download the clip. The progress API reports stage, completed and total counts while the clip runs.
 
-### 🎬 Video generation in chat
+### 💸 Route to the cheapest model
 
-`@fl0rianr` added video as a selectable model kind in the chat composer so you can generate, display, stop, resume, and download clips right from chat — with its own filter tab. `@Bekhouche` added a progress field (`stage`, `completed`, `total`) to `GET /v1/videos/{id}` so you can follow the generation in real time.
+`@Bekhouche` added a cost classifier and `cost_select` routing sugar — the router ranks candidates by `cost_input_per_million + cost_output_per_million` and sends your request to whichever is cheapest, falling back to the default model when no candidate has cost data. Thanks `@SlawomirNowaczyk` and `@meghsat` for wiring it up.
 
-### 💰 Cost-based routing
+### 🔄 FLM NPU runtime switchable from the GUI
 
-`@Bekhouche` added a cost classifier and `cost_select` sugar that ranks candidates by `cost_input_per_million + cost_output_per_million` and routes to the cheapest option, falling back to `default_model` when no candidate has cost data. Thanks `@SlawomirNowaczyk` and `@meghsat` for the help.
-
-### ⚙️ FLM runtime switcher
-
-`@julianxhokaxhiu` added a Runtime selector in the GUI and a new `flm.runtime` config key that lets you switch between XRT and HRX builds — it downloads and verifies the selected build before replacing the installed one. Thanks `@fl0rianr`.
+`@julianxhokaxhiu` added a runtime selector in the GUI (XRT vs HRX) with automatic download and verify — just pick your build and Lemonade swaps it in for you. Thanks `@fl0rianr` for the help.
 
 ### Additional Improvements
 
-- `@Bekhouche` added `min_turns`/`max_turns` and `gte`/`lte` metadata comparators for trajectory-signal routing.
-- `@Izayauh` added thinking blocks (`thinking_delta`, `signature_delta`) to Anthropic-compatible streaming with thanks to `@manderson240` and `@fl0rianr`.
-- `@fl0rianr` added conversation branching in the GUI chat view and Gufo vision projector support, plus updated the Custom Model Editor to use dynamic checkpoint fields from `/system-info`.
-- `@superm1` migrated TLS from mbedTLS to OpenSSL 3.x across the codebase, added OS-level locking for TheRock cleanup, excluded MI350 GPUs from Vulkan, and updated the vLLM device summary.
-- `@itomek` set a Content-Security-Policy for the desktop app, fixed sd-cpp timeouts on dropped connections, and restored partial chat replies after reload.
-- `@pwilkin` added Loom model bundle support from `extra_models_dir`.
-- `@ramkrishna2910` added `--no-mmproj` to load vision models text-only and fixed partial reply handling.
-- `@jeremyfowers` bumped Halogen and added Qwen4-35B-A3B with draft head support.
-- `@sawansri` restricted container mounts to regular files and directories only.
-- `@zaneni6` updated FLM NPU to v1.0.15, `@fl0rianr` added `user_registered` to model-listing API responses, `@bitgamma` disabled torch.compile by default for Windows ROCm, and `@superm1` removed unused CI runners.
+- `@fl0rianr` added conversation branching in the chat view — copy any message into a branch that keeps history up to that point.
+- `@Izayauh` added thinking blocks (thinking_delta, signature_delta) to Anthropic `/v1/messages` streaming, and `@fl0rianr` fixed ping event re-emission so Claude Code won't idle-timeout on long prompt prefills.
+- `@ramkrishna2910` fixed the desktop app preserving partial reasoning replies with completion warnings after reload.
+- `@ramkrishna2910` added `--no-mmproj` support so a vision model can load text-only by omitting `--mmproj`.
+- `@pwilkin` added Loom model bundle support from `extra_models_dir` so bundles can live alongside your custom models.
+- `@fl0rianr` added Gufo vision projector (mmproj) checkpoint support in the GUI, and `@meghsat` fixed the router editor staying empty for collection.router models.
 
-Check v2026.51.0 on GitHub Releases — fire up Strata and cost_select and tell me what you build! https://github.com/lemonade-sdk/lemonade/releases
+Check v2026.51.4 on GitHub Releases — I'd love to see what you build with Strata and cost-based routing! https://github.com/lemonade-sdk/lemonade/releases
