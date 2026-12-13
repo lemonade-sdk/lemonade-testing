@@ -1,0 +1,38 @@
+{
+  "author": "@fl0rianr",
+  "branch": "release-v2026.51",
+  "bucket": "v2026.51",
+  "cherry_picked_from": "dd17e320b55fcc96ae9075185075a39d9141b7c9",
+  "commit_sha": "69529ac95ca6f6d4a36f70899905c51b02675f5b",
+  "committed_at": "2026-12-11T10:45:54-08:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. The /v1/messages endpoint now emits additional ping events during prompt processing that it did not emit before. Existing clients that do not handle ping events are unaffected; clients like Claude Code that use ping events to detect stream activity gain the fix. The API description in docs/api/anthropic.md and the inline schema in messages.cpp were updated to document pings during prompt processing.",
+    "documentation": "docs/api/anthropic.md updated: the ping event description now explicitly mentions it can be sent during prompt processing (in addition to buffering and relaying). src/cpp/server/routes/anthropic/messages.cpp inline schema comment updated to match. Both are consistent with the new behavior.",
+    "manual_release_testing": "No evidence that a human exercised the /v1/messages streaming endpoint end-to-end with a long prompt to verify ping events reach the client. CI tests exercise the adapter in isolation. The streaming proxy's prefill heartbeat emission (src/cpp/server/streaming_proxy.cpp:303) and the client's reaction to ping events are not driven by the unit test. One E2E run is recommended before shipping (see maintainer to-do).",
+    "post_approval_commits": "No commits were added after @abn's approval. The second commit (67b96607, byte slip correction) was authored before the approval and reviewed as part of the PR.",
+    "review": "PR #4457 was authored by @fl0rianr and reviewed by @abn (@abn's subject areas include telemetry, sandboxing, and http). @abn requested one minor test fix (a byte-slip in test_split_comment_frame passing length 5 for a 4-byte string, which fed an extra NUL into sse_buffer_). @fl0rianr corrected it in commit 67b96607 (fix(test): byte slip corrected) and @abn re-approved at 2026-12-10T23:02:24Z. No commits were added after approval. The review was thorough and subject-matter appropriate.",
+    "security": "No security concerns. The change only adds a code path that converts an existing upstream SSE comment to a ping event. No credential handling, network calls, code execution, or permission changes are involved.",
+    "tests": "New test file test/cpp/test_anthropic_stream_keepalive.cpp with four test functions: (1) SSE comment heartbeat is re-emitted as a ping event, (2) heartbeat split across input chunks yields exactly one ping, (3) interleaved heartbeats and content events preserve message_start / content_block_delta / message_stop ordering, (4) write failure during a heartbeat stops the adapter (client disconnect). CMakeLists.txt registers the test via add_cpp_ci_test with CI flag ON. Test coverage is comprehensive for the conversion logic."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 119.5,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with a long prompt (one that triggers prefill heartbeats from the streaming proxy), open /v1/messages with an Anthropic-compatible client, and confirm the client receives ping events throughout the prefill period instead of timing out."
+    }
+  ],
+  "merge_date": "2026-12-11T00:18:50Z",
+  "pr_number": 4457,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-13T19:52:30+00:00",
+  "reviewers": [
+    "@abn"
+  ],
+  "sha": "69529ac95ca6f6d4a36f70899905c51b02675f5b",
+  "shout_outs": [],
+  "subject": "fix(anthropic): relay prefill heartbeats as ping events in /v1/messages (#4457)",
+  "summary": "Adds ping event emission in the OpenAI-to-Anthropic streaming adapter so that SSE comment heartbeats (': ping') from the streaming proxy are re-emitted as native Anthropic 'ping' events in /v1/messages, preventing Claude Code's stream idle timeout from firing during long prompt prefills.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "All checks and review are clean; the single action item is one end-to-end verification of the /v1/messages ping behavior with a long prompt before shipping."
+}
