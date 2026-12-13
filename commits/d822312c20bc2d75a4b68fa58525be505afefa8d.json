@@ -1,0 +1,46 @@
+{
+  "author": "@bitgamma",
+  "branch": "release-v2026.51",
+  "bucket": "v2026.51",
+  "cherry_picked_from": "967b55bb5fccd759ab3df282041f3b40e21dd8df",
+  "commit_sha": "d822312c20bc2d75a4b68fa58525be505afefa8d",
+  "committed_at": "2026-12-11T09:47:03-08:00",
+  "evidence": {
+    "api_compatibility": "No breaking API changes. The change adds a Windows manifest declaration and internal filesystem wrappers. CLI commands, config files, saved state, and backend recipes are unaffected. Windows-only; no effect on Linux/macOS.",
+    "documentation": "No documentation affected. The change is internal to the Windows install/update pipeline and does not change user-facing behavior, CLI, config, or API. Release notes should mention the Windows long-path fix as a bug fix.",
+    "manual_release_testing": "The fix changes Windows-only install/update behavior. CI on stx-halo tested a clean install into a short cache root (C:\\lemonade-ci\\cache\\stx-halo), but @iswaryaalex correctly flagged that CI does not cover (a) updating from an older TheNoise install, (b) recovering from a stale rocm.staging folder, or (c) install paths longer than the runner's. The new test covers (a) only for the deep-path code path in isolation (swap operation), not the full server-side update flow. A Windows manual test of the full update scenario (older install → update → verify new files and .old cleanup) is recommended.",
+    "post_approval_commits": "None. The PR had a single commit (b9211d3c) and no commits were added after the first or latest approval. The cherry-pick (d822312c) carries the same single commit into release-v2026.51 with a cherry-pick trailer — no new behavior was introduced.",
+    "review": "PR #4474 had two human reviews. @fl0rianr (maintainer, subject area includes CI) approved with LGTM at 10:28:11Z. @PCAssistSoftware approved after hands-on testing with a screenshot at 10:16:15Z. No inline comments; only an automated Coderabbit nitpick about one test gap. The PR author self-reviewed, confirmed scope, and removed unrelated changes. The review was substantive and focused on the right problem (issue #4466, a Windows-specific regression blocking TheNoise ROCm 10.3 installs on deep paths). @iswaryaalex's issue comment correctly noted a CI gap (clean install in short paths, no update path, no stale staging recovery), but this is a CI gap rather than a review failure — the reviewer relied on the manual test.",
+    "security": "No security concerns. The \\?\\ prefix disables Win32 path normalization (turning off some safety checks) but only for paths that the application itself constructs from known staging directories. The prefix is not derived from user input. No credential handling, network calls, or permission changes.",
+    "tests": "A new test file test/cpp/test_long_path.cpp (174 lines) adds four test functions: (1) long_path shape — validates the \\?\\ prefix on Windows and identity on Unix; (2) find_executable_in_dir on a deep tree — verifies the function reaches past MAX_PATH; (3) commit_staged_install on a deep tree — verifies swap of a deep staging tree into place; (4) remove_all_long on a deep tree — verifies cleanup of deep stale trees. The test is well-scoped and exercises the core long-path paths. One gap noted by Coderabbit (and verified): the swap test creates only staging_dir, so the code path that backs up and deletes an existing install's .old directory is not exercised on deep paths. The deep-path test fixture builds a tree 8 levels deep (hipdnn_plugins_heuristics_uuid_dir) that exceeds 260 characters, which is sufficient to trigger MAX_PATH."
+  },
+  "fixes_prs": [
+    4466
+  ],
+  "generation_seconds": 166.1,
+  "maintainer_todos": [
+    {
+      "text": "On a Windows machine (or the stx-halo Windows runner), install an older TheNoise ROCm backend, then use the Backend Manager or `lemonade backends update` to update it to the latest version and confirm the new files replace the old ones and the .old backup directory is removed."
+    }
+  ],
+  "merge_date": "2026-12-11T11:23:40Z",
+  "pr_number": 4474,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-13T19:47:23+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@PCAssistSoftware"
+  ],
+  "sha": "d822312c20bc2d75a4b68fa58525be505afefa8d",
+  "shout_outs": [
+    {
+      "handle": "@PCAssistSoftware",
+      "reason": "Performed hands-on testing on affected Windows AMD hardware (gfx1151) and confirmed the fix resolves the install failure, providing a screenshot verification of the working install."
+    }
+  ],
+  "subject": "make windows build long-path safe (#4474)",
+  "summary": "Enables long-path awareness on Windows by adding <longPathAware>true</longPathAware> to the LemonadeServer/lemond manifest, extracting a \\?\\ extended-path helper (long_path, remove_all_long, normalized_absolute) from backend_utils.cpp into a standalone header, and wrapping every std::filesystem call in the backend installation, extraction, swap, and uninstall paths — fixing TheNoise ROCm 10.3 install failure on Windows when extracted paths exceed 260 characters.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The fix is sound and review was substantive, but CI does not cover the deep-path update scenario and the new test omits the backup-cleanup path during a deep-path install swap, so a maintainer should exercise the update path on Windows before release."
+}
