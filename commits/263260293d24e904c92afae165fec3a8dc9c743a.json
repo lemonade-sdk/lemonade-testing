@@ -1,0 +1,33 @@
+{
+  "author": "@github-actions[bot]",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "263260293d24e904c92afae165fec3a8dc9c743a",
+  "committed_at": "2026-12-13T19:23:03+00:00",
+  "evidence": {
+    "api_compatibility": "Not breaking. The change is a version pin update in `backend_versions.json`. No CLI flags, API endpoints, config schema, or user-facing behavior changes. Users who have `backend.vllm.rocm_nightly` configured to use the nightly channel will see a different bundle downloaded on next startup, but this is the expected and documented behavior of the nightly channel (the comment in the JSON explicitly says nightly is updated automatically). No user setup stops working on upgrade.",
+    "documentation": "No documentation changes needed. The `backend_versions.json` file includes an inline comment explaining the `rocm-nightly` channel and warning against pinning `-latest` aliases. This is a routine pin bump, not a new feature or behavior change. The change follows the existing auto-update workflow documented in the comment.",
+    "manual_release_testing": "This commit changes the `rocm-nightly` backend bundle pin — a user-visible config default. The new ROCm channel identifier is 104 (up from 103). No human is shown to have exercised the actual download-and-run path on ROCm hardware with this specific bundle. However, the CI `validate_vllm` workflow validates the new pin end-to-end on ROCm GPU runners, and all models passed on both `rocm-stable` and `rocm-nightly` channels. Since CI validates the exact download-and-inference path on real ROCm hardware, and this is a nightly pin update (not a new feature or API change), no separate manual test is required beyond what CI already does. The CI test serves as the release-critical exercise.",
+    "post_approval_commits": "None. The PR contains a single commit (`f53c1a8f878071faa7c74d66394185b06479f9fe`) authored by `github-actions[bot]`, and no commits were added after the approval at 2026-12-13T18:55:01Z.",
+    "review": "PR #4490 was opened by the `validate_vllm` GitHub Actions workflow (auto-generated). `sreeram-11` (ramkrishna2910) approved at 2026-12-13T18:55:01Z, 16 minutes after the PR was created. Per `docs/dev/contribute.md`, ramkrishna2910 is a maintainer with vLLM subject-area expertise, so the review had proper domain knowledge. The approval body was empty — a perfunctory LGTM. The PR changed only one file (3 insertions, 3 deletions in `backend_versions.json`). CodeRabbit skipped review because the PR author is a bot. No commits were added after approval.",
+    "security": "No concerns. The SHA-256 checksum is updated to match the new bundle file. No new code, no supply-chain surface changes, no credential handling or network calls beyond the existing download mechanism. The bundle URL pattern is unchanged (still from `rocm.frameworks-nightlies.amd.com`).",
+    "tests": "The PR body includes validation results from the `validate_vllm` workflow: Qwen3.5-4B-FP16 and vLLM-Validate-User-Model both passed on both `rocm-stable` and `rocm-nightly` channels with the new bundle pin. The `Validate New vLLM Release` workflow (run #9032) passed, including `vLLM validation`, `Backend checksums`, and the ROCm-specific validation jobs. All CI gates passed: C++ build, container build (amd64/arm64), Docker smoke test, MCP smoke test, CodeQL, docs-and-style, and full release pipeline builds (Linux, Windows, ARM64, macOS)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 148.4,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-13T20:40:14Z",
+  "pr_number": 4490,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-13T20:44:36+00:00",
+  "reviewers": [
+    "sreeram-11"
+  ],
+  "sha": "263260293d24e904c92afae165fec3a8dc9c743a",
+  "shout_outs": [],
+  "subject": "Update vLLM ROCm bundle: nightly (#4490)",
+  "summary": "Bumps the vLLM `rocm-nightly` backend bundle pin from `vllm-portable-rocm-device-all-0.32.1.dev0_g5df63a720.d20261124.rocm103-py314-x64` (ROCm 103 channel, dated 2026-11-24) to `vllm-portable-rocm-device-all-0.34.1.dev0_g62d4bc3c7.d20261212.rocm104-py314-x64` (ROCm 104 channel, dated 2026-12-12), including the updated SHA-256 checksum in `src/cpp/resources/backend_versions.json`.",
+  "verdict": "Clean",
+  "verdict_reason": "Routine auto-generated version pin update with subject-matter-expert approval, all CI passing, and validation tests confirming the new bundle works on both rocm-stable and rocm-nightly channels."
+}
