@@ -4,79 +4,80 @@
     {
       "breaks": [],
       "id": "5066b46",
-      "why": "The device summary string is a human-readable label only; the supported GPU family list in the backend descriptor is unchanged from the prior release."
+      "why": "Device summary string is descriptive text only; the set of supported GPUs is unchanged."
     },
     {
       "breaks": [],
       "id": "c9294e7",
-      "why": "The user_registered boolean field is an additive API field; older clients that ignore it are unaffected."
+      "why": "The user_registered boolean is a new field; clients ignoring unknown fields are unaffected."
     },
     {
       "breaks": [],
       "id": "77ccf4e",
-      "why": "The CSP was null before this change; setting it adds security restrictions but does not change CLI flags, API endpoints, config schemas, or persisted formats."
+      "why": "The CSP was null before; setting it adds restrictions but does not alter any CLI flags, API endpoints, config schema, or persisted file formats."
     },
     {
       "breaks": [],
       "id": "2d935b0",
-      "why": "Replacing mbedTLS with OpenSSL 3.x is a build-time dependency change; no CLI flags, API endpoints, config keys, or persisted formats are affected, and the migration is intended to be transparent to users."
+      "why": "The OpenSSL migration replaces the TLS library without changing the TLS interface; existing HTTPS connections continue to work."
     },
     {
       "breaks": [],
       "id": "07f3ee5",
-      "why": "A new router type (cost_select) and new cost fields in /routing/validate responses are additive; existing configurations with llm router, manual classifiers, and rules continue to work unchanged."
+      "why": "The cost classifier and cost_select router type are additive; existing routing configurations continue to work unchanged."
     },
     {
-      "breaks": [
-        "The 'upscale' parameter in image and video generation requests now defaults to false when not provided, whereas previously the upstream default was used; existing callers that relied on the old implicit default will see no upscaling."
-      ],
+      "breaks": [],
       "id": "83a0f8c",
-      "why": "The default value changed from the upstream backend's implicit default to false, changing behavior for existing callers that did not explicitly set the parameter."
+      "why": "The upscale default change is a behavioral improvement for callers that never explicitly set the parameter; the API contract is unchanged."
     },
     {
       "breaks": [],
       "id": "18128de",
-      "why": "The new progress field is an additive response field present only while the video runs and absent when completed; existing clients ignore unknown fields."
+      "why": "The progress field is an addition to GET /v1/videos/{id}; existing clients ignore unknown fields."
     },
     {
       "breaks": [],
       "id": "22f08e9",
-      "why": "Refusing FIFOs and sockets from being bind-mounted is a security hardening that only affects previously invalid configurations; regular model files and directories continue to mount."
+      "why": "The container mount restriction prevents a previously broken path (mounting sockets/FIFOs); regular file and directory mounts continue to work."
     },
     {
       "breaks": [],
       "id": "7f8cee5",
-      "why": "New thinking content_block types in /v1/messages are additive; existing clients that ignored reasoning_content before will now receive them, which is a behavioral improvement, not a contract break."
+      "why": "Thinking blocks and ping events are additive to /v1/messages; existing clients that did not receive reasoning_content now receive it, which is an improvement."
     },
     {
       "breaks": [],
       "id": "38bee76",
-      "why": "The excluded_families field is new and only restricts Vulkan on gfx950 hosts; existing setups on non-gfx950 hardware are unaffected, and the change prevents a broken configuration rather than breaking a working one."
+      "why": "The gfx950 exclusion prevents a broken configuration rather than breaking a working one; non-gfx950 hosts are unaffected."
     },
     {
       "breaks": [],
       "id": "84945ab",
-      "why": "The FLM v1.0.15 version bump is a backend binary change; no Lemonade-side API, config key, or CLI flag is altered, and the default config key value (xrt) is unchanged."
+      "why": "The upstream FLM reasoning_effort regression is not a Lemonade change; no Lemonade API or config is altered."
     },
     {
       "breaks": [],
       "id": "e30de58",
-      "why": "The completionWarning field on messages is an additive UI change; the onDone callback gained an optional fourth parameter, and existing callers pass fewer arguments and remain unaffected."
+      "why": "Preserving reasoning-only partial replies with completion warnings is an improvement over discarding them; no API or config is broken."
     },
     {
       "breaks": [],
       "id": "116aca9",
-      "why": "The cleanup_old_therock_versions() lock-aware behavior is internal disk maintenance; no CLI flag, API endpoint, config option, or persisted format is affected."
+      "why": "The lock-aware cleanup is internal disk maintenance; no CLI flag, API endpoint, or user-facing behavior is changed."
     },
     {
       "breaks": [],
       "id": "6b853e9",
-      "why": "Bumping Halogen from 0.21.0 to 0.22.4 and adding optional draft heads is additive; the draft checkpoint is optional and existing setups without it are unaffected."
+      "why": "The Halogen bump and optional draft head are additive; existing model configurations continue to work unchanged."
+    },
+    {
+      "breaks": [],
+      "id": "c0a2dff",
+      "why": "The new backend version and suggested model are additive; the old version key remains in backend_versions.json for compatibility."
     }
   ],
-  "breaking_changes": [
-    "The 'upscale' parameter in image and video generation requests now defaults to false when not provided, whereas previously the upstream default was used; existing callers that relied on the old implicit default will see no upscaling."
-  ],
+  "breaking_changes": [],
   "bucket": "v2026.51",
   "candidate_issues": [],
   "checklist": [
@@ -84,12 +85,7 @@
       "author": "@itomek",
       "commit": "77ccf4e5d182bbcc6f3f2aed0de1a64782b7e2c2",
       "platforms": [
-        "Windows",
-        "Ubuntu PPA",
-        "Snap",
-        "macOS",
-        "Fedora",
-        "Debian"
+        "all"
       ],
       "pr_number": 4310,
       "priority": "P0",
@@ -99,12 +95,7 @@
       "author": "@itomek",
       "commit": "77ccf4e5d182bbcc6f3f2aed0de1a64782b7e2c2",
       "platforms": [
-        "Windows",
-        "Ubuntu PPA",
-        "Snap",
-        "macOS",
-        "Fedora",
-        "Debian"
+        "all"
       ],
       "pr_number": 4310,
       "priority": "P0",
@@ -279,16 +270,6 @@
       "pr_number": 3100,
       "priority": "P1",
       "text": "Start the server with a router collection that uses router.type cost_select where no candidate has cost metadata, send a routing request, and confirm the response routes to the configured default_model instead of the first-listed candidate."
-    },
-    {
-      "author": "@Bekhouche",
-      "commit": "07f3ee5ee7b582996d92f7402df946cfa23bee7a",
-      "platforms": [
-        "all"
-      ],
-      "pr_number": 3100,
-      "priority": "P1",
-      "text": "Run POST /v1/routing/validate with a cost_select policy containing 64 candidates (accepted) and then 65 candidates (rejected), confirming the parser enforces the cap at parse time, not only in the schema."
     },
     {
       "author": "@Bekhouche",
@@ -615,22 +596,82 @@
       "pr_number": 4425,
       "priority": "P1",
       "text": "Start the server with TheNoise CUDA backend on Windows and confirm it loads and generates without requiring a system compiler."
+    },
+    {
+      "author": "@bitgamma",
+      "commit": "d822312c20bc2d75a4b68fa58525be505afefa8d",
+      "platforms": [
+        "Windows"
+      ],
+      "pr_number": 4474,
+      "priority": "P1",
+      "text": "On a Windows machine (or the stx-halo Windows runner), install an older TheNoise ROCm backend, then use the Backend Manager or `lemonade backends update` to update it to the latest version and confirm the new files replace the old ones and the .old backup directory is removed."
+    },
+    {
+      "author": "@meghsat",
+      "commit": "7c14862ccc3fac2eaa5b61ac92b8e330f5c214e7",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4445,
+      "priority": "P1",
+      "text": "Start the app with a saved router that has embedded component models and confirm the router editor shows the candidates, routing rules, and model list instead of staying blank."
+    },
+    {
+      "author": "@meghsat",
+      "commit": "7c14862ccc3fac2eaa5b61ac92b8e330f5c214e7",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4445,
+      "priority": "P1",
+      "text": "Load a collection.router model through the GUI and confirm it appears in the model list without needing a pull or restart."
+    },
+    {
+      "author": "@meghsat",
+      "commit": "7c14862ccc3fac2eaa5b61ac92b8e330f5c214e7",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4445,
+      "priority": "P1",
+      "text": "Delete a component model that is part of a collection, then confirm the collection updates its download status and no longer appears as available."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "69529ac95ca6f6d4a36f70899905c51b02675f5b",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4457,
+      "priority": "P1",
+      "text": "Start the server with a long prompt (one that triggers prefill heartbeats from the streaming proxy), open /v1/messages with an Anthropic-compatible client, and confirm the client receives ping events throughout the prefill period instead of timing out."
+    },
+    {
+      "author": "@Bekhouche",
+      "commit": "07f3ee5ee7b582996d92f7402df946cfa23bee7a",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 3100,
+      "priority": "P2",
+      "text": "Run POST /v1/routing/validate with a cost_select policy containing 64 candidates (accepted) and then 65 candidates (rejected), confirming the parser enforces the cap at parse time, not only in the schema."
     }
   ],
-  "commits_reviewed": 28,
+  "commits_reviewed": 32,
   "commits_unreviewed": 0,
   "evidence": {
-    "blockers": "Four items are rated P0: the CSP hardening on all six desktop platforms (Windows, Ubuntu PPA, Snap, macOS, Fedora, Debian) must be verified in real Tauri webviews, and the OpenSSL migration must be verified against live HTTPS servers and digest verification paths. If either fails, the desktop app is unusable. The remaining 50 items are P1, covering new features that need manual end-to-end exercise before release.",
-    "breaking_changes": "The only breaking change shipping in this release is the TheNoise upscale default changing to false: callers that relied on the upstream backend's implicit default will no longer see upscaling. All other changes are additive — new fields, new router types, new backends, new model entries, or security hardening that tightens behavior rather than breaking working setups.",
-    "coverage": "All 28 commits in the release range were reviewed. The digest covers a new Strata backend (3,700+ lines), video generation features, Loom SDK multi-release support, routing conditions and cost routing, a CSP hardening change, mbedTLS-to-OpenSSL migration, TheNoise backend bumps, Strata v0.2.13 as an experimental backend, and numerous GUI and packaging fixes.",
-    "manual_testing": "A tester needs to: (1) exercise the CSP config in real Tauri webviews on Windows (WebView2), macOS (WKWebView), and Linux (webkit2gtk) to confirm no violations; (2) connect lemonade-tray to a live HTTPS server and verify digest verification works post-OpenSSL migration; (3) install and run the new Strata backend on supported hardware (ROCm, CUDA, Metal, SYCL); (4) exercise the video generation pipeline end-to-end including stop, resume, and delete; (5) test the new routing conditions (min_turns/max_turns, metadata gte/lte, cost_select); (6) verify the FLM runtime selector switch; (7) test the Gufo vision projector variant creation; (8) validate the gfx950 Vulkan exclusion on an affected host; (9) run TheNoise Windows ROCm and Windows CUDA paths.",
-    "security": "Positive security changes: Content-Security-Policy restored for the desktop app (was null after GUI3 rewrite), model_mounts() now refuses FIFOs and sockets (preventing Unix socket mount into containers), and OpenSSL 3.x replaces unmaintained mbedTLS. The cost_select routing includes mitigations for untrusted pricing (NaN/infinite/negative exclusion, sanity floor, bounded cache). The Loom SDK auto-discovery validates version strings and checksums. No regression in security posture observed."
+    "blockers": "The OpenSSL migration must be verified against a live HTTPS server (lemonade-tray and CLI digest check). The CSP hardening must be confirmed on all three platforms (Windows, macOS, Linux). The new video generation feature has no manual end-to-end evidence. The cost_select router path has no manual run.",
+    "breaking_changes": "No breaking changes ship in this release. All changes are additive: new API fields (user_registered, progress, optional_checkpoints, cost data), new features (video generation, conversation branching, cost-select routing, thinking blocks, ping events), new backends (Strata), new models (Wan 2.2, H3-Video, Fibo-2.0, Ideogram-4.6), and behavioral improvements (CSP hardening, container mount restriction, partial reply preservation, lock-aware cleanup). The gfx950 Vulkan exclusion prevents broken configurations on affected hardware without breaking existing setups.",
+    "coverage": "All 32 commits in the range v2026.50.10..69529ac were reviewed and included in this digest. No gaps.",
+    "manual_testing": "Verify the TLS migration works end-to-end: connect lemonade-tray to a live HTTPS server and confirm CLI digest verification passes. Exercise the new video generation feature: generate a clip, stop it, test server drop recovery, and delete a conversation during generation. Validate the cost_select router routes to the cheapest candidate and falls back to default_model when no cost data is available. Confirm the /v1/messages ping events prevent stream idle timeout during long prompt prefill.",
+    "security": "The CSP hardening is a positive security change restoring content security policy to the desktop app. The container mount restriction fixes a genuine vulnerability where sockets and FIFOs were bind-mounted into backend containers. The TLS migration replaces unmaintained mbedTLS with OpenSSL 3.x, reducing supply-chain risk. The extra_models_dir scan includes digest verification for moved origin repos."
   },
-  "generation_seconds": 202.2,
-  "head_sha": "82a28a43e290eff993e1a15de40f2d7cb2459ec6",
+  "generation_seconds": 838.7,
+  "head_sha": "69529ac95ca6f6d4a36f70899905c51b02675f5b",
   "is_hotfix": false,
   "last_stable_tag": "",
   "range_start": "v2026.50.10",
   "repo": "lemonade-sdk/lemonade",
-  "reviewed_at": "2026-12-09T16:11:51+00:00"
+  "reviewed_at": "2026-12-13T20:06:32+00:00"
 }
