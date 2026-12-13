@@ -1,0 +1,42 @@
+{
+  "author": "@zaneni6",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "a984fdc42d1e3d32a78a571141810972eae7e1ee",
+  "committed_at": "2026-12-13T20:06:39+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. Only src/cpp/resources/backend_versions.json was modified: the 'flm.npu' version string was bumped from v1.0.15 to v1.0.16, and the 13 ModelScope checksum entries for the old version were replaced with entries for the new version. No CLI, API, config key, schema, or persistence format was altered.",
+    "documentation": "Not affected. The PR marks documentation as not affected, and the change (a backend version bump in an internal JSON file) does not require user-facing documentation updates.",
+    "manual_release_testing": "No human exercised the FLM v1.0.16 backend end-to-end. The only validation was static checksum matching. The bump changes a shipped backend version on NPU and fixes a regression (#4414 / ROCm/FastFlowLM#1305 where gpt-oss returned HTTP 400 at effort level low). The to-do above is the manual release test for this.",
+    "post_approval_commits": "Two PR commits: the bump commit (cb2529) and a merge-of-main commit (3f0c5bc) that @meghsat added. The merge commit was added before @meghsat's approval at 2026-12-13T12:31:26Z, so there are no post-approval commits. No post-approval churn.",
+    "review": "One approval from @meghsat with an empty review body and zero inline comments. The PR author (@zaneni6, AMD) submitted the bump; @meghsat (Satya Devineni) merged main into the branch and co-authored. Per docs/dev/contribute.md, subject area expertise in FastFlowLM/ROCm belongs to @superm1, who did not review. The change is a single-file config/JSON bump with no code logic, so the lower bar for a one-approval review is acceptable.",
+    "security": "The change adds checksums for newly pinned backend assets — a security improvement. No new code execution, credential handling, network calls, or supply-chain surface was introduced. The only risk is whether the checksums are correct; the author verified them against GitHub-published digests and the project's own checksum validation tool.",
+    "tests": "No unit or integration tests added or modified. The PR author validated locally by running tools/modelscope_mirror/modelscope_mirror.py --check-checksums and the modelscope_mirror unit tests, both passing. Spot-checked two files against GitHub-published digests. For a checksum-only update this is appropriate; no tests weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 131.2,
+  "maintainer_todos": [
+    {
+      "text": "Start Lemonade with an NPU and serve a model through the FastFlowLM backend, then run a gpt-oss request with reasoning_effort set to low and confirm it returns a response instead of HTTP 400."
+    }
+  ],
+  "merge_date": "2026-12-13T20:58:14Z",
+  "pr_number": 4483,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-13T21:02:09+00:00",
+  "reviewers": [
+    "@meghsat"
+  ],
+  "sha": "a984fdc42d1e3d32a78a571141810972eae7e1ee",
+  "shout_outs": [
+    {
+      "handle": "@meghsat",
+      "reason": "Co-authored with the PR author via a merge-of-main commit, contributing substantive review and validation of the FLM bump."
+    }
+  ],
+  "subject": "chore(flm): bump FLM to v1.0.16 (#4483)",
+  "summary": "Bumps the FastFlowLM (FLM) NPU backend from v1.0.15 to v1.0.16 in src/cpp/resources/backend_versions.json and regenerates ModelScope SHA-256 checksums for all 13 release assets.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "This commit bumps the FLM NPU backend to v1.0.16 (which fixes a regression from #4414) but the only exercise was checksum validation, not running the backend with the new version."
+}
