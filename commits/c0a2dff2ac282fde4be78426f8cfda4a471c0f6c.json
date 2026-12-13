@@ -1,0 +1,34 @@
+{
+  "author": "@bitgamma",
+  "branch": "release-v2026.51",
+  "bucket": "v2026.51",
+  "cherry_picked_from": "ae63fd8af4204cdfe0847005078ce7b32269272f",
+  "commit_sha": "c0a2dff2ac282fde4be78426f8cfda4a471c0f6c",
+  "committed_at": "2026-12-11T09:47:03-08:00",
+  "evidence": {
+    "api_compatibility": "The change is not breaking. It replaces the thenoise-0.19.1-rocm10.3.0 pin with thenoise-0.20.0-rocm10.3.0 and updates all associated SHA-256 checksums in backend_versions.json. The old version keys remain in the file (both in the github checksums section and the legacy section), so any cached reference would not silently break. The new model entry adds a suggested model to server_models.json, which is additive. No CLI flags, API endpoints, config formats, or persisted file schemas are changed.",
+    "documentation": "Per docs/dev/contribute.md, data-only model additions and backend version bumps are not documented unless they change existing behavior. The project relies on release notes and Discord for user-facing announcements. No docs files were touched by this PR.",
+    "manual_release_testing": "The commit introduces a new backend version (TheNoise 0.20.0) with new downloadable artifacts and a new suggested model (Ideogram-4.6 at 26 GB with Qwen 3 VL text encoder and Flux 2 VAE). Neither the updated backend nor the new model was independently exercised on the release branch. The cherry-pick transferred the data without any evidence of a human running it on release-v2026.51.",
+    "post_approval_commits": "None. The PR contained a single commit (fa1b32ba). The commit under review (c0a2dff) is a cherry-pick of the PR's merge commit (ae63fd8) onto the release branch. The cherry-pick is a data-only transfer — two JSON files with no code changes — so there is no risk of unreviewed behavioral drift.",
+    "review": "PR #4459 received an approval from @fl0rianr (\"LGTM\") at 2026-12-10T17:30:38Z, submitted against commit fa1b32ba which was the sole PR commit. No inline comments were filed. The PR author @bitgamma is a listed maintainer with subject-matter expertise in thenoise, cli, recipes, new backends, benchmarking, and new models per docs/dev/contribute.md. @fl0rianr, while not a thenoise specialist, is a collaborator with CI and smart-router expertise. The PR body follows the spec-driven development checklist, states the author tested locally (\"Update TheNoise, download Ideogram 4.6, generate an image with Ideogram 4.6\"), and asserts no breaking changes. No commits were added after approval.",
+    "security": "The thenoise artifact checksums are updated for v0.20.0 — expected for a version bump. New HuggingFace model checkpoint references were added (AcademiaSD/Ideogram4.6_weights, Comfy-Org/Qwen-Image-2.1, Comfy-Org/Fibo-2.0). These are standard external artifact sources the project already uses and verify via sha256 after download. No credentials, network calls beyond artifact downloads, or code execution paths were introduced.",
+    "tests": "The change touches only data files (backend_versions.json and server_models.json), so there are no unit or integration tests in this PR. The PR author reports manual end-to-end testing: downloading the new TheNoise artifacts and generating an image with Ideogram-4.6. No existing tests are weakened or deleted. The project's convention for model/registry additions is to rely on manual smoke tests rather than automated ones for data-only changes."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 184.1,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-10T18:47:54Z",
+  "pr_number": 4459,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-13T19:44:35+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "c0a2dff2ac282fde4be78426f8cfda4a471c0f6c",
+  "shout_outs": [],
+  "subject": "bump TheNoise, add Ideogram 4.6 (#4459)",
+  "summary": "Bumps TheNoise backend from v0.19.1 to v0.20.0 with updated SHA-256 asset checksums and adds the Ideogram-4.6 image generation model (26 GB, Qwen 3 VL text encoder, Flux 2 VAE) to server_models.json.",
+  "verdict": "Clean",
+  "verdict_reason": "Cherry-picked data-only change with approved PR history; TheNoise version bump and new model registration are routine config updates with no code modifications."
+}
