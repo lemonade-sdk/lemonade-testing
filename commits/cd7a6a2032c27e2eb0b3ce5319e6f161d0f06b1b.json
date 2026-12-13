@@ -1,0 +1,43 @@
+{
+  "author": "@github-actions[bot]",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "cd7a6a2032c27e2eb0b3ce5319e6f161d0f06b1b",
+  "committed_at": "2026-12-13T19:10:32+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The x_lemonade_context field is an additive field in OpenAI-compatible JSON responses (non-breaking per policy: a field that can hold more values is not breaking). The parallel field in the /status response is new. The --parallel 1 argument was restructured in launch commands but remains functionally equivalent. The system_fingerprint value changed from b12109/b12633 to b13171, but clients should not depend on its exact value.",
+    "documentation": "docs/api/lemonade.md and docs/api/openai.md were updated with fresh API response examples reflecting the new llama.cpp version and the x_lemonade_context field. docs/tools/api_examples_cache.json was regenerated. The launch command examples in lemonade.md were updated to show the --parallel argument in recipe_options instead of trailing CLI args. No separate guide or release note was added, which is appropriate for a backend version bump.",
+    "manual_release_testing": "The x_lemonade_context field is a new addition to OpenAI-compatible API responses (chat/completion and streaming chunks) containing slot_id, last_prompt_tokens, evaluated_prompt_tokens, cached_prompt_tokens, uncached_prompt_tokens, capacity_tokens, and retained_context_tokens. These fields were not previously present. The parallel field is a new key in the model status response containing context_tokens, kv, requests, and verified. The launch command for embedding models changed: --parallel 1 was moved from a trailing CLI argument to recipe_options.llamacpp_args, eliminating a duplicate. None of these user-visible changes were manually exercised on real hardware before merge.",
+    "post_approval_commits": "None. The PR contains one commit (84c5b50), and the sole approval preceded it by 31 seconds. No commits were added after approval; the branch was unchanged through merge.",
+    "review": "PR #4487 was authored by the github-actions[bot] automated update workflow. It received a single approval from @sawansri at 2026-12-13T19:10:01Z, submitted within seconds of the commit (19:10:32Z). Per docs/dev/contribute.md, @sawansri's subject areas are agents, tui, cli, new backends, launch, vLLM, and new models — not llamacpp or ROCm specifically. @superm1 is the designated llamacpp and ROCm expert but did not review this PR. There were no inline review comments. The automated review bar was met, but no subject-matter expert applied the llamacpp/ROCm lens.",
+    "security": "The commit updates three upstream backends (llama.cpp, rocm-stable, rocm-nightly) from trusted sources. All new binary artifacts include sha256 checksums in backend_versions.json, maintaining the project's supply-chain verification. No new network calls, credential handling, or code execution paths were introduced. The github-actions[bot] is the standard automation actor.",
+    "tests": "Four CI workflows ran and passed: server_download_registry (9887), Lemonade App checks (1140), Validate New stable-diffusion.cpp Release (6737), and C++ Server Build, Test, and Release (14370). All concluded success. The backend_versions.json updates include sha256 checksums for every new binary artifact, which is consistent with the project's download registry approach. No project-level tests were written or modified to exercise the new llama.cpp features."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 205.3,
+  "maintainer_todos": [
+    {
+      "text": "Run lemonade on an ROCm GPU (gfx103X–gfx120X or gfx908/gfx90a) and confirm a model loads and responds via the OpenAI-compatible chat endpoint, checking that the new x_lemonade_context field appears in the response with valid slot_id, capacity_tokens, and retained_context_tokens values."
+    },
+    {
+      "text": "Start the lemonade server, call the /status endpoint, and verify the new parallel field is present on model entries with keys context_tokens, kv, requests, and verified."
+    },
+    {
+      "text": "Launch an embeddings model (e.g. nomic-embed-text-v1) and confirm the launch command no longer repeats --parallel 1 as a separate argument; instead it appears once within recipe_options.llamacpp_args."
+    }
+  ],
+  "merge_date": "2026-12-13T20:13:33Z",
+  "pr_number": 4487,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-13T20:18:46+00:00",
+  "reviewers": [
+    "@sawansri"
+  ],
+  "sha": "cd7a6a2032c27e2eb0b3ce5319e6f161d0f06b1b",
+  "shout_outs": [],
+  "subject": "Update llama.cpp to b13171, rocm-stable to b13242, rocm-nightly to b1407 (#4487)",
+  "summary": "Updates llama.cpp backend from b12973 to b13171, rocm-stable from b1397 to b13242, and rocm-nightly from b1397 to b1407, shipping new binary checksums, a new x_lemonade_context field in OpenAI-compatible API responses, and a parallel field in the backend status endpoint.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The reviewer (sawansri) lacks the project's designated llamacpp and ROCm subject-matter expertise, and the commit introduces user-visible API additions (x_lemonade_context and a new parallel field in backend status) that have not been manually exercised on target hardware."
+}
