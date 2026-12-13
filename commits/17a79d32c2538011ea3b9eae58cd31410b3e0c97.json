@@ -1,0 +1,43 @@
+{
+  "author": "@blackdeathdrow",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "17a79d32c2538011ea3b9eae58cd31410b3e0c97",
+  "committed_at": "2026-12-13T20:55:32+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. The change only affects the internal argument list passed to the Strata Python server: --no-api-key is replaced with --api-key none, and STRATA_API_KEY may be set to \"none\" in the child env when the inherited value is empty. No CLI flag, config key, API endpoint, schema, or saved file is changed. No existing setup breaks on upgrade.",
+    "documentation": "No documentation changes required. The fix addresses an internal server startup argument; it does not affect user-facing documentation, CLI commands, config options, or API contracts.",
+    "manual_release_testing": "The change affects Strata server startup behavior when STRATA_API_KEY is set — a user-facing configuration path. The author tested end-to-end on Windows with STRATA_API_KEY set, but the reviewer did not independently exercise the path. One manual to-do item is provided.",
+    "post_approval_commits": "After @fl0rianr's final approval at 2026-12-13T19:37:56Z, one commit landed: the merge commit 612c3d88 (\"Merge branch 'main' into fix/strata-keyless-server\" by @fl0rianr at 2026-12-13T19:39:04Z). This merge pulled in PR #4388 (container backend support through host Podman), a large unrelated change. The merge itself contains no code changes to strata_server.cpp and did not alter the approved fix. The reviewer re-approved after the merge, so the post-approval merge is benign but technically changed the branch after approval.",
+    "review": "PR #4430 received two human approvals. @julianxhokaxhiu approved on 2026-12-09T10:42:46Z with a brief note that his own upcoming patch may already include the fix. @fl0rianr gave a substantive second approval on 2026-12-13T19:37:56Z after the author refined the approach from always overriding STRATA_API_KEY to overriding it only when the inherited value is empty/whitespace-only, explicitly avoiding the existing Windows environment encoding path. @fl0rianr acknowledged the CodeRabbit Unicode whitespace finding as technically valid but pre-existing and not merge-blocking. @fl0rianr's subject areas per docs/dev/contribute.md are LMX omni models, GUI, CI, and smart router; he is a maintainer but not listed for Windows or process-spawning internals. CodeRabbit raised three inline comments on the final code: (1) the Strata override now triggers a pre-existing Windows env corruption path in build_windows_environment_block, (2) a regression test for the child environment override is missing, and (3) the ASCII-only whitespace check misses U+00A0. The author responded to the Unicode whitespace comment noting it is a realistic tradeoff for the normal-case fix.",
+    "security": "No security concern. The change does not introduce credential handling, network calls, or code execution path changes beyond what already existed. Passing --api-key none to a subprocess is lower-risk than the previous --no-api-key (which silently failed to disable auth, causing 401s). The STRATA_API_KEY override in the child env is scoped to that process only. The CodeRabbit finding about Windows env corruption is a pre-existing bug in build_windows_environment_block (process_windows.cpp), not introduced by this PR, and the reviewer explicitly noted it should be fixed separately.",
+    "tests": "The commit touches only src/cpp/server/backends/strata/strata_server.cpp (6 lines added, 1 changed). There are no test changes. CodeRabbit flagged the absence of a regression test in StrataContractTest (test/cpp/test_strata_contract.cpp) that would verify the child process receives STRATA_API_KEY=none and the parent process value is unchanged. The PR author reports testing on Windows (gfx1151, hip-rdna3) with STRATA_API_KEY set in the User environment: before the fix the first chat returned 401; after, load and chat succeed at ~45 tok/s. CI checks (Backend checksums, Routing Schema Tests, Docs And Style) all passed on the merge commit. The lack of a unit or integration test is a quality gap but not a release blocker for a one-line logic fix with an author-verified manual test."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 201.1,
+  "maintainer_todos": [
+    {
+      "text": "Set STRATA_API_KEY to a non-empty value in the environment, start Lemonade with a Strata backend, and confirm the first chat returns 200 (not 401)."
+    }
+  ],
+  "merge_date": "2026-12-13T21:48:49Z",
+  "pr_number": 4430,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-13T21:53:57+00:00",
+  "reviewers": [
+    "@julianxhokaxhiu",
+    "@fl0rianr"
+  ],
+  "sha": "17a79d32c2538011ea3b9eae58cd31410b3e0c97",
+  "shout_outs": [
+    {
+      "handle": "@fl0rianr",
+      "reason": "Co-authored by on the merge commit (Co-authored-by: fl0rianr in the merge commit of PR #4430)."
+    }
+  ],
+  "subject": "fix(strata): keep the bundled server keyless when STRATA_API_KEY is set (#4430)",
+  "summary": "Fixes the Strata bundled server returning 401 when STRATA_API_KEY is set in the environment by switching from --no-api-key (which Strata ignores) to --api-key none (which wins over the env default) and only overriding STRATA_API_KEY in the child process environment when the inherited value is empty or whitespace-only.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "A merge of main into the feature branch landed after the last approval, and CodeRabbit flagged three issues (Unicode whitespace handling, missing test coverage, and a pre-existing Windows environment corruption path) that the human reviewers acknowledged but left unaddressed."
+}
