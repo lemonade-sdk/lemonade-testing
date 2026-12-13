@@ -1,0 +1,47 @@
+{
+  "author": "@meghsat",
+  "branch": "release-v2026.51",
+  "bucket": "v2026.51",
+  "cherry_picked_from": "2a839d841f178821d62b5aca3afd0d4bca88587a",
+  "commit_sha": "7c14862ccc3fac2eaa5b61ac92b8e330f5c214e7",
+  "committed_at": "2026-12-11T10:45:53-08:00",
+  "evidence": {
+    "api_compatibility": "No breaking API change. The C++ change adds a new include (lemon/model_types.h) and modifies is_downloaded() to skip the file check for collection recipes — this is an internal fix that makes previously-broken behavior work. The GUI change is additive: parseRouterPayload now accepts an additional do_not_upgrade field. The new do_not_upgrade boolean is an optional field; existing router JSON without it continues to parse. No existing config, CLI flag, or API endpoint is removed or changed in its behavior.",
+    "documentation": "The PR body links to issues #4169 and #4424 and describes the two bugs. docs/dev/documentation.md says documentation is not affected. The changes are internal fixes that correct existing broken behavior rather than adding new user-facing features, so documentation updates are appropriate as omitted.",
+    "manual_release_testing": "The commit changes two user-reachable surfaces: the router editor GUI (router JSON now loads with embedded component models) and the collection download-status heuristic (collections are no longer incorrectly marked not-downloaded). CI ran on the original PR but did not exercise the GUI or the end-to-end collection load path. A tester should verify the fix before shipping (see Maintainer To-Do).",
+    "post_approval_commits": "None. The last PR commit (d55ad8e) predates the first approval by ~9 minutes, and no commits were added after approval. The cherry-pick commit 7c14862 is a single-commit backport with no post-approval modifications.",
+    "review": "PR #4445 received one substantive review from @fl0rianr (COLLABORATOR), who is listed in docs/dev/contribute.md as having expertise in smart router, GUI, and LMX omni models — directly matching the two domains touched by this commit. @fl0rianr first submitted a COMMENTED review at 2026-12-09T20:05:56Z raising two targeted safety concerns: (1) whether mirrorsRegisteredComponents() correctly identifies redundant embedded models by name alone, and (2) whether stripping user. unconditionally could confuse built-in/custom name collisions. The author responded with a follow-up commit at 20:53:59Z (\"pr feedback: model name matching and strip user.\") before @fl0rianr submitted an APPROVED review at 21:02:49Z. No commits were added after approval. The merge commit (\"Merge branch 'main'\") at 20:00:00Z was a rebase on top of main and was superseded by the feedback commit, which is what @fl0rianr reviewed. CodeRabbit raised one inline functional correctness concern about updating dependent collections when a built-in component is deleted — this was addressed by the patch_removed() change. A separate CodeRabbit outside-diff comment noted that saved routers referencing an unshadowed user. model (routing has user. prefix but server detail returns bare name) could still fail to open; this was not addressed in the PR.",
+    "security": "No security concerns. The changes are purely functional fixes for router loading and collection download status. No credential handling, network calls, code execution paths, or permission changes are introduced. The do_not_upgrade field is validated as a boolean and does not affect any security boundary.",
+    "tests": "The commit adds 143 lines of tests across two files. On the TypeScript side, router-editor.runtime.cjs gains three test blocks: (1) a server-detail loading test confirming embedded model objects that mirror declared components are silently dropped while non-matching embedded models still trigger the lossy-save guard, (2) a deleted-component test confirming a router with a removed user. component still opens so the user can repair it and that file imports remain strict, and (3) a do_not_upgrade boolean validation test. On the C++ side, test_store_publish.cpp gains two test functions: test_a_collection_is_never_corrected_to_not_downloaded() (covers both COLLECTION_ROUTER_MODEL_RECIPE and COLLECTION_OMNI_MODEL_RECIPE) and test_deleting_a_component_takes_its_collections_down() (verifies a collection whose component is deleted becomes unavailable while unrelated collections stay available). No existing tests were weakened or deleted. The tests comprehensively exercise the new logic paths."
+  },
+  "fixes_prs": [
+    4169,
+    4424
+  ],
+  "generation_seconds": 183.9,
+  "maintainer_todos": [
+    {
+      "text": "Start the app with a saved router that has embedded component models and confirm the router editor shows the candidates, routing rules, and model list instead of staying blank."
+    },
+    {
+      "text": "Load a collection.router model through the GUI and confirm it appears in the model list without needing a pull or restart."
+    },
+    {
+      "text": "Delete a component model that is part of a collection, then confirm the collection updates its download status and no longer appears as available."
+    }
+  ],
+  "merge_date": "2026-12-10T08:27:46Z",
+  "pr_number": 4445,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-13T19:50:28+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "7c14862ccc3fac2eaa5b61ac92b8e330f5c214e7",
+  "shout_outs": [],
+  "subject": "fix(server, GUI3): Router JSON loading GUI errors (#4445)",
+  "summary": "Fixes two GUI bugs: (1) the router editor stays empty because the app rejected server-embedded component model objects as unknown data, and (2) the server marks collection.router and omni models as not downloaded because they have no files of their own, causing loaded routers and collections to disappear from the model list.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "This cherry-pick ships user-visible changes to the router editor and collection download status with thorough tests and a substantive review by a smart-router/GUI subject-matter expert, but the unaddressed CodeRabbit edge case around unshadowed user. model name resolution warrants a manual verification before release."
+}
