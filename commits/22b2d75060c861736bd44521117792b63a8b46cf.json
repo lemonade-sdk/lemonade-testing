@@ -1,0 +1,37 @@
+{
+  "author": "@mike2307",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "22b2d75060c861736bd44521117792b63a8b46cf",
+  "committed_at": "2026-12-14T13:39:12+00:00",
+  "evidence": {
+    "api_compatibility": "The PR does not introduce breaking changes. New fields (reasoning_effort_levels, input_modalities, output_modalities, supports_temperature) are added to ModelInfo but are captured on the internal record and not yet exposed on /v1/models. The three fields that are already returned on /v1/models (context_window, max_output_tokens, capability labels) may show different values for cloud models that serve /v1/model/info, but these are additive/override changes — existing clients handle the same types and the values are more accurate. The behavior change is documented in docs/guide/configuration/cloud.md.",
+    "documentation": "docs/guide/configuration/cloud.md is updated to describe the /v1/model/info fetch (5 s timeout, best-effort, 404/405/501 at debug level), the overlay merge behavior, LiteLLM multi-deployment skip, and that enriched fields are captured on the internal record but not yet exposed on /v1/models. The max_input_tokens context-window key is also documented. The PR author's own summary in the PR body is comprehensive.",
+    "manual_release_testing": "No human independently exercised the enriched cloud discovery path against a real cloud provider. The PR author tested against their own LiteLLM instance ('all four cloud models publish the full context_window, reasoning_effort_levels as effort tiers, vision/tool-calling/reasoning labels, temperature support, and input_modalities'), but this is self-testing. The enriched behavior changes user-visible fields on /v1/models (context_window, max_output_tokens, capability labels) and should be validated end-to-end against an actual provider before release. This is user-reachable behavior that was not tested by a release tester.",
+    "post_approval_commits": "No commits were added after the first (and only) approval at 2026-12-14T13:38:45Z. The final commit (20e35bc, 'docs: address fl0rianr round-5 doc and comment notes') was authored before the approval. The approval covered the complete diff.",
+    "review": "PR #4311 was reviewed by @fl0rianr, who submitted an LGTM approval (2026-12-14T13:38:45Z) after a 'long run' through the changes, and also provided review reductions (dedup suggestions) on the merged-entry refactor. The review was substantive and caught multiple issues through the iterative commit process. However, @fl0rianr's documented subject areas are 'Lemonade Mix (LMX) omni models, GUI, ci, smart router' rather than cloud API integration; the cloud domain expert in the maintainers table is @ramkrishna2910. The PR had extensive CodeRabbit automated findings that were all addressed, but no human cloud-domain reviewer participated. The PR went through 27 commits over 14 days with multiple rounds of fixes, indicating the author self-identified and resolved issues during development.",
+    "security": "No security concerns identified. The /v1/model/info fetch uses a 5-second timeout (same pattern as /v1/models), is best-effort, and 404/405/501 responses are logged at DEBUG level. The response body is size-capped (8 MB) to prevent resource exhaustion. No credentials, network calls outside the discovery flow, supply-chain changes, or code execution paths are introduced.",
+    "tests": "The PR adds 136 new test checks across 17 test cases (119 unit + 17 integration; the suite grew from 31 to 167 checks). Test coverage includes: max_input_tokens as context-window key (3 checks), reasoning effort tiers (5 checks), input/output modalities (4 checks), temperature support (4 checks), parse_model_info_index (9 checks), context-window precedence (2 checks), and 91 merged-entry enrichment checks covering 29 distinct scenarios. Integration tests cover happy-path enrichment, 404 fallback, redirect handling, and response-size capping via loopback servers. The PR author also tested against a live LiteLLM instance with four cloud models. No tests are weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 275.9,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with a cloud provider that serves /v1/model/info (e.g. LiteLLM), trigger a cache rebuild (or restart), and verify that /v1/models returns the expected enriched context_window, max_output_tokens, and capability labels (vision, reasoning) for a model that supports /v1/model/info."
+    }
+  ],
+  "merge_date": "2026-12-14T14:31:51Z",
+  "pr_number": 4311,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-14T14:38:22+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "22b2d75060c861736bd44521117792b63a8b46cf",
+  "shout_outs": [],
+  "subject": "fix(server): fetch /v1/model/info in cloud discovery (#4311)",
+  "summary": "Fetches /v1/model/info per cloud provider during discovery and merges richer per-model metadata (reasoning effort tiers, vision/modalities, temperature support, authoritative context_window, max_output_tokens) into discovered ModelInfo entries.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The commit introduces user-visible cloud discovery metadata changes (enriched context_window, max_output_tokens, and new capability labels on /v1/models) without evidence of manual release testing by someone independently exercising the enriched cloud discovery path against a real provider."
+}
