@@ -1,0 +1,49 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "8bbb7ff233ece2c567cdae1afa18b86ea05c76fc",
+  "committed_at": "2026-12-14T15:43:03+00:00",
+  "evidence": {
+    "api_compatibility": "The new reasoning_effort parameter on /v1/chat/completions is optional and documented as a new addition — existing API clients that do not send it are unaffected. The health endpoint adds a new reasoning_effort_levels field to loaded model objects, which is additive. The internal ensureChatModelReady return type changed from ModelSnapshot to {snapshot, loadedModels}, but this is an internal TypeScript function, not an external API contract. No breaking changes detected.",
+    "documentation": "The PR claims documentation is not affected in its checklist. The new reasoning_effort API parameter on /v1/chat/completions is described inline in the route arg but does not appear to be reflected in any external API spec. The reasoning_effort_levels field in the health endpoint is documented in the JSON schema inline. A public-facing spec update for the new parameter is likely needed.",
+    "manual_release_testing": "No evidence of human manual testing. The PR author reports 'Manual GUI validation' in the testing section but nothing shows a human exercised the merged code against a release candidate. The GUI menu, API parameter, and health endpoint changes are all user-reachable surfaces that should be validated before shipping.",
+    "post_approval_commits": "The final merge commit 8bbb7ff is a squash of two author commits: the initial feature (ec8ec44, 2026-12-04T11:12:01Z) and a refactor to isolate GUFO-specific code (09e5320, 2026-12-14T14:55:28Z). @bitgamma approved the refactor commit 09e5320 at 2026-12-14T15:09:38Z. No commits were added after approval. The post-approval content (the refactor) was part of the review scope and addressed the reviewer's concerns.",
+    "review": "The PR received one human approval from @bitgamma (LGTM at 2026-12-14T15:09:38Z). @bitgamma is an appropriate reviewer per docs/dev/contribute.md — subject area includes 'new backends, new models, recipes'. Three CodeRabbit inline comments flagged issues (CMake CI OFF, Omni collection menu using wrong model levels, saved preference resolution for unloaded models) that the author addressed in follow-up commits. @bitgamma raised two architectural concerns — GUFO-specific code in gguf_capabilities.h and gufo_fallback in the common reasoning_efforts.h layer — both resolved by the second commit (sha 09e53207) which moves those into src/cpp/include/lemon/backends/gufo/reasoning_efforts.h. The reviewer approved the final state after both rounds of fixes.",
+    "security": "The commit is a feature addition for reasoning effort controls. No credential handling, supply-chain changes, code execution paths beyond normal API flows, or permission broadening detected. The WrappedServer::read_reasoning_metadata function makes HTTP requests to the backend's own URL (localhost loopback) at load time only — low risk.",
+    "tests": "C++ unit tests added in test/cpp/test_reasoning_efforts.cpp cover level parsing, deduplication, backend-specific discovery (llama.cpp props, Loom /v1/models, GUFO fallback), and model-capability resolution. Runtime tests in src/app/tests/chat-thinking.runtime.cjs cover all JS/TS logic: mode resolution, parameter generation, per-model menu generation, and integration assertions against ChatView.tsx. Regression tests in chat-streaming-abort, default-chat-model, and router-load-regression were updated. A C++ test for gguf_reader visitor support was added. Loom contract test verifies native reasoning_effort passes through. All CI checks passed (C++ Server Build, vLLM, llama.cpp, stable-diffusion.cpp). One CodeRabbit comment flagged that the CMakeLists.txt add_cpp_ci_test call uses CI OFF, meaning this test will not be included in the cpp-ci-tests aggregate target or tagged with cpp-ci during packaging — a minor test-debt item."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 206.6,
+  "maintainer_todos": [
+    {
+      "text": "Open a model that supports binary thinking only and confirm the thinking menu shows exactly two options: Thinking (On) and Off."
+    },
+    {
+      "text": "Open a model that exposes native reasoning effort levels (e.g. Qwen3.8) and confirm the thinking menu shows a header labeled Reasoning effort followed by Default, none, low, medium, and xhigh options."
+    },
+    {
+      "text": "Switch between a model with native effort levels and one with only binary thinking, then switch back and confirm the menu reflects each model's capabilities correctly."
+    },
+    {
+      "text": "Send a chat message while a reasoning effort is selected and confirm the API call includes reasoning_effort set to the chosen value (e.g. xhigh) rather than the legacy enable_thinking flag."
+    },
+    {
+      "text": "Call /v1/health and confirm the loaded model entry includes a reasoning_effort_levels array with the model's native values."
+    }
+  ],
+  "merge_date": "2026-12-14T16:30:27Z",
+  "pr_number": 4364,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-14T16:35:49+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "8bbb7ff233ece2c567cdae1afa18b86ea05c76fc",
+  "shout_outs": [],
+  "subject": "feat: add thinking effort support (#4364)",
+  "summary": "Adds model-specific reasoning effort selection (beyond binary On/Off) with native capability discovery for llama.cpp, GUFO and Loom backends, a dynamic per-model thinking menu in the GUI, and a native reasoning_effort parameter on the /v1/chat/completions API.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Significant user-visible feature changes (GUI menu, API parameter, health endpoint) with no evidence a human exercised the release candidate before approval."
+}
