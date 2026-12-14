@@ -1,0 +1,36 @@
+{
+  "author": "@iswaryaalex",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "cf50c693780c3f27e3bd19882ded4c78aeddf6e7",
+  "committed_at": "2026-12-14T17:33:05+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The commit adds a new mirror group entry and pins checksums for a backend that was previously broken (404s). Existing setups that used backend_source=modelscope for Strata will now work; nothing that previously worked stops working.",
+    "documentation": "No documentation changes required. backend_versions.json is machine-generated data with an inline comment explaining its purpose. The PR fixes a missing config entry; no user-visible behavior change that needs docs.",
+    "manual_release_testing": "No manual testing to-do required. This is infrastructure work (a GitHub Actions workflow and configuration data), not a user-facing feature. The nightly mirror workflow will automatically exercise the full Strata mirroring path on the next scheduled run, and the checksum validation was already confirmed by --check-checksums in the PR description.",
+    "post_approval_commits": "None. The PR contains a single commit (c9f805a) which was the final state on the branch. No commits were added after the first approval or the latest approval, and no patches were applied post-approval.",
+    "review": "Two substantive approvals from @julianxhokaxhiu (first approval 2026-12-13T19:33:19Z) and @fl0rianr (latest approval 2026-12-13T19:44:25Z). @fl0rianr raised a minor non-blocking suggestion to include the sycl variant in the unit test for full coverage; the test was updated to cover all four Strata variants (cuda, rocm, metal, sycl). No inline review comments were filed. The project docs recommend at least one reviewer with subject-matter expertise; both reviewers have relevant scope (CI/UX and general backend knowledge).",
+    "security": "SHA-256 checksums are sourced from GitHub's published digests via --write-checksums, which is the project's established and secure pattern for pinning release artifacts. No network calls, credential handling, or supply-chain changes introduced.",
+    "tests": "All 23 unit tests pass, including the new test_strata_variants_share_one_release which validates that cuda, rocm, and metal Strata variants map to a single mirrored release. The PR description also reports --check-checksums matching every pinned file and a mirror dry run for --group strata --checksummed-only planning every asset for upload."
+  },
+  "fixes_prs": [
+    4128
+  ],
+  "generation_seconds": 137.8,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-14T18:27:46Z",
+  "pr_number": 4491,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-14T18:31:53+00:00",
+  "reviewers": [
+    "@julianxhokaxhiu",
+    "@fl0rianr"
+  ],
+  "sha": "cf50c693780c3f27e3bd19882ded4c78aeddf6e7",
+  "shout_outs": [],
+  "subject": "Mirror Strata backend releases to ModelScope (#4491)",
+  "summary": "Adds Strata backend (v0.2.13) to the ModelScope mirror workflow and pins GitHub SHA-256 checksums in backend_versions.json to fix 404 downloads for Strata users with backend_source=modelscope.",
+  "verdict": "Clean",
+  "verdict_reason": "Focused bug fix with two substantive approvals, all tests passing, no post-approval changes, and the nightly mirror will exercise the change automatically."
+}
