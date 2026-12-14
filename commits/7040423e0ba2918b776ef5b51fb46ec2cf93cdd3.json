@@ -1,0 +1,52 @@
+{
+  "author": "@superm1",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "7040423e0ba2918b776ef5b51fb46ec2cf93cdd3",
+  "committed_at": "2026-12-13T23:44:38+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking API changes. The system backend has no release_url (empty string, not a changed URL). The uninstall route rejects loom:system with a new error — users who tried to uninstall a system backend would get an explicit error instead of a silent partial failure, which is a fix. The subprocess runner API change (process_linux.cpp) is internal to the C++ server; no external API contract is affected.",
+    "documentation": "docs/dev/backends-reference.md and docs/guide/configuration/README.md were updated as part of the PR. The PR checklist states 'Documentation is affected and has been updated'. The config defaults (backend=auto, prefer_system=true) and the new system backend behavior are reflected in docs. The docs mention `prefer_system` controlling default preference, and explicit backend selection bypassing the preference — consistent with the code.",
+    "manual_release_testing": "The author explicitly stated 'Unit testing. I'm in the process of getting hrx-system landed in Debian and then can do full E2E testing later.' No human E2E run on real hardware is recorded. The new loom:system backend, the loom.prefer_system config option, the auto-selection priority changes, the explicit backend override paths, the backend uninstall guard, and the refactored subprocess timeout logic are all user-visible paths that were not manually exercised in the PR cycle.",
+    "post_approval_commits": "None. The first and latest approval both occurred at 2026-12-13T23:15:53Z. The final three commits (913d150, 9769e73, 96e70d5) — fixing review feedback, drain deadline enforcement, auto-reload checks, uninstall guards, and the noisy-descendant test — landed before approval and were covered by the review.",
+    "review": "Reviewed by @fl0rianr in four rounds over two days. First round (Dec 11) flagged SDK version compatibility as a P0 concern; the author added fallback-to-HRX behavior. Second round (Dec 12, 15:31 UTC) identified three P1/P2 issues — timeout enforcement in process_linux.cpp, auto-reload bypassing SDK checks, and uninstall unloading system models — all of which the author addressed in subsequent commits (9769e73, 96e70d5). @fl0rianr approved at 2026-12-13T23:15:53Z. No commits were added after approval. @fl0rianr is a maintainer (subject areas: LMX, GUI, CI, smart router) who substantively engaged with the backend-specific concerns.",
+    "security": "No supply-chain changes, credential handling, network calls, or permission broadening. The only new external interaction is `loom-serve --version` probing a binary on PATH, bounded by a 5-second deadline. The version probe uses the project's own ProcessManager with the enforced timeout. No new telemetry or obfuscation. The system backend cannot be uninstalled through the API, preventing accidental removal of a distro-managed binary.",
+    "tests": "Extensive. ~400 lines of new tests in test/cpp/test_loom_contract.cpp covering: version parsing (5 cases), SDK version matching (12 cases), runtime resolution logic (8 cases), system-info backend status reporting (13 cases), config/environment precedence (8 cases), router option-change reload decisions (8 cases), and subprocess timeout enforcement with hanging/noisy descendants (3 cases). test/cpp/test_runtime_config_backend_validation.cpp validates platform gating for loom:system and config schema. CodeRabbit raised 15+ inline findings across 4 review rounds; all were addressed in the final commits. One minor CodeRabbit finding on noisy_orphan exit code was accepted as non-blocking (check was relaxed to accept 0 or -1)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 305.8,
+  "maintainer_todos": [
+    {
+      "text": "Run loom-serve 0.2.0 (or compatible version) on a Strix Halo or gfx1201+ AMD GPU, then load a loom model and confirm the system backend is auto-selected and the model launches successfully."
+    },
+    {
+      "text": "Run loom-serve with a version that does not match a model bundle's SDK pin, load a loom model with loom.backend=auto, and confirm the server falls back to the managed HRX backend instead of using the mismatched system binary."
+    },
+    {
+      "text": "Set loom.prefer_system=false in config.json, start the server on a compatible GPU, and confirm loom:system is not the default_backend (hrx should be selected instead)."
+    },
+    {
+      "text": "Run `lemonade backend uninstall loom hrx` while a loom:system model is loaded and confirm the system model remains running (only the HRX model should be unloaded)."
+    },
+    {
+      "text": "Set loom.backend=system and loom.hrx_bin to an explicit path, start the server, and confirm the explicit system backend takes precedence over the configured hrx_bin."
+    },
+    {
+      "text": "On Linux, run a subprocess that writes to stdout then exits while a child process (or descendant) keeps the pipe open, and confirm the runner does not hang past the deadline."
+    }
+  ],
+  "merge_date": "2026-12-14T00:40:14Z",
+  "pr_number": 4473,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-14T00:47:08+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "7040423e0ba2918b776ef5b51fb46ec2cf93cdd3",
+  "shout_outs": [],
+  "subject": "feat(loom): add system backend using loom-serve from PATH (#4473)",
+  "summary": "Adds a loom:system backend that uses loom-serve found on PATH (e.g. from a distro package), with SDK version matching against model bundles, automatic fallback to managed HRX on mismatch, an explicit unloading guard for backend uninstallation, and a refactored Linux subprocess runner that enforces timeouts even after child exit.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The commit introduces a new user-visible backend and significantly refactors the subprocess runner, but no human manually exercised either on real hardware before merge."
+}
