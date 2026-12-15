@@ -1,0 +1,40 @@
+{
+  "author": "@dougmaitelli",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "37b2e4045432df2978a98e9ee36a72fe5369061f",
+  "committed_at": "2026-12-14T23:46:00+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. This is a bug fix: a previously rejected flag is now accepted, which only expands capability. The serve_args() function signature is unchanged. No config file format, saved state, or external API is affected.",
+    "documentation": "No documentation changes are needed. The change is a bug fix to internal serve-argument handling; it does not alter user-facing CLI options, config files, or API contracts. The PR description updates the serve-argument table in the body but no external docs require revision.",
+    "manual_release_testing": "The change adds a CLI flag to an internal allowlist so that Loom models using --memory_prewarm_bytes= (e.g. Inkling-2-Mini-Loom) can start. No end-to-end launch of such a model was observed in the PR description or comments. The PR author reported local unit test results but no manual model-load verification. The affected serve_args() path is exercised by unit tests but nothing shows a human launched a real model through it.",
+    "post_approval_commits": "One commit (b22c932e) was added after the first approval. It modifies the same three files with the substantive behavioral fix: detecting fixed backing and custom --memory_bytes= and stripping --memory_prewarm_bytes= alongside --pool_backing= and --memory_bytes=. @Geramy reviewed and approved the updated code, so the post-approval changes were within the scope of renewed review. No commits were added after the latest approval.",
+    "review": "Two approvals: @fl0rianr approved the first commit (c3f2bfd7) at 2026-12-14T15:39:18Z with 'LGTM'. A second commit (b22c932e) was pushed after that first approval, adding logic to drop recorded prewarm when fixed backing or custom memory limits are used. @Geramy then approved the updated PR at 2026-12-14T23:12:48Z. Neither reviewer is listed with 'new backends' subject-matter expertise in docs/dev/contribute.md (@fl0rianr covers LMX omni models, GUI, CI, smart router; @Geramy covers networking, security, Nexus). @coderabbitai flagged both post-approval issues (fixed backing drops prewarm, custom memory limit reconciles prewarm) and the author addressed them in the second commit.",
+    "security": "Low risk. The change adds --memory_prewarm_bytes= to an existing serve-argument allowlist (is_recordable_serve_arg) and adjusts serve_args() to drop recorded pool settings under specific user overrides. No credential handling, network calls, or auth changes. The allowlist mechanism already existed for other flags.",
+    "tests": "test/cpp/test_loom_contract.cpp adds seven new unit tests covering: elastic pool preserves recorded prewarm; custom fixed backing drops elastic pool and prewarm; custom memory limit drops prewarm; final elastic backing keeps prewarm; final fixed backing drops prewarm; custom fixed backing drops limit but keeps slab sizing; plus one additional slab-sizing scenario on gfx1201. No tests were weakened or deleted. The author ran build/loom-check/loom_bundle_checks locally (125 passed, 0 failed) with focused clang++ C++17 compilation on macOS."
+  },
+  "fixes_prs": [
+    4405
+  ],
+  "generation_seconds": 165.3,
+  "maintainer_todos": [
+    {
+      "text": "Launch Inkling-2-Mini-Loom (or another Loom model that uses --memory_prewarm_bytes) and confirm it starts without Loom rejecting the prewarm flag."
+    }
+  ],
+  "merge_date": "2026-12-15T00:43:59Z",
+  "pr_number": 4419,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-15T00:48:48+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@Geramy"
+  ],
+  "sha": "37b2e4045432df2978a98e9ee36a72fe5369061f",
+  "shout_outs": [],
+  "subject": "fix(loom): allow bundle memory prewarm size (#4419)",
+  "summary": "Adds --memory_prewarm_bytes= to the Loom serve-argument allowlist in serve_args() and drops recorded prewarm when the user requests --pool_backing=fixed or a custom --memory_bytes= limit.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "A user-facing bug fix adds a flag that was previously rejected; no evidence of manual end-to-end verification on an affected model like Inkling-2-Mini-Loom."
+}
