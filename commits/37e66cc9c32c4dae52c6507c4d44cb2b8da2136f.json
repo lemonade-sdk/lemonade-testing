@@ -1,0 +1,33 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "37e66cc9c32c4dae52c6507c4d44cb2b8da2136f",
+  "committed_at": "2026-12-15T21:29:48+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The PR does not affect any user-facing API, CLI, config, or installed behavior. It only changes how CI installs the .deb on runners that are missing the PPA.",
+    "documentation": "Not user-facing; no documentation changes required.",
+    "manual_release_testing": "This PR changes only CI workflow files and a reusable action — nothing a user runs directly. The behavior is exercised entirely in GitHub Actions runners during build, smoke, and App checks. No maintainer-facing manual test is needed for release.",
+    "post_approval_commits": "Two commits were added after fl0rianr's approval at 2026-12-15T08:43:01Z: commit 45e2d27 ('fix(ci): show the missing-PPA hint only when apt cannot find a dependency') changed the diagnostic gating from bundle-install success to apt's 'not installable' message, and commit ab669e6 ('fix(ci): install the bundled debs even when apt-get update fails') changed the shell conditional so a failed apt-get update no longer short-circuits the bundled install. These are not cosmetic changes — both alter the install behavior, error handling, and risk profile of the action. There is no evidence of renewed review after these changes. The fixes addressed CodeRabbit findings raised after approval, but the author did not request re-review.",
+    "review": "One human approval from @fl0rianr at 2026-12-15T08:43:01Z. He has CI in his subject areas per docs/dev/contribute.md, so the reviewer expertise match is appropriate. He approved with 'LGTM. The version check addresses the previously identified edge case. The minor CodeRabbit finding is valid but only affects diagnostics.' CodeRabbit raised several findings (unpopulated PPA bundle directory, missing-PPA diagnostic hidden after bundle failure, Launchpad order, PPA 404 blocking bundle install, partial-bundle case) and the author addressed all of them in follow-up commits. All CodeRabbit findings were resolved.",
+    "security": "Bundled .deb files are copied to a temp directory under /tmp with chmod 755 for the directory and chmod 644 for the files, making them readable by apt's _apt sandbox user. No new credential handling, network calls, or code execution paths. The workflow changes are additive and defensive (graceful degradation on Launchpad failure). No security concerns.",
+    "tests": "The PR author provided an extensive testing table with 11 CI test runs covering: no ppa-debs folder, artifact structure on images without bundle, smoke tests on the new build image, Launchpad-blocked CI (docker, podman legs), WSL reproduction of the permission denied bug, Launchpad down before add-apt-repository, missing-PPA error across 13 failure cases (with specific 24.04 job references), apt-get update failure across 11 cases (404/503 on Release/Packages), and a WSL end-to-end on 24.04 with real apt/dpkg. The testing is thorough and CI-based, with multiple real CI run IDs linked. No tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 391.4,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-15T22:42:55Z",
+  "pr_number": 4469,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-15T22:51:11+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "37e66cc9c32c4dae52c6507c4d44cb2b8da2136f",
+  "shout_outs": [],
+  "subject": "CI: install PPA-only runtime packages from the build artifact (#4469)",
+  "summary": "CI: install PPA-only runtime packages (e.g. libcpp-httplib0.26) from bundled .debs shipped alongside the lemonade-deb artifact so the install step does not need to reach ppa:lemonade-team/bleeding-edge on Launchpad.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Two commits were added after the sole human approval and materially changed the install logic (missing-PPA diagnostic gating and apt-get update bypass) without evidence of renewed review."
+}
