@@ -1,0 +1,40 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "f13d776ddd763e6099ed3c678b5d2fb28836bc15",
+  "committed_at": "2026-12-15T13:48:09+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking API changes. The LlamacppGpuSplit struct, vllm_parallel_world_size_from_args, and other new internals are not public contracts. The pci_bus_id field is added to GPUInfo for both NVIDIA NVML and nvidia-smi paths and to Windows AMD detection — existing setups continue to work. The nvidia-smi query gains pci.bus_id; if an older driver omits it the parser handles the missing field gracefully. The auto-tune behavior change (larger ctx_size on multi-GPU) is additive, not breaking — single-GPU systems get the same result via the existing single-pool fallback.",
+    "documentation": "No documentation or release notes changes. The PR touches user-visible behavior (context auto-tune on multi-GPU, PCI bus ID availability for GPU identification) but the author checked 'Documentation is not affected'. For a significant feature like this, a release note entry describing the new multi-GPU auto-tune behavior would be appropriate. The v2026.52 release bucket covers this merge.",
+    "manual_release_testing": "The router now resolves ctx_size differently on multi-GPU systems and re-resolves it after backend installation. The auto-context budgeting logic has new paths for per-device proportional sizing, speculative workspace charging, and layer-strand bounds. No evidence a human exercised these paths end-to-end. The CodeRabbit findings targeted specific arithmetic edge cases that unit tests cover, but the full path from system probe through GPU selection to ctx_size resolution was not manually validated.",
+    "post_approval_commits": "Zero commits added after approval. The branch history shows a single squashed merge commit. No post-approval churn to evaluate.",
+    "review": "One approval from @bitgamma at 2026-12-15T13:34:51Z. Per docs/dev/contribute.md, @bitgamma's subject areas are thenoise, CLI, recipes, new backends, benchmarking, and new models; this PR centers on auto-tune, memory budgeting, GPU detection, and device selection — areas owned by @superm1 (ROCm, system info, llamacpp), @kenvandine (Nvidia CUDA), or @ramkrishna2910 (smart router and orchestration). No reviewer with subject-matter expertise in the auto-tune system or GPU memory plumbing was identified. The PR also received several CodeRabbit findings (memory-limit alias detection, proportional sizing per-device block bound, speculative workspace charge, external ROCm binary skip) that the author addressed inline; the final code reflects all of them. No human comments were found on the PR thread. No commits were added after the approval.",
+    "security": "No credential handling, network calls, or code execution paths introduced. The Vulkan ICD directory scanning reads standard system paths (/etc/vulkan/icd.d, XDG config dirs). The AMD metrics Windows changes use existing D3DKMT queries. No security concerns identified.",
+    "tests": "Three new or expanded test files: test/cpp/test_auto_context_flow.cpp (83 lines of multi-GPU budget arithmetic), test/cpp/test_gpu_memory_selection.cpp (348 lines covering CUDA, ROCm, Vulkan split selection, Vulkan ICD manifest parsing, fit-mode flag parsing, vLLM parallel-world-size detection), and test/cpp/test_vllm_arg_resolver.cpp (34 lines of split-eligible vLLM config tests). The author reports manual testing on an RTX 5090 + RTX 4090 with 92% and 80% VRAM utilization respectively. CI checks (C++ Server Build, Validate New llama.cpp Release, Validate New stable-diffusion.cpp Release) all passed. No tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 292.8,
+  "maintainer_todos": [
+    {
+      "text": "Load a model on a system with two or more GPUs and verify the auto-tuned ctx_size is larger than the single-GPU estimate, reflecting combined free VRAM."
+    },
+    {
+      "text": "Run a single-GPU configuration and confirm the auto-tuned ctx_size is identical to the pre-change behavior (single-pool fallback)."
+    }
+  ],
+  "merge_date": "2026-12-15T14:46:20Z",
+  "pr_number": 4443,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-15T14:53:11+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "f13d776ddd763e6099ed3c678b5d2fb28836bc15",
+  "shout_outs": [],
+  "subject": "fix(auto-tune): multi gpu support (#4443)",
+  "summary": "Adds multi-GPU layer-split context sizing for llama.cpp (CUDA, ROCm, Vulkan) and tensor-parallel context sizing for vLLM on ROCm, including PCI-based GPU detection and new per-device memory budgeting.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "No maintainer has manually tested multi-GPU context auto-tune before this release ships."
+}
