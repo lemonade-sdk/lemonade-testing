@@ -1,0 +1,33 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "555e4698abff3841f97459e6b13ed251ae116eed",
+  "committed_at": "2026-12-15T07:12:32+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The diff touches only test/server_endpoints.py. No API, CLI, config, or protocol contract is modified.",
+    "documentation": "Not affected. The PR is a test-only change with no user-facing or developer-facing documentation impact.",
+    "manual_release_testing": "Not applicable. This is a test-only change (test/server_endpoints.py) that does not modify any user-facing code, API, CLI, GUI, config, or behavior. It only makes the flaky test_037 more resilient to transient HF registry errors. The /models/check-updates endpoint itself is unchanged; only the test's assertion logic was tightened to not fail when unrelated models in the cache return errors.",
+    "post_approval_commits": "None. The PR contains a single commit (sha 133b5914736238ad70129905435271e31daed32b) which is also the commit that received approval. The merge commit is 555e4698abff3841f97459e6b13ed251ae116eed.",
+    "review": "PR #4500 was approved by @fl0rianr with a single review (\"LGTM, assuming green CI ;-)\") submitted at 2026-12-14T16:57:43Z, about 11 minutes after the PR was opened. @fl0rianr's subject areas include CI, so the approval falls within their expertise. No inline comments were filed; the review was a single LGTM. No commits were added after approval.",
+    "security": "No security concerns. The change is entirely in test code, adds only requests.post calls to an internal endpoint and time.sleep, and reuses an existing retry helper.",
+    "tests": "The PR adds a new helper method _check_updates_for_test_model() with up to 3 retries and a 5-second sleep between attempts. The PR author provides a mock-based test matrix in the PR body showing all three cases: another model fails (passes immediately), test model fails once then succeeds (passes on retry), and test model fails 3 times (fails with the server error). The full integration test runs across ubuntu, ubuntu-24.04-arm, windows, and macOS CI jobs. All four workflow checks (llamacpp, vLLM, stable-diffusion.cpp, C++ Server Build/Test/Release) passed on this commit."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 131.4,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-15T08:21:00Z",
+  "pr_number": 4500,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-15T08:24:53+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "555e4698abff3841f97459e6b13ed251ae116eed",
+  "shout_outs": [],
+  "subject": "test: only assert the test model's own result in test_037 and retry its transient registry errors (#4500)",
+  "summary": "Fixes test_037_model_update_check_lifecycle flakiness by only asserting the test model's own entry in the /models/check-updates response's failed_models map and retrying transient registry errors on the endpoint, plus reusing post_pull_with_registry_retry for the test's two model pulls.",
+  "verdict": "Clean",
+  "verdict_reason": "Straightforward test-only fix for a flaky integration test with mock-based unit coverage and all CI green."
+}
