@@ -1,0 +1,33 @@
+{
+  "author": "@RedFox-Fr",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "b5cda3b8a981f6e94aefa4204617184e46c3f4b4",
+  "committed_at": "2026-12-15T13:49:13+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The change only removes two messages from a benchmark JSON data file. No API, CLI, config, or protocol contract is affected.",
+    "documentation": "No documentation updates required. The scenario name stays `code-debug` and no CLI flag, config, or documented behaviour changed. CodeRabbit had suggested updating `docs/guide/cli.md` if the scenario were renamed, but it was not renamed.",
+    "manual_release_testing": "The commit changes a benchmark scenario's prompt. No new user-facing behaviour, API, CLI flag, or config option is introduced. Benchmark results for the `code-debug` scenario will change, but the scenario is not a user-facing feature that needs release-critical manual exercise. No to-do written.",
+    "post_approval_commits": "No post-approval commits. The single PR commit (9815019b) was the one approved on 2026-12-10.",
+    "review": "PR #4446 was approved by @bitgamma (subject-area expertise: benchmarking, CLI) on 2026-12-10 with the comment 'LGTM. @iswaryaalex please have a look as well'. CodeRabbit flagged that `--compare` would match old saved results against the new prompt without bumping `metrics_version` or renaming the scenario; the author chose to keep the scenario name. The reviewer approved without addressing this comparison artefact. CodeRabbit is a bot, not a human reviewer, so it does not count as subject-matter review.",
+    "security": "No security concerns. The change removes data from a static JSON scenario file. No credentials, network calls, code execution, or permission changes.",
+    "tests": "This is a data-only change to `src/cpp/resources/bench_scenarios.json` (removing two JSON lines). No new source code was added, so there are no new tests to evaluate. The change is self-evidently correct — deleting a trailing message from a benchmark scenario."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 163.1,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-15T13:49:13Z",
+  "pr_number": 4446,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-15T14:50:51+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "b5cda3b8a981f6e94aefa4204617184e46c3f4b4",
+  "shout_outs": [],
+  "subject": "fix(bench): remove trailing assistant message from code-debug scenario (#4446)",
+  "summary": "Removes the trailing assistant message from the bundled code-debug benchmark scenario so that it ends with a user question like the other scenarios, preventing models that treat a closed code fence as EOS from emitting empty responses and skewing benchmark results.",
+  "verdict": "Clean",
+  "verdict_reason": "A minimal, well-scoped data fix to a single benchmark scenario with expert review from the benchmarking maintainer and all CI passing."
+}
