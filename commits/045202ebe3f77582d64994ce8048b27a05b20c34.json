@@ -1,0 +1,33 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "045202ebe3f77582d64994ce8048b27a05b20c34",
+  "committed_at": "2026-12-15T08:17:46+00:00",
+  "evidence": {
+    "api_compatibility": "No user-facing API, CLI, config, or artifact changes. The PPA build-dep Dockerfile change (.ubuntu/Dockerfile) affects the build image, not the shipped server. The launchpad-ppa.yml change to stable upgrade baseline pinning affects the upgrade test CI job, not the installed server. No breaking changes.",
+    "documentation": "No user-facing or developer-facing documentation affected. CI workflow changes do not require documentation updates. The PR correctly checked the 'Documentation is not affected by this change' box.",
+    "manual_release_testing": "This commit changes only internal CI workflows and a build-dep Dockerfile layer. It does not ship any user-facing behavior — no API, CLI, GUI, config option, or installed artifact changes. A manual tester exercising the release candidate would not encounter any surface affected by this PR. The arm64 CI run for the new Dockerfile check was pending at merge time; that is residual build-system risk, not release-surface risk.",
+    "post_approval_commits": "The branch had two commits: 8cc15b31 (initial, approved) and 97e210fd (post-approval, 2026-12-14T23:43:10Z, after approval at 08:40:16Z). The post-approval commit 97e210fd directly addressed @fl0rianr's suggestion by replacing name-only comparison with full ${Package}:${Architecture}=${Version} identity comparison in .ubuntu/Dockerfile — three lines changed (two comparison commands plus error message text). It did not add new behavior, weaken tests, or change the security/API/CLI posture; it made the test stricter. However, the commit was not re-approved after the change, which is a procedural gap. The PR author responded to the suggestion in a PR comment confirming the fix.",
+    "review": "PR #4495 was approved by @fl0rianr on 2026-12-14T08:40:16Z. @fl0rianr covers ci in docs/dev/contribute.md so subject-matter expertise was present. The approval noted a concern that the saved .deb validation compared package names only and suggested comparing full package identity. The review was substantive and caught a real gap. No inline comments were filed separately. The PR body includes a detailed test matrix showing amd64 and arm64 runs, edge cases (wrong version, wrong architecture, missing/extra deb, epoch versions), and links to real CI runs (Publish Containers run 49490605395, Upgrade test run 49229660043).",
+    "security": "No security concerns. The changes are CI workflow and build-dep Dockerfile improvements. The dpkg-query and dpkg-deb commands operate on locally built artifacts; no external credential handling, network calls, or code execution paths are introduced.",
+    "tests": "No standalone test files were added (this is CI workflow code). The PR body includes an extensive ad-hoc test matrix covering Dockerfile validation on amd64 and arm64 against the real nightly PPA, wrong-version deb, wrong-architecture deb, missing/extra deb, epoch versions, stable upgrade baseline resolution from multiple unordered versions, and missing PPA index retry. CI checks all passed on merge: Publish Containers (run 49490605395), Validate New llama.cpp Release (run 9659), Validate New stable-diffusion.cpp Release (run 6811), C++ Server Build Test and Release (run 14445). The arm64 CI coverage for the new Dockerfile check was not yet available at merge time (the author noted it would be tested on the first nightly after merge)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 160.1,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-15T09:57:08Z",
+  "pr_number": 4495,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-15T10:01:50+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "045202ebe3f77582d64994ce8048b27a05b20c34",
+  "shout_outs": [],
+  "subject": "CI: check the saved PPA debs on both architectures before publishing, pin the stable upgrade baseline (#4495)",
+  "summary": "CI: adds architecture-aware .deb identity checks in the PPA build-dep Dockerfile layer (validating name:arch=version before push), removes the old empty-folder check from build-container.yml, and pins the upgrade test to install the newest ppa:lemonade-team/stable version via dpkg compare-versions instead of relying on apt's candidate.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "A post-approval commit strengthened the PPA .deb validation logic (full name:arch=version comparison replacing name-only) but was not re-approved by the reviewer after the change."
+}
