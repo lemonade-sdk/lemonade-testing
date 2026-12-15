@@ -1,0 +1,43 @@
+{
+  "author": "@PCAssistSoftware",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "117c724c2f43240e6834b31c65a7c99d09b664b7",
+  "committed_at": "2026-12-15T00:03:30+00:00",
+  "evidence": {
+    "api_compatibility": "The app now sends include_paths=true as a query parameter on GET /v1/models/{id}/files — a non-breaking addition since older servers that ignore unknown query params will return data without paths, and the UI hides the path UI when no paths are returned. A new optional path field on ModelFileInfo does not break existing clients. No breaking changes.",
+    "documentation": "No documentation changes required. The PR only touches the GUI app; the server API was unchanged (include_paths=true already existed). The author correctly marked documentation as unaffected.",
+    "manual_release_testing": "The PR author tested against their own lemond 2026.51.0 server on Windows and confirmed paths, collapse, expand, and copy all work. However, no human has exercised this feature against a release candidate build. The feature is user-visible in the GUI Files tab and should be tested before shipping.",
+    "post_approval_commits": "No commits were added after the first or latest approval. The last commit (32c6e05) was merged at 00:03:30 and the approval was at 00:02:51 on the same PR, meaning the approval covers the final state. Four commits were squashed into the merge: initial feature, POSIX/Windows path fix, collapsible row refactor, and copy-failure feedback.",
+    "review": "The PR was approved by @fl0rianr (GUI/app reviewer per contribute.md) with \"LGTM\" submitted at 2026-12-15T00:02:51Z after all four commits. CodeRabbit bot flagged four inline issues (POSIX backslash handling, Windows drive-root separator, directory-backed entries, copy failure feedback) and the author addressed all of them in subsequent commits. No human reviewer left inline comments or requested changes. The approval was given after the final commit (32c6e05), so the branch did not diverge post-approval.",
+    "security": "No security concerns. The change reads paths from the server and copies them to the clipboard via the standard Clipboard API with a fallback. No code execution, network calls, credential handling, or permission broadening introduced.",
+    "tests": "The PR adds 8 new Playwright accessibility tests (A184a–A184e plus two expanded) and widens the test route glob to match the new query string. All 10 Files tab tests pass. Tests cover path display, expand/collapse, copy button, copy failure with manual fallback, and axe WCAG 2.1 AA scan. No existing tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 183.2,
+  "maintainer_todos": [
+    {
+      "text": "Open the Files tab on a model that has downloaded files, confirm each file shows its full server path expanded below it, and that the Expand all / Collapse all toggle works."
+    },
+    {
+      "text": "Click the copy button next to a file path, confirm the copied tick appears, and verify the path value was placed on the clipboard."
+    },
+    {
+      "text": "Open the Files tab on a model backed by a directory entry (e.g., RyzenAI) and confirm the path shows the real directory, not a parent-folder shortcut."
+    }
+  ],
+  "merge_date": "2026-12-15T00:56:38Z",
+  "pr_number": 4476,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-15T01:01:27+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "117c724c2f43240e6834b31c65a7c99d09b664b7",
+  "shout_outs": [],
+  "subject": "feat(app): show model location on the Files tab (#4476)",
+  "summary": "Adds collapsible per-file paths with a copy button to the Files tab in the GUI app, using the existing include_paths=true query parameter on GET /v1/models/{id}/files to show each file's full server location.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "New user-visible Files tab feature (collapsible path display with copy button) should be manually exercised on the release candidate."
+}
