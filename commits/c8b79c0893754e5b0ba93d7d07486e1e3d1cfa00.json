@@ -1,0 +1,37 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "c8b79c0893754e5b0ba93d7d07486e1e3d1cfa00",
+  "committed_at": "2026-12-15T22:42:03+00:00",
+  "evidence": {
+    "api_compatibility": "This commit changes the behavior of GET /v1/models with show_all=true: recipes whose only supported backends are experimental or guest are now hidden until installation. This is a visibility narrowing, not a breaking change — it does not cause existing setups to fail on upgrade; it changes what a user sees. The delete_model path was also fixed to resolve hidden models by alias, preventing a regression where uninstalling an experimental backend would make model deletion throw 'Model not found'.",
+    "documentation": "docs/api/lemonade.md updated to reflect the broader filter ('experimental or guest' instead of only 'guest'). docs/dev/specs/container-backends.md updated to match. src/cpp/server/routes/lemonade/system/system_info.cpp notes string updated. The generated docs were regenerated and committed. All documentation changes are consistent with the code changes.",
+    "manual_release_testing": "No human end-to-end testing evidence was found. The visibility change affects a user-facing API endpoint (GET /v1/models) and the model deletion path — both are user-reachable. CI runs cover the core test suites but do not run the full model lifecycle (install backend → list models with show_all=true → observe visibility → uninstall backend → confirm deletion still works). See maintainer to-do for what to verify.",
+    "post_approval_commits": "Four commits were added after the first (and only) approval at 2026-12-15T14:10:23Z: (1) 36432f1 'fix(test): change action order that backend is installed first' — moves install-before-list in validate_vllm.py; (2) a5f9ed1 'fix(test): expand install order correction' — adds ensure_optional_backend() helper and uses it in server_systemone.py and setUpClass; (3) 16b4d62 'fix(test): adress remaining edge cases' — adds offline-mode skip for ONNX test and resolves 'auto' backend to default_backend; (4) 16439da 'fix(test): guest backensds back to before, experimental only' — narrows tier check from ('experimental','guest') to 'experimental' only. All are test-only changes authored by the PR author with no behavioral or API impact. No renewed approval was sought. These are standard self-fixes for CI failures and do not alter the shipped feature.",
+    "review": "@bitgamma approved with 'LGTM' at 2026-12-15T14:10:23Z. Per contribute.md, @bitgamma has subject-matter expertise in recipes, new backends, and models — adequate coverage. CodeRabbit flagged the model deletion regression (models hidden after backend removal become unresolvable for deletion) and @fl0rianr addressed it with the expanded delete path that includes hidden model aliases. No substantive human review comments were posted beyond the approval. A single LGTM on a 10-file change to core model visibility and deletion logic is thin, though the change scope is well-scoped and the deletion fix was caught by automated review.",
+    "security": "No security concerns identified. No credential handling, network calls, permission broadening, supply-chain changes, or code execution paths introduced.",
+    "tests": "New test added in test/server_systemone.py exercising the ONNX model registration flow with the ensure_optional_backend helper. Test infrastructure in test/utils/server_base.py gained ensure_optional_backend() to install experimental backends before model visibility blocks them, and validate_vllm.py was re-ordered so the backend is installed before listing hot models. No tests were weakened or deleted. The new helper and test adjustments demonstrate the change was exercised in CI."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 176.4,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with a vLLM ROCm backend installed, call GET /v1/models with show_all=true, confirm vLLM models appear, then uninstall the vLLM ROCm backend and confirm those same models are now hidden from the response."
+    }
+  ],
+  "merge_date": "2026-12-15T22:42:22Z",
+  "pr_number": 4512,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-15T23:37:14+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "c8b79c0893754e5b0ba93d7d07486e1e3d1cfa00",
+  "shout_outs": [],
+  "subject": "Hide experimental backend models until backend installation (#4512)",
+  "summary": "Broadens the model visibility filter so recipes whose only supported backends are experimental or guest stay hidden from GET /v1/models with show_all=true until one of those backends is installed, and fixes model deletion to handle hidden models.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Four test-fix commits were added after approval; they are self-contained and do not change shipped behavior, but the sole human approval was brief and the visibility logic touches core model management."
+}
