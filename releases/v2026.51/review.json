@@ -4,83 +4,93 @@
     {
       "breaks": [],
       "id": "5066b46",
-      "why": "Device summary string is descriptive text only; the set of supported GPUs is unchanged."
+      "why": "The device summary string is a human-readable label only; the supported GPU set is unchanged."
     },
     {
       "breaks": [],
       "id": "c9294e7",
-      "why": "The user_registered boolean is a new field; clients ignoring unknown fields are unaffected."
+      "why": "Adds the user_registered boolean field to model objects — new field, no existing field removed or altered."
     },
     {
       "breaks": [],
       "id": "77ccf4e",
-      "why": "The CSP was null before; setting it adds restrictions but does not alter any CLI flags, API endpoints, config schema, or persisted file formats."
+      "why": "Sets a CSP where none existed before; no CLI flags, API endpoints, config schemas, or persisted formats are altered."
     },
     {
       "breaks": [],
       "id": "2d935b0",
-      "why": "The OpenSSL migration replaces the TLS library without changing the TLS interface; existing HTTPS connections continue to work."
+      "why": "Build-time dependency change (OpenSSL 3.0) — no CLI flags, API endpoints, config schemas, or persisted formats are altered."
     },
     {
       "breaks": [],
       "id": "07f3ee5",
-      "why": "The cost classifier and cost_select router type are additive; existing routing configurations continue to work unchanged."
+      "why": "Adds a new cost_select router type; existing routing configurations continue to work unchanged."
     },
     {
       "breaks": [],
       "id": "83a0f8c",
-      "why": "The upscale default change is a behavioral improvement for callers that never explicitly set the parameter; the API contract is unchanged."
+      "why": "Upscale parameter still accepts the same values; new model entries are additive. The default changed from backend-dependent to false, but the API contract is unchanged."
     },
     {
       "breaks": [],
       "id": "18128de",
-      "why": "The progress field is an addition to GET /v1/videos/{id}; existing clients ignore unknown fields."
+      "why": "Adds a progress field to GET /v1/videos/{id} that is present only while the video runs and absent otherwise; existing clients ignore the new field."
     },
     {
       "breaks": [],
       "id": "22f08e9",
-      "why": "The container mount restriction prevents a previously broken path (mounting sockets/FIFOs); regular file and directory mounts continue to work."
+      "why": "Tightens internal path validation for container mounts; all existing setups using regular files or directories continue to work."
     },
     {
       "breaks": [],
       "id": "7f8cee5",
-      "why": "Thinking blocks and ping events are additive to /v1/messages; existing clients that did not receive reasoning_content now receive it, which is an improvement."
+      "why": "Adds thinking and signature content block types to /v1/messages; existing clients that ignore unknown fields are unaffected."
     },
     {
       "breaks": [],
       "id": "38bee76",
-      "why": "The gfx950 exclusion prevents a broken configuration rather than breaking a working one; non-gfx950 hosts are unaffected."
+      "why": "Additive excluded_families field prevents a broken gfx950 configuration rather than breaking a working one; all non-gfx950 setups are unaffected."
     },
     {
       "breaks": [],
       "id": "84945ab",
-      "why": "The upstream FLM reasoning_effort regression is not a Lemonade change; no Lemonade API or config is altered."
+      "why": "Bumps the FLM NPU backend version; no Lemonade-side API, config, or persisted format changes."
     },
     {
       "breaks": [],
       "id": "e30de58",
-      "why": "Preserving reasoning-only partial replies with completion warnings is an improvement over discarding them; no API or config is broken."
+      "why": "Adds an optional fourth parameter to onDone; existing callers pass fewer arguments and remain unaffected."
     },
     {
       "breaks": [],
       "id": "116aca9",
-      "why": "The lock-aware cleanup is internal disk maintenance; no CLI flag, API endpoint, or user-facing behavior is changed."
+      "why": "Internal lock-aware disk cleanup; no CLI flags, API endpoints, config formats, or persistence formats are affected."
     },
     {
       "breaks": [],
       "id": "6b853e9",
-      "why": "The Halogen bump and optional draft head are additive; existing model configurations continue to work unchanged."
+      "why": "Bumps Halogen to 0.22.4 and adds an optional draft head; no existing setup is broken."
     },
     {
       "breaks": [],
       "id": "c0a2dff",
-      "why": "The new backend version and suggested model are additive; the old version key remains in backend_versions.json for compatibility."
+      "why": "Updates thenoise backend checksums and adds a suggested model entry; old version keys remain in backend_versions.json."
     }
   ],
   "breaking_changes": [],
   "bucket": "v2026.51",
   "candidate_issues": [],
   "checklist": [
+    {
+      "author": "@julianxhokaxhiu",
+      "commit": "23d403d8b3cb966a836bcd2f68d9af1fbcc9ee2e",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4197,
+      "priority": "P0",
+      "text": "Open the Backend Manager GUI, locate the FastFlowLM backend card, switch the Runtime selector from XRT to HRX, and confirm the UI shows the update-in-progress state and the backend is usable after the selected build downloads."
+    },
     {
       "author": "@itomek",
       "commit": "77ccf4e5d182bbcc6f3f2aed0de1a64782b7e2c2",
@@ -120,16 +130,6 @@
       "pr_number": 4347,
       "priority": "P0",
       "text": "Run the CLI digest verification command (e.g. `lemonade verify` on a downloaded artifact) and confirm the SHA-256 hash check passes against the expected value."
-    },
-    {
-      "author": "@julianxhokaxhiu",
-      "commit": "23d403d8b3cb966a836bcd2f68d9af1fbcc9ee2e",
-      "platforms": [
-        "all"
-      ],
-      "pr_number": 4197,
-      "priority": "P1",
-      "text": "Open the Backend Manager GUI, locate the FastFlowLM backend card, switch the Runtime selector from XRT to HRX, and confirm the UI shows the update-in-progress state and the backend is usable after the selected build downloads."
     },
     {
       "author": "@Bekhouche",
@@ -525,10 +525,7 @@
       "author": "@superm1",
       "commit": "38bee763981f5899e1b3bc2a2965b744cc3c118b",
       "platforms": [
-        "Ubuntu PPA",
-        "Snap",
-        "Fedora",
-        "Debian"
+        "Fedora"
       ],
       "pr_number": 4413,
       "priority": "P1",
@@ -538,10 +535,7 @@
       "author": "@superm1",
       "commit": "38bee763981f5899e1b3bc2a2965b744cc3c118b",
       "platforms": [
-        "Ubuntu PPA",
-        "Snap",
-        "Fedora",
-        "Debian"
+        "Fedora"
       ],
       "pr_number": 4413,
       "priority": "P1",
@@ -658,20 +652,20 @@
       "text": "Run POST /v1/routing/validate with a cost_select policy containing 64 candidates (accepted) and then 65 candidates (rejected), confirming the parser enforces the cap at parse time, not only in the schema."
     }
   ],
-  "commits_reviewed": 32,
+  "commits_reviewed": 33,
   "commits_unreviewed": 0,
   "evidence": {
-    "blockers": "The OpenSSL migration must be verified against a live HTTPS server (lemonade-tray and CLI digest check). The CSP hardening must be confirmed on all three platforms (Windows, macOS, Linux). The new video generation feature has no manual end-to-end evidence. The cost_select router path has no manual run.",
-    "breaking_changes": "No breaking changes ship in this release. All changes are additive: new API fields (user_registered, progress, optional_checkpoints, cost data), new features (video generation, conversation branching, cost-select routing, thinking blocks, ping events), new backends (Strata), new models (Wan 2.2, H3-Video, Fibo-2.0, Ideogram-4.6), and behavioral improvements (CSP hardening, container mount restriction, partial reply preservation, lock-aware cleanup). The gfx950 Vulkan exclusion prevents broken configurations on affected hardware without breaking existing setups.",
-    "coverage": "All 32 commits in the range v2026.50.10..69529ac were reviewed and included in this digest. No gaps.",
-    "manual_testing": "Verify the TLS migration works end-to-end: connect lemonade-tray to a live HTTPS server and confirm CLI digest verification passes. Exercise the new video generation feature: generate a clip, stop it, test server drop recovery, and delete a conversation during generation. Validate the cost_select router routes to the cheapest candidate and falls back to default_model when no cost data is available. Confirm the /v1/messages ping events prevent stream idle timeout during long prompt prefill.",
-    "security": "The CSP hardening is a positive security change restoring content security policy to the desktop app. The container mount restriction fixes a genuine vulnerability where sockets and FIFOs were bind-mounted into backend containers. The TLS migration replaces unmaintained mbedTLS with OpenSSL 3.x, reducing supply-chain risk. The extra_models_dir scan includes digest verification for moved origin repos."
+    "blockers": "Two families of blocks: (1) the TLS migration from mbedTLS to OpenSSL 3.x — lemonade-tray must connect to a real HTTPS server and CLI digest verification must pass against expected SHA-256 values, because subtle EVP API or library-loading issues could surface only under real TLS traffic; (2) CSP enforcement in the desktop app must be verified on Windows (WebView2), macOS (WKWebView), and Linux (webkit2gtk), since the Playwright CSP test uses Chromium, not the native webview. The video generation end-to-end flow, Strata backend install and model runs, and the FLM runtime selector are not blockers but are the highest-surface items a tester should clear first.",
+    "breaking_changes": "No breaking changes ship in this release. The OpenSSL 3.x build dependency is a developer-side change with no user-facing effect. All API additions (user_registered, progress, thinking blocks, ping events, excluded_families, optional_checkpoints, cost_select router type) are additive or guard against broken configurations. The TLS migration replaces an unmaintained dependency without changing any CLI, API, or config contract.",
+    "coverage": "33 commits reviewed across the v2026.50.10..f4080eb range covering the full stack: backend installations (Strata, FLM, vLLM, Halogen, TheNoise), GUI features (video generation, conversation branching, custom model editor, router editor, CSP hardening), API changes (routing conditions, cost routing, thinking blocks, ping events, system-info), packaging (Debian Recommends, Windows long paths), and internal fixes (container mounts, digest verification, TLS migration). CI passes on all platforms. No evidence of manual end-to-end exercise for the video generation flow, Strata backend install and model runs, the FLM runtime selector, cost routing with real cost metadata, TheNoise Windows backends, the TLS migration against real HTTPS servers, or the OpenAI-to-Anthropic ping events.",
+    "manual_testing": "OpenSSL migration against a live HTTPS server (lemonade-tray) and CLI digest verification (lemonade verify). CSP enforcement on Windows, macOS, and Linux desktop app. Video generation end-to-end with a model (Wan2.1-T2V-1.3B): generate, stop, server-drop recovery, and conversation delete. Strata backend install and model run on hardware (ROCM or CUDA). FLM runtime selector: switch XRT to HRX in the GUI. Cost routing with real cost metadata through cost_select. TheNoise Windows ROCm and CUDA backends (82a28a4). Windows long-path backend update swap (d822312). The ping event emission with a long prompt through /v1/messages.",
+    "security": "CSP hardening (77ccf4e) is a positive security improvement for the desktop app. The OpenSSL migration (2d935b0) replaces unmaintained mbedTLS, reducing supply-chain risk. Container mount validation (22f08e9) blocks bind-mount of sockets and FIFOs, closing a real privilege-escalation vector. The cost routing trust shift (07f3ee5) treats cloud-reported pricing as routing input but includes safeguards: NaN/negative/infinite values excluded, sanity floor at $0.000001/M, bounded 4096-entry price cache. The long-path fix (d822312) uses \\?\\ prefixes only on internally constructed paths from known staging directories. No credential handling or supply-chain risks observed beyond standard backend download verification."
   },
-  "generation_seconds": 838.7,
-  "head_sha": "69529ac95ca6f6d4a36f70899905c51b02675f5b",
+  "generation_seconds": 356.0,
+  "head_sha": "f4080ebd4060f9fc0688336a6572a0db40c0acd6",
   "is_hotfix": false,
   "last_stable_tag": "",
   "range_start": "v2026.50.10",
   "repo": "lemonade-sdk/lemonade",
-  "reviewed_at": "2026-12-13T20:06:32+00:00"
+  "reviewed_at": "2026-12-16T00:39:41+00:00"
 }
