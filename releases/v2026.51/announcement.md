@@ -1,36 +1,38 @@
-## Lemonade v2026.51.4
+## Lemonade v2026.51.5
 
 ### ⚠️ These notes are AI generated and will be revised by a human ⚠️
 
-@everyone v2026.51.4 is out: Strata debuts as an experimental backend with 27 models; TheNoise gets Wan 2.2 video, Ideogram-4.6, and Windows CUDA; video models land their own tab in chat; the router ranks by cost; and the FLM NPU runtime becomes selectable from the GUI.
+@everyone v2026.51 is out: Strata debuts with 27 new models, video generation lands right in chat, the router now picks the cheapest model automatically, and TheNoise adds Windows CUDA + Ideogram-4.6!
 
-### 🧪 Strata backend with 27 models across four platforms
+### 🧪 Strata debuts with 27 models
 
-`@julianxhokaxhiu` added Strata v0.2.13 as an experimental backend — 27 models spanning Qwen3.6, Flash-Next, Swift, Coder, Unsloth, Gyro and ready-made NVFP4 families, with CUDA, ROCm, Metal and SYCL support and per-model GPU memory pool detection. Thanks `@iswaryaalex` and `@theCalcaholic` for the help.
+`@julianxhokaxhiu` brought Strata v0.2.13 as an experimental backend — 27 models spanning Qwen3.6, Flash-Next, Swift, Coder, Unsloth, Gyro, and NVFP4 families across CUDA, ROCm, Metal, and SYCL. Thanks `@iswaryaalex` and `@theCalcaholic` for the help.
 
-### 🎬 TheNoise v0.20.0: Wan 2.2 video, Ideogram-4.6, Windows CUDA
+### 🎬 Video models in chat, now with progress tracking
 
-`@bitgamma` brought Wan 2.2 I2V-A14B-Turbo, H3-Video-Turbo and Fibo-2.0-Edit-Turbo video models to TheNoise, added the Ideogram-4.6 image model, landed Windows x86_64 CUDA support (alongside Linux), and disabled the spatial upscaler by default for both image and video generation.
+`@Bekhouche` added video as a selectable model kind with its own filter tab in the chat composer, so you can generate, stop, resume, and download clips in one place. The video progress endpoint reports stage, completed count, and total so you know exactly where things stand.
 
-### 🎥 Video models get their own tab in chat
+### 💥 TheNoise v0.20.0 with Windows CUDA and Ideogram-4.6
 
-`@Bekhouche` made video models appear as "Video" in the chat model list with a dedicated filter tab — you can send prompts to a video model, watch it generate, stop or resume, and download the clip. The progress API reports stage, completed and total counts while the clip runs.
+`@bitgamma` added Wan 2.2 video models (I2V-A14B-Turbo, H3-Video-Turbo, Fibo-2.0-Edit-Turbo) and the new Ideogram-4.6 image generation model to TheNoise — Windows gets CUDA support, and the spatial upscaler is disabled by default now so generation runs fast out of the box.
 
-### 💸 Route to the cheapest model
+### 💰 Cost classifier picks the cheapest model
 
-`@Bekhouche` added a cost classifier and `cost_select` routing sugar — the router ranks candidates by `cost_input_per_million + cost_output_per_million` and sends your request to whichever is cheapest, falling back to the default model when no candidate has cost data. Thanks `@SlawomirNowaczyk` and `@meghsat` for wiring it up.
+`@Bekhouche` added a new `cost` classifier and `cost_select` routing sugar — ranks candidates by their combined input and output cost and routes to the cheapest, falling back to `default_model` when no candidate has cost data. Thanks `@SlawomirNowaczyk` and `@meghsat` for the help.
 
-### 🔄 FLM NPU runtime switchable from the GUI
+### ⚡ FLM runtime selector in the GUI
 
-`@julianxhokaxhiu` added a runtime selector in the GUI (XRT vs HRX) with automatic download and verify — just pick your build and Lemonade swaps it in for you. Thanks `@fl0rianr` for the help.
+`@julianxhokaxhiu` added a Runtime selector in the GUI and a new `flm.runtime` config key so you can switch between XRT and HRX builds of FastFlowLM — it reuses the existing update mechanism to download and verify the selected build before replacing the installed one. Thanks `@fl0rianr` for the help.
 
 ### Additional Improvements
 
-- `@fl0rianr` added conversation branching in the chat view — copy any message into a branch that keeps history up to that point.
-- `@Izayauh` added thinking blocks (thinking_delta, signature_delta) to Anthropic `/v1/messages` streaming, and `@fl0rianr` fixed ping event re-emission so Claude Code won't idle-timeout on long prompt prefills.
-- `@ramkrishna2910` fixed the desktop app preserving partial reasoning replies with completion warnings after reload.
-- `@ramkrishna2910` added `--no-mmproj` support so a vision model can load text-only by omitting `--mmproj`.
-- `@pwilkin` added Loom model bundle support from `extra_models_dir` so bundles can live alongside your custom models.
-- `@fl0rianr` added Gufo vision projector (mmproj) checkpoint support in the GUI, and `@meghsat` fixed the router editor staying empty for collection.router models.
+- `@Bekhouche` added native trajectory-signal routing conditions (`min_turns`, `max_turns`) and `gte`/`lte` numeric comparators for metadata.
+- `@julianxhokaxhiu` added conversation branching in the chat view — copy any message and branch with full history. Thanks `@meghsat` for the help.
+- `@Izayauh` added thinking blocks and ping events to the OpenAI-to-Anthropic streaming adapter so reasoning content comes through. Thanks `@manderson240` and `@fl0rianr` for the help.
+- `@itomek` set a Content-Security-Policy header for the Tauri desktop app. Thanks `@ramkrishna2910` for the help.
+- `@superm1` migrated TLS from mbedTLS to OpenSSL 3.x, added OS-level locking for ROCm runtime cleanup, and excluded MI350 GPUs from Vulkan support.
+- `@ramkrishna2910` added `--no-mmproj` to load vision models text-only, and preserves partial chat replies with visible completion warnings after reload.
+- `@fl0rianr` added `user_registered` to model-listing API responses and dynamic checkpoint fields in the Custom Model Editor.
+- `@pwilkin` added support for reading Loom model bundles from `extra_models_dir`. Thanks `@PCAssistSoftware` for the help.
 
-Check v2026.51.4 on GitHub Releases — I'd love to see what you build with Strata and cost-based routing! https://github.com/lemonade-sdk/lemonade/releases
+Check v2026.51.5 on GitHub Releases — I'd love to see what you build with the new Strata backends and cost-based routing! https://github.com/lemonade-sdk/lemonade/releases
