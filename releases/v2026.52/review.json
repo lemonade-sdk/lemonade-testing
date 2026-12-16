@@ -1,0 +1,600 @@
+{
+  "branch": "release-v2026.52",
+  "break_rulings": [
+    {
+      "breaks": [],
+      "id": "8f520ce",
+      "why": "The x_lemonade_context field is additive in OpenAI-compatible responses; existing clients ignore it."
+    },
+    {
+      "breaks": [],
+      "id": "9e41a48",
+      "why": "The parallel field is additive in GET /v1/health; no existing field changed or was removed."
+    },
+    {
+      "breaks": [],
+      "id": "0a181b2",
+      "why": "This is a behavior relaxation that serves existing requests faster; no API, config, or protocol changed."
+    },
+    {
+      "breaks": [
+        "The vllm:rocm key in backend_versions.json is replaced by vllm:rocm-stable and vllm:rocm-nightly; existing setups referencing vllm:rocm will not find a matching backend.",
+        "An existing bin/vllm/rocm directory is moved to bin/vllm/rocm-nightly at startup, and /system-info now reports two version entries under vllm instead of one."
+      ],
+      "id": "7fdbe4e",
+      "why": "Upgrading from release-v2026.51 breaks any configuration that references the old vllm:rocm config key and changes what /system-info reports."
+    },
+    {
+      "breaks": [],
+      "id": "38d76a4",
+      "why": "The amd_npu.error field can now be set alongside available=true; existing clients already handle this optional field."
+    },
+    {
+      "breaks": [],
+      "id": "ba405da",
+      "why": "ProcessLineClassifier is a new internal addition with a default empty parameter; FLM error messages appearing at info level is additive."
+    },
+    {
+      "breaks": [],
+      "id": "0c167ad",
+      "why": "CONTAINER_HOST is explicitly opt-in; without it the container manager falls back to existing Docker behavior."
+    },
+    {
+      "breaks": [],
+      "id": "cd7a6a2",
+      "why": "The x_lemonade_context and parallel fields are additive; the --parallel 1 argument restructuring is functionally equivalent."
+    },
+    {
+      "breaks": [],
+      "id": "2632602",
+      "why": "A version pin update in backend_versions.json; the nightly channel is expected to change on upgrade."
+    },
+    {
+      "breaks": [],
+      "id": "22b2d75",
+      "why": "Enriched context_window and max_output_tokens are more accurate values of the same types; existing clients handle them."
+    },
+    {
+      "breaks": [],
+      "id": "117c724",
+      "why": "The include_paths=true query parameter is a non-breaking addition; older servers that ignore it return data without paths."
+    },
+    {
+      "breaks": [],
+      "id": "f13d776",
+      "why": "Single-GPU systems get the same ctx_size via single-pool fallback; multi-GPU context sizing is additive."
+    },
+    {
+      "breaks": [],
+      "id": "c8b79c0",
+      "why": "The visibility narrowing only affects what GET /v1/models returns; it does not cause existing setups to fail on upgrade."
+    },
+    {
+      "breaks": [],
+      "id": "de87036",
+      "why": "torch.compile being enabled instead of disabled is a default behavior change; no config key, API, or schema was removed."
+    }
+  ],
+  "breaking_changes": [
+    "The vllm:rocm key in backend_versions.json is replaced by vllm:rocm-stable and vllm:rocm-nightly; existing setups referencing vllm:rocm will not find a matching backend.",
+    "An existing bin/vllm/rocm directory is moved to bin/vllm/rocm-nightly at startup, and /system-info now reports two version entries under vllm instead of one."
+  ],
+  "bucket": "v2026.52",
+  "candidate_issues": [],
+  "checklist": [
+    {
+      "author": "@sreeram-11",
+      "commit": "7fdbe4e78a3c119aeeeff53f7d9c1e9b89555bf6",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4387,
+      "priority": "P0",
+      "text": "Install lemonade with an existing `bin/vllm/rocm` directory, start the server, and confirm the directory is moved to `bin/vllm/rocm-nightly` and no new install is triggered."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "f13d776ddd763e6099ed3c678b5d2fb28836bc15",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4443,
+      "priority": "P0",
+      "text": "Run a single-GPU configuration and confirm the auto-tuned ctx_size is identical to the pre-change behavior (single-pool fallback)."
+    },
+    {
+      "author": "@bitgamma",
+      "commit": "de8703659375807591ec8e4ec0cee7c421f988a9",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4518,
+      "priority": "P0",
+      "text": "On a Windows/ROCm machine with a pre-existing TheNoise v0.20.0 install (no MSVC or Windows SDK), run `lemonade update thenoise` to upgrade to v0.20.1, then load a model and confirm generation works (this is the edge case identified by the reviewer)."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "8f520ce4b15fed38da4f5b7c327ef80bbd9c89f7",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4403,
+      "priority": "P1",
+      "text": "Start the server with a supported backend (llamacpp, gufo, loom, or vllm), make a non-streaming chat completion request, and confirm the response contains an x_lemonade_context object with at least last_prompt_tokens matching usage.prompt_tokens and no __verbose field present."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "8f520ce4b15fed38da4f5b7c327ef80bbd9c89f7",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4403,
+      "priority": "P1",
+      "text": "Make a streaming chat completion request to the same backend, collect the final chunk, and confirm it contains x_lemonade_context with last_prompt_tokens and the streaming output is not corrupted by rewritten JSON or missing blank-line SSE delimiters."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "9e41a48eb00126110f60730145a52c6c6b222a4e",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4448,
+      "priority": "P1",
+      "text": "Load a chat model with `--parallel-requests 4` and check GET /v1/health to confirm the model reports `parallel.requests` as 4 with `kv` set to `per_request`, then send a few concurrent requests to verify they compute simultaneously."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "0a181b2590e5e7ed788c9e3e9ac9c1ae0dcb1307",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4464,
+      "priority": "P1",
+      "text": "Start the Lemonade server with model A loaded, then begin loading model B, and send inference requests to model A to confirm they are served immediately rather than blocked until model B finishes."
+    },
+    {
+      "author": "@sreeram-11",
+      "commit": "7fdbe4e78a3c119aeeeff53f7d9c1e9b89555bf6",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4387,
+      "priority": "P1",
+      "text": "After migration, set `rocm_channel=stable` via `lemonade config set` and confirm `/system-info` reports the stable pin under `vllm.rocm-stable` while `vllm.rocm-nightly` still shows the migrated version."
+    },
+    {
+      "author": "@sreeram-11",
+      "commit": "7fdbe4e78a3c119aeeeff53f7d9c1e9b89555bf6",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4387,
+      "priority": "P1",
+      "text": "Run `lemonade install vllm:rocm` on a machine with a fresh install (no `rocm-nightly` present) and confirm the server downloads the stable bundle (~10 GB) into `bin/vllm/rocm-stable`."
+    },
+    {
+      "author": "@zaneni6",
+      "commit": "fb41ef98604bde1b6f2f074a52760102e97670e9",
+      "platforms": [
+        "Windows"
+      ],
+      "pr_number": 4460,
+      "priority": "P1",
+      "text": "On a Windows machine with a user profile containing parentheses (e.g. C:\\Users\\bob(x)\\), run the server and confirm that FLM discovery (flm list), version check, and model validate all succeed instead of failing with \"'C:\\Users\\bob' is not recognized\"."
+    },
+    {
+      "author": "@sreeram-11",
+      "commit": "fc2e48b999075a713123e22c3037c748a8e9ac0b",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4472,
+      "priority": "P1",
+      "text": "Start the server with a vLLM backend and register a user model, then send a streaming chat/completions request using the public model ID (without the user. prefix) and confirm the response succeeds instead of returning 404."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "0c167ad4da7f3879948d83f74a0b3d3816ec1790",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4388,
+      "priority": "P1",
+      "text": "Start the Lemonade Docker image with --network host, mount the host's Podman socket at /run/host-podman, set CONTAINER_HOST=unix:///run/host-podman/podman.sock, and run podman-remote info from inside the container to confirm the remote endpoint is reachable."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "0c167ad4da7f3879948d83f74a0b3d3816ec1790",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4388,
+      "priority": "P1",
+      "text": "Run the curl health check against the port specified in the Dockerfile (13305) and confirm the Lemonade server responds on that same port."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "0c167ad4da7f3879948d83f74a0b3d3816ec1790",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4388,
+      "priority": "P1",
+      "text": "Use the Backend Manager to install a container backend through the remote Podman endpoint and confirm the backend container starts and reports GPU devices accessible."
+    },
+    {
+      "author": "@github-actions[bot]",
+      "commit": "cd7a6a2032c27e2eb0b3ce5319e6f161d0f06b1b",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4487,
+      "priority": "P1",
+      "text": "Run lemonade on an ROCm GPU (gfx103X–gfx120X or gfx908/gfx90a) and confirm a model loads and responds via the OpenAI-compatible chat endpoint, checking that the new x_lemonade_context field appears in the response with valid slot_id, capacity_tokens, and retained_context_tokens values."
+    },
+    {
+      "author": "@github-actions[bot]",
+      "commit": "cd7a6a2032c27e2eb0b3ce5319e6f161d0f06b1b",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4487,
+      "priority": "P1",
+      "text": "Start the lemonade server, call the /status endpoint, and verify the new parallel field is present on model entries with keys context_tokens, kv, requests, and verified."
+    },
+    {
+      "author": "@zaneni6",
+      "commit": "a984fdc42d1e3d32a78a571141810972eae7e1ee",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4483,
+      "priority": "P1",
+      "text": "Start Lemonade with an NPU and serve a model through the FastFlowLM backend, then run a gpt-oss request with reasoning_effort set to low and confirm it returns a response instead of HTTP 400."
+    },
+    {
+      "author": "@blackdeathdrow",
+      "commit": "17a79d32c2538011ea3b9eae58cd31410b3e0c97",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4430,
+      "priority": "P1",
+      "text": "Set STRATA_API_KEY to a non-empty value in the environment, start Lemonade with a Strata backend, and confirm the first chat returns 200 (not 401)."
+    },
+    {
+      "author": "@superm1",
+      "commit": "7040423e0ba2918b776ef5b51fb46ec2cf93cdd3",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4473,
+      "priority": "P1",
+      "text": "Run loom-serve 0.2.0 (or compatible version) on a Strix Halo or gfx1201+ AMD GPU, then load a loom model and confirm the system backend is auto-selected and the model launches successfully."
+    },
+    {
+      "author": "@superm1",
+      "commit": "7040423e0ba2918b776ef5b51fb46ec2cf93cdd3",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4473,
+      "priority": "P1",
+      "text": "Run loom-serve with a version that does not match a model bundle's SDK pin, load a loom model with loom.backend=auto, and confirm the server falls back to the managed HRX backend instead of using the mismatched system binary."
+    },
+    {
+      "author": "@superm1",
+      "commit": "7040423e0ba2918b776ef5b51fb46ec2cf93cdd3",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4473,
+      "priority": "P1",
+      "text": "Set loom.prefer_system=false in config.json, start the server on a compatible GPU, and confirm loom:system is not the default_backend (hrx should be selected instead)."
+    },
+    {
+      "author": "@superm1",
+      "commit": "7040423e0ba2918b776ef5b51fb46ec2cf93cdd3",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4473,
+      "priority": "P1",
+      "text": "Run `lemonade backend uninstall loom hrx` while a loom:system model is loaded and confirm the system model remains running (only the HRX model should be unloaded)."
+    },
+    {
+      "author": "@superm1",
+      "commit": "7040423e0ba2918b776ef5b51fb46ec2cf93cdd3",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4473,
+      "priority": "P1",
+      "text": "Set loom.backend=system and loom.hrx_bin to an explicit path, start the server, and confirm the explicit system backend takes precedence over the configured hrx_bin."
+    },
+    {
+      "author": "@superm1",
+      "commit": "7040423e0ba2918b776ef5b51fb46ec2cf93cdd3",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4473,
+      "priority": "P1",
+      "text": "On Linux, run a subprocess that writes to stdout then exits while a child process (or descendant) keeps the pipe open, and confirm the runner does not hang past the deadline."
+    },
+    {
+      "author": "@mike2307",
+      "commit": "22b2d75060c861736bd44521117792b63a8b46cf",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4311,
+      "priority": "P1",
+      "text": "Start the server with a cloud provider that serves /v1/model/info (e.g. LiteLLM), trigger a cache rebuild (or restart), and verify that /v1/models returns the expected enriched context_window, max_output_tokens, and capability labels (vision, reasoning) for a model that supports /v1/model/info."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "8bbb7ff233ece2c567cdae1afa18b86ea05c76fc",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4364,
+      "priority": "P1",
+      "text": "Open a model that supports binary thinking only and confirm the thinking menu shows exactly two options: Thinking (On) and Off."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "8bbb7ff233ece2c567cdae1afa18b86ea05c76fc",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4364,
+      "priority": "P1",
+      "text": "Open a model that exposes native reasoning effort levels (e.g. Qwen3.8) and confirm the thinking menu shows a header labeled Reasoning effort followed by Default, none, low, medium, and xhigh options."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "8bbb7ff233ece2c567cdae1afa18b86ea05c76fc",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4364,
+      "priority": "P1",
+      "text": "Switch between a model with native effort levels and one with only binary thinking, then switch back and confirm the menu reflects each model's capabilities correctly."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "8bbb7ff233ece2c567cdae1afa18b86ea05c76fc",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4364,
+      "priority": "P1",
+      "text": "Send a chat message while a reasoning effort is selected and confirm the API call includes reasoning_effort set to the chosen value (e.g. xhigh) rather than the legacy enable_thinking flag."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "8bbb7ff233ece2c567cdae1afa18b86ea05c76fc",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4364,
+      "priority": "P1",
+      "text": "Call /v1/health and confirm the loaded model entry includes a reasoning_effort_levels array with the model's native values."
+    },
+    {
+      "author": "@dougmaitelli",
+      "commit": "37b2e4045432df2978a98e9ee36a72fe5369061f",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4419,
+      "priority": "P1",
+      "text": "Launch Inkling-2-Mini-Loom (or another Loom model that uses --memory_prewarm_bytes) and confirm it starts without Loom rejecting the prewarm flag."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "f13d776ddd763e6099ed3c678b5d2fb28836bc15",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4443,
+      "priority": "P1",
+      "text": "Load a model on a system with two or more GPUs and verify the auto-tuned ctx_size is larger than the single-GPU estimate, reflecting combined free VRAM."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "c8b79c0893754e5b0ba93d7d07486e1e3d1cfa00",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4512,
+      "priority": "P1",
+      "text": "Start the server with a vLLM ROCm backend installed, call GET /v1/models with show_all=true, confirm vLLM models appear, then uninstall the vLLM ROCm backend and confirm those same models are now hidden from the response."
+    },
+    {
+      "author": "@bitgamma",
+      "commit": "de8703659375807591ec8e4ec0cee7c421f988a9",
+      "platforms": [
+        "Ubuntu PPA",
+        "Snap",
+        "Docker",
+        "Fedora",
+        "Debian"
+      ],
+      "pr_number": 4518,
+      "priority": "P1",
+      "text": "On a Windows/ROCm machine, start the server, load a model with TheNoise v0.20.1, and confirm generation produces output (torch.compile now runs by default instead of being disabled)."
+    },
+    {
+      "author": "@zaneni6",
+      "commit": "ba405dab85197f90fc379b3693b02c9a0c485af3",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4461,
+      "priority": "P2",
+      "text": "Start the server with FastFlowLM, trigger a model load failure, and confirm the FLM [ERROR] message (e.g. \"Failed to load model: <reason>\") appears in the server log at the default info level instead of being hidden."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "9b24052c46b4db1c36a2e886e6add2ba8efd4d25",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4386,
+      "priority": "P2",
+      "text": "Pull a container backend image and confirm the Download Manager shows 'Installing backend' instead of '0 B / 0 B' and the progress bar animates indeterminate."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "9b24052c46b4db1c36a2e886e6add2ba8efd4d25",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4386,
+      "priority": "P2",
+      "text": "Pull a container backend that reports layer percentage without byte counts (e.g. ~49%) and confirm the progress text shows the approximate indicator (~49%) and the progress bar renders normally."
+    },
+    {
+      "author": "@fl0rianr",
+      "commit": "9b24052c46b4db1c36a2e886e6add2ba8efd4d25",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4386,
+      "priority": "P2",
+      "text": "Resize the Download Manager window to a narrow width while a download item has a long container image reference and confirm no horizontal scrollbar appears."
+    },
+    {
+      "author": "@meghsat",
+      "commit": "b90450f88672364469157bd0bc8023a23e2ab30a",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4479,
+      "priority": "P2",
+      "text": "Open the model detail panel for a model using the loom recipe and confirm the context size field is not displayed, then switch to a model using the llamacpp recipe and confirm the context size field is displayed."
+    },
+    {
+      "author": "@github-actions[bot]",
+      "commit": "cd7a6a2032c27e2eb0b3ce5319e6f161d0f06b1b",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4487,
+      "priority": "P2",
+      "text": "Launch an embeddings model (e.g. nomic-embed-text-v1) and confirm the launch command no longer repeats --parallel 1 as a separate argument; instead it appears once within recipe_options.llamacpp_args."
+    },
+    {
+      "author": "@PCAssistSoftware",
+      "commit": "117c724c2f43240e6834b31c65a7c99d09b664b7",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4476,
+      "priority": "P2",
+      "text": "Open the Files tab on a model that has downloaded files, confirm each file shows its full server path expanded below it, and that the Expand all / Collapse all toggle works."
+    },
+    {
+      "author": "@PCAssistSoftware",
+      "commit": "117c724c2f43240e6834b31c65a7c99d09b664b7",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4476,
+      "priority": "P2",
+      "text": "Click the copy button next to a file path, confirm the copied tick appears, and verify the path value was placed on the clipboard."
+    },
+    {
+      "author": "@PCAssistSoftware",
+      "commit": "117c724c2f43240e6834b31c65a7c99d09b664b7",
+      "platforms": [
+        "all"
+      ],
+      "pr_number": 4476,
+      "priority": "P2",
+      "text": "Open the Files tab on a model backed by a directory entry (e.g., RyzenAI) and confirm the path shows the real directory, not a parent-folder shortcut."
+    }
+  ],
+  "commits_reviewed": 33,
+  "commits_unreviewed": 0,
+  "evidence": {
+    "blockers": "Three P0 items need clearing: the vLLM ROCm migration path (7fdbe4e-1) must be verified so existing installs survive upgrade; single-GPU context auto-tune (f13d776-2) must confirm no regression to the existing behavior; and the TheNoise upgrade edge case on Windows/ROCm without MSVC (de87036-2) must be validated. The Windows parentheses fix (fb41ef9-1) also needs a real Windows system since the test only models quoting rules.",
+    "breaking_changes": "One breaking change: the vllm:rocm config key is split into vllm:rocm-stable and vllm:rocm-nightly, existing installations are migrated to rocm-nightly at startup, and /system-info now reports two entries under vllm. Users with backend.vllm.rocm set must update to the new keys; the migration preserves the existing install directory.",
+    "coverage": "All 33 commits in the release range were reviewed; 43 to-dos from those reviews are rated. The range from origin/release-v2026.51 to de87036 covers 16 user-facing PRs (4403, 4448, 4464, 4387, 4460, 4463, 4461, 4472, 4386, 4479, 4388, 4487, 4483, 4430, 4311, 4364, 4476, 4491, 4419, 4469, 4512, 4518) plus 11 CI/hygiene commits (4429, 4468, 4467, 4470, 4471, 4500, 4495, 4443, 4446, 4512, 4491). No gaps in coverage identified.",
+    "manual_testing": "This release introduces significant new surfaces: Podman remote support in Docker containers (0c167ad), the loom:system backend (7040423) on AMD Strix Halo hardware, reasoning effort selection in both GUI and API (8bbb7ff), and multi-GPU context auto-tune (f13d776). These all require real hardware — ROCm GPUs for 7fdbe4e/cd7a6a2, NPU for a984fdc, multi-GPU for f13d776, and a Strix Halo or compatible AMD GPU for 7040423. The Strata auth fix (17a79d3) and vLLM user model routing (fc2e48b) also need backend-specific verification.",
+    "security": "No security concerns observed across the release. Downloads use SHA-256 checksums per the existing download registry pattern. The FLM output classifier and subprocess timeout enforcement reduce resource-leak risk. The Strata fix actually tightens security by properly disabling auth when --api-key none is passed."
+  },
+  "generation_seconds": 186.2,
+  "head_sha": "de8703659375807591ec8e4ec0cee7c421f988a9",
+  "is_hotfix": false,
+  "last_stable_tag": "",
+  "range_start": "origin/release-v2026.51",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-16T16:27:09+00:00"
+}
