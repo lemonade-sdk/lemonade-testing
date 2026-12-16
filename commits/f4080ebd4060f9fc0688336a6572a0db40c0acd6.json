@@ -1,0 +1,35 @@
+{
+  "author": "@iswaryaalex",
+  "branch": "release-v2026.51",
+  "bucket": "v2026.51",
+  "cherry_picked_from": "cf50c693780c3f27e3bd19882ded4c78aeddf6e7",
+  "commit_sha": "f4080ebd4060f9fc0688336a6572a0db40c0acd6",
+  "committed_at": "2026-12-15T16:27:35-08:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The change adds checksums for Niko1221/Strata v0.2.13 to backend_versions.json and adds a strata mirror group. Users upgrading will no longer see 404 errors for Strata downloads with backend_source=modelscope — a fix, not a change in behavior. No removed flags, config keys, API endpoints, or persisted format changes.",
+    "documentation": "PR states documentation is not affected — this is correct. The PR body is thorough (spec-driven development checklist, scope, testing section) and a follow-up issue was noted for strata_server.cpp hardcoded GitHub URL fetching. No docs, spec, or release-note changes needed.",
+    "manual_release_testing": "No to-do. This is a bug fix for a broken feature (Strata mirror was silently skipped, returning 404). Users who already had backend_source=modelscope set would have experienced broken downloads; this restores expected behavior. No new CLI commands, GUI changes, config flags, or newly supported platforms are introduced — it simply adds an existing backend to a mirror it was always supposed to be in.",
+    "post_approval_commits": "None. The PR had exactly one commit (c9f805a). Both approvals were on that commit. The cherry-pick to release-v2026.51 (f4080eb) was a clean cherry-pick of the same change with no post-approval churn.",
+    "review": "Two substantive approvals from @julianxhokaxhiu (19:33 UTC) and @fl0rianr (19:44 UTC) on commit c9f805a. @julianxhokaxhiu covers 'new backends' per contribute.md; @fl0rianr covers 'ci' per contribute.md. No inline review comments. No post-approval commits — the branch contained exactly one commit (the author's own cherry-pick) from PR #4491.",
+    "security": "No concerns. The commit adds SHA-256 checksums sourced from GitHub's own published digests (--write-checksums), not arbitrary values. No new code paths, no network calls, no credential handling, no supply-chain changes. The backend_versions.json change is a data addition under existing modelscope.github entries.",
+    "tests": "New unit test test_strata_variants_share_one_release in test_modelscope_mirror.py exercises the variant-to-release mapping. 23 tests pass. The PR description also confirms --check-checksums passed and a mirror dry run for --group strata --checksummed-only planned every Strata v0.2.13 asset for upload. No tests weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 218.3,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-16T00:27:35Z",
+  "pr_number": 4491,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-16T00:33:41+00:00",
+  "reviewers": [
+    "@julianxhokaxhiu",
+    "@fl0rianr"
+  ],
+  "sha": "f4080ebd4060f9fc0688336a6572a0db40c0acd6",
+  "shout_outs": [],
+  "subject": "Mirror Strata backend releases to ModelScope (#4491)",
+  "summary": "Adds Strata backend (Niko1221/Strata v0.2.13) to the ModelScope mirror's SOURCES, adds a strata group to the mirror workflow matrix, pins checksums for every Strata v0.2.13 asset, and adds a unit test for Strata variant-to-release mapping.",
+  "verdict": "Clean",
+  "verdict_reason": "Two subject-matter-expert reviewers approved the single commit with no post-approval changes, checksums were validated, and a new unit test exercises the change."
+}
