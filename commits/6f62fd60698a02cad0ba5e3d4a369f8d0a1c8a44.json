@@ -1,0 +1,33 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "6f62fd60698a02cad0ba5e3d4a369f8d0a1c8a44",
+  "committed_at": "2026-12-16T20:19:55+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The new HttpClient::is_reachable overload has a default parameter (std::string& outcome defaults to empty) so existing callers are unchanged. The new ContainerManager::describe and describe_address methods do not affect public APIs. The PR declares no breaking changes.",
+    "documentation": "This is a diagnostics-only change that does not affect user-facing behavior, CLI commands, or configuration. No documentation updates are needed, and none were included.",
+    "manual_release_testing": "No user-facing behavior changes. The CI workflow step is only triggered on failure and is scoped to the test job's containers; the diagnostic log lines are debug-level (except the timeout State/Networks line) and do not change observable behavior for end users.",
+    "post_approval_commits": "No commits were added after the first (and latest) approval at 2026-12-16T19:59:52Z. The four PR commits are: the initial diagnostic scaffolding, the scoping fix for the CI step, a merge of main, and the final scoping of docker output — all reviewed and addressed before approval.",
+    "review": "PR was reviewed by @fl0rianr, whose subject area in docs/dev/contribute.md includes 'ci'. CodeRabbit flagged two issues — (1) the CI step could capture unrelated containers' sensitive command lines, and (2) the diagnostic address lookup could delay readiness probes by up to 60 s. The author addressed both: the CI step now scopes to lemonade-<port>- prefixed containers and networks only, and the polling lookup was guarded by debug level and capped at 5 s. @fl0rianr re-reviewed and approved with 'LGTM' at 2026-12-16T19:59:52Z. All inline comments were resolved. The PR body follows the project's spec-driven-dev and AI-content policies (written by a human).",
+    "security": "No security concerns. The CI step adds continue-on-error and timeouts to all docker/curl/ip calls. The docker ps --no-trunc output is scoped to this job's containers only, addressing a prior reviewer concern about leaking unrelated containers' command lines. No credentials, network calls, or code execution paths are introduced. The outcome string is only logged.",
+    "tests": "New unit tests in test/cpp/test_container_manager.cpp cover describe_address (valid address, no address, timeout, inspect failure) and describe (valid state, missing container, timeout). test/cpp/test_http_client_security includes tests for the new is_reachable variant (500 → 'HTTP 500', 200 → 'HTTP 200', closed port → curl error). CI run 49599113565 passed including the C++ unit tests."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 174.7,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-16T22:17:58Z",
+  "pr_number": 4511,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-16T22:22:46+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "6f62fd60698a02cad0ba5e3d4a369f8d0a1c8a44",
+  "shout_outs": [],
+  "subject": "Log why a backend's /health probe fails while waiting for it to start (#4511)",
+  "summary": "Adds diagnostic logging to show why a containerized backend's /health probe fails during startup — logs the health URL, last probe outcome (curl error or HTTP status) in the readiness polling loop at debug level, the container's State and Networks right before it is stopped on timeout, and a new CI failure-only step that captures this job's containers' state, logs, and health probes.",
+  "verdict": "Clean",
+  "verdict_reason": "Diagnostics-only change with no behavioral surface; thoroughly reviewed by a CI-domain maintainer, tested, and CI passed."
+}
