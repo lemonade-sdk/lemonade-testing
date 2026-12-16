@@ -1,0 +1,46 @@
+{
+  "author": "@jeremyfowers",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "e26c1d11d53d2adffe1cc6f77db62db3ae21f41c",
+  "committed_at": "2026-12-16T21:25:28+00:00",
+  "evidence": {
+    "api_compatibility": "Additive only: one new field on the `all_models_loaded` schema. No existing setup stops working on upgrade. The field is `null` for container backends and for platforms/drivers that cannot measure (Intel GPUs on Linux, older kernels <5.19 without drm-* keys, PDH failures on Windows), so existing clients that do not expect the field will continue to work. Not a breaking change.",
+    "documentation": "API spec (`docs/api/lemonade.md`) updated with the new field description clarifying it is a platform-dependent estimate, Windows includes committed GPU memory, and null for container backends. Schema in `health.cpp` updated. The generated example in `docs/tools/api_examples_cache.json` re-recorded. The PR author also acknowledged CodeRabbit's request to clarify the Windows committed-memory distinction and incorporated it into the description.",
+    "manual_release_testing": "This is the first release shipping `memory_used_bytes` on `GET /v1/health`. Every invocation of the health endpoint for loaded models will now carry this field — it is user-facing and affects monitoring/observability workflows. CI passed but no evidence shows a human exercised the endpoint with loaded models on the target platforms. The maintainer to-do list above addresses this.",
+    "post_approval_commits": "One commit (8dd364b, 2026-12-16) was added after the first and only approval (61bd2e9, 2026-12-14T15:45:24Z, which included a merge of main). That commit directly addresses all five of fl0rianr's review concerns: drops the strict validation gate from validate_llamacpp.py, adds the `_linux_gpu_memory_measurable()` skip in test_019c, gates PDH counter item statuses, distinguishes unreadable from closed DRM fdinfo, imports and uses `_auth_headers()`, and clarifies the schema description. The author also responded to each CodeRabbit finding inline. The post-approval commit stays within the spirit and scope of the approved PR and fixes issues raised during review. However, fl0rianr did not re-approve after this commit.",
+    "review": "fl0rianr left a detailed review on 2026-12-14 with five specific release-blocking concerns: (1) remove the strict `memory_used_bytes > model_size` pass/fail gate from llama.cpp validation, (2) account for unsupported measurement configurations such as Intel Vulkan, (3) validate individual PDH counter statuses before accumulating, (4) distinguish unreadable DRM fdinfo from disappeared descriptors, and (5) use existing auth headers in the new test, plus a documentation note to clarify the field is an estimate and Windows includes committed memory. iswaryaalex approved on 2026-12-15. fl0rianr has not changed their review state to APPROVED; the PR was merged anyway after the author's post-approval fixes. The review quality is good in scope and caught real release risks, but fl0rianr's COMMENTED state at merge is an unanswered objection.",
+    "security": "No security concerns. The code reads /proc entries, DRM fdinfo, and Windows PDH counters — all read-only operations on already-open process descriptors. NVML is dynamically loaded at runtime via dlopen and does not change the build or bring in new dependencies. The PDH counter aggregation correctly checks per-item status codes rather than blindly accumulating, preventing garbage from inflating the estimate.",
+    "tests": "New test `test_019c_memory_used_exceeds_model_size` in `test/server_llm.py` asserts the reading exceeds the model's size for llama.cpp, FastFlowLM, and Loom, skipping container backends and Intel/other GPU drivers on Linux. `test/validate_llamacpp.py` changed from a pass/fail gate to informational logging of `memory_used_bytes`, which is correct for an approximate metric. The Linux driver detection (`_linux_gpu_memory_measurable()`) and capability flags are properly scoped. No evidence of inappropriate test weakening. The author also ran platform comparison benchmarks showing samples within 10% of system-wide delta across AMD, NVIDIA, Apple Silicon, and Windows configurations."
+  },
+  "fixes_prs": [
+    4456
+  ],
+  "generation_seconds": 233.8,
+  "maintainer_todos": [
+    {
+      "text": "Load a model on a Linux GPU (AMD or NVIDIA), call `GET /v1/health`, and confirm the model entry in `all_models_loaded` carries a non-null `memory_used_bytes` in bytes."
+    },
+    {
+      "text": "Load a model via a container backend, call `GET /v1/health`, and confirm the model entry's `memory_used_bytes` is `null`."
+    },
+    {
+      "text": "Load a model on Windows, call `GET /v1/health`, and confirm the model entry in `all_models_loaded` carries a non-null `memory_used_bytes` in bytes."
+    }
+  ],
+  "merge_date": "2026-12-16T22:20:11Z",
+  "pr_number": 4458,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-16T22:25:57+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@iswaryaalex"
+  ],
+  "sha": "e26c1d11d53d2adffe1cc6f77db62db3ae21f41c",
+  "shout_outs": [],
+  "subject": "feat(server): per-model memory_used_bytes in /v1/health (#4458)",
+  "summary": "Adds a platform-dependent `memory_used_bytes` estimate (RAM plus GPU or NPU memory) to each entry of `all_models_loaded` in `GET /v1/health`, covering Linux (VmRSS + amdgpu GTT/VRAM via DRM fdinfo + NVIDIA NVML + amdxdna NPU), Windows (working set + GPU Process Memory PDH counters), macOS (residential size from rusage), and container backends (null).",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The new `memory_used_bytes` field on `GET /v1/health` is user-facing and ships for the first time without evidence that a human exercised the endpoint end-to-end on the target platforms."
+}
