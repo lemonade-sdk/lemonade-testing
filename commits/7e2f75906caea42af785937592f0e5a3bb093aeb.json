@@ -1,0 +1,51 @@
+{
+  "author": "@Bekhouche",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "7e2f75906caea42af785937592f0e5a3bb093aeb",
+  "committed_at": "2026-12-16T15:38:13+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The API adds new fields: references (array) and conditioning_strength (number) on POST /v1/videos, and a new frame property on reference items. Two new model labels (video-edit, ref-to-video) gate existing endpoints but do not affect existing setups. The video-store internal fields end_image, control_video, and reference_media are rejected if sent by the client. The server record no longer stores base64 reference media inline (moved to files), but this is an internal detail, not an API contract.",
+    "documentation": "The OpenAPI spec (docs/api/lemonade.md) was regenerated with the new references parameter, conditioning_strength, and updated route summary and description. The route notes document when FFmpeg is needed for control video decoding. The RFC #3527 design was referenced. No separate guide or example was added, but the spec is comprehensive.",
+    "manual_release_testing": "The author explicitly states 'References on TheNoise and H3-Video-Ref2V-Turbo-INT8 were not run end to end.' While bitgamma verified on a Radeon AI PRO R9700, the release surface includes new API parameters (references, conditioning_strength), two new video models, and new model labels (video-edit, ref-to-video) that a release tester cannot reproduce without GPU hardware. Four manual tests are recommended to exercise the control, first_frame+last_frame, frame-pinning, and model-label rejection paths.",
+    "post_approval_commits": "No commits were added after the approval at 13:28:56Z. The PR head commit 0926e05c was authored at 2026-12-16T12:29:23Z, before approval. bitgamma made a follow-up comment at 14:27:59Z but did not re-review or add commits.",
+    "review": "bitgamma requested changes on the first pass (2026-12-16T09:27:37Z) with substantive feedback on cancellation handling, model gating for TheNoise vs sd-cpp, reference count checks, and start-image + reference mutual exclusion. All changes were addressed in subsequent commits before bitgamma approved at 13:28:56Z with end-to-end verification on the GPU using H3-Video-Ref2V-Turbo-INT8. bitgamma's subject areas (thnoise, new models, new backends) match the PR scope. No human reviewer other than bitgamma. CodeRabbit raised a few items that were all addressed. The PR followed RFC #3527.",
+    "security": "Reference media is staged to files under the cache directory rather than embedded in the job record, keeping the job JSON small. All base64 is validated for format, size limit (96 MiB encoded per item, 100 MiB request total), and rejected data URLs. Server-reserved fields (image_file, references[].media_file, end_image, control_video, reference_media) are rejected from client input. No new network calls, credential handling, or code execution paths. A CodeRabbit finding about unresolved job expressions bypassing validation in generic jobs was flagged as minor and does not apply to the /videos endpoint which rejects expressions outright.",
+    "tests": "New unit tests added in test/cpp/test_video_store.cpp (test_references, test_model_inputs, test_staged_references) and test/cpp/test_thenoise_video_poll.cpp (test_references). New server integration tests in test/server_video.py (test_017_references_are_checked, test_018_references_stay_out_of_the_job_record) covering malformed references, role/model label gating, and job record containment. Existing tests were not weakened or deleted. The author notes the tests pass locally (19 server_video.py tests with sdcpp/vulkan, 140 ctest)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 330.1,
+  "maintainer_todos": [
+    {
+      "text": "Post a POST /v1/videos request with a references array containing a control item (base64-encoded source video) to a video model that supports the video-edit label, and confirm the job returns 202 with an id."
+    },
+    {
+      "text": "Post a POST /v1/videos request with references including a first_frame and a last_frame item, and confirm the job returns 202 and the generated clip starts and ends on the provided images."
+    },
+    {
+      "text": "Post a POST /v1/videos request with a reference item that has frame set to -1, and confirm the reference is pinned to the last frame of the source."
+    },
+    {
+      "text": "Post a POST /v1/videos request with references to a model that lacks ref-to-video, and confirm the server answers 400 with the ref-to-video label requirement in the error message."
+    }
+  ],
+  "merge_date": "2026-12-16T17:32:39Z",
+  "pr_number": 4378,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-16T17:47:57+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "7e2f75906caea42af785937592f0e5a3bb093aeb",
+  "shout_outs": [
+    {
+      "handle": "@bitgamma",
+      "reason": "Co-authored-by of the commit; verified end-to-end with TheNoise using H3-Video-Ref2V-Turbo-INT8, testing first/last frame, references, and frame-pinned references."
+    }
+  ],
+  "subject": "Add video references to POST /v1/videos (#4378)",
+  "summary": "Adds the references array and conditioning_strength parameter to POST /v1/videos, enabling first_frame, last_frame, control, and reference roles with per-item frame pinning on TheNoise, plus adds the H3-Video-Ref2V-Turbo-INT8 (TheNoise, ref-to-video) and Wan2.1-VACE-1.3B (sd-cpp, video-edit) video models.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Substantial new user-reachable API surface that the author explicitly notes was not run end-to-end on the GPU."
+}
