@@ -1,0 +1,40 @@
+{
+  "author": "@bitgamma",
+  "branch": "main",
+  "bucket": "v2026.52",
+  "commit_sha": "de8703659375807591ec8e4ec0cee7c421f988a9",
+  "committed_at": "2026-12-16T12:12:24+00:00",
+  "evidence": {
+    "api_compatibility": "The internal functions env_vars_for() and make_launch() in thenoise_bundle.h lost the inherited_dynamo_disable parameter, and thenoise_server.cpp was updated to match. This is a private backend API; no public API or user-facing contract changes. Not a breaking change.",
+    "documentation": "No documentation changes needed. The author's checklist confirms documentation is not affected.",
+    "manual_release_testing": "This commit changes user-visible default behavior: torch.compile is now enabled on Windows/ROCm instead of being explicitly disabled. Two scenarios need human verification on Windows/ROCm hardware — the normal path with v0.20.1 freshly downloaded, and the edge case where an existing v0.20.0 install is reused without MSVC/Windows SDK. Passing CI does not exercise these user-facing paths.",
+    "post_approval_commits": "The PR contains two commits (f086580 and a8d2e47). @fl0rianr's approval at 2026-12-16T11:16:35Z came after both commits. No commits were added after approval.",
+    "review": "The PR was reviewed by @fl0rianr, who raised a valid backward-compatibility concern: BackendManager can reuse an existing v0.20.0 installation when downloads are disabled, and that older bundle still relied on TORCHDYNAMO_DISABLE=1 on Windows/ROCm. @fl0rianr suggested retaining the workaround for older bundles. After discussion on Discord, @fl0rianr approved noting the edge case is valid but fixing it is not worth the effort, calling it a general backend issue. @fl0rianr's documented subject areas (LMX, GUI, CI, smart router) do not include thenoise; @bitgamma (the author) is the thenoise subject-matter expert. The review is adequate for a maintenance bump given the Discord follow-up, though the edge case remains unresolved.",
+    "security": "No security concerns. This is a dependency version bump with a configuration cleanup. The backend asset hashes in backend_versions.json are updated alongside the version change as required.",
+    "tests": "All CI checks passed: Launchpad PPA, stable-diffusion.cpp validation, vLLM validation, and C++ Server Build/Test/Release. The author reports local testing (\"update TheNoise, load a model, run a generation\"). No unit tests are expected for a version bump with a configuration change."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 190.7,
+  "maintainer_todos": [
+    {
+      "text": "On a Windows/ROCm machine, start the server, load a model with TheNoise v0.20.1, and confirm generation produces output (torch.compile now runs by default instead of being disabled)."
+    },
+    {
+      "text": "On a Windows/ROCm machine with a pre-existing TheNoise v0.20.0 install (no MSVC or Windows SDK), run `lemonade update thenoise` to upgrade to v0.20.1, then load a model and confirm generation works (this is the edge case identified by the reviewer)."
+    }
+  ],
+  "merge_date": "2026-12-16T13:14:17Z",
+  "pr_number": 4518,
+  "range_start": "v2026.50.10",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-16T13:19:22+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "de8703659375807591ec8e4ec0cee7c421f988a9",
+  "shout_outs": [],
+  "subject": "bump TheNoise v0.20.1 (#4518)",
+  "summary": "Bumps TheNoise backend to v0.20.1 and removes the TORCHDYNAMO_DISABLE=1 workaround that disabled torch.compile on Windows/ROCm, since the new bundle precompiles hip_utils and no longer needs MSVC+Windows SDK.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The change enables torch.compile by default on Windows/ROCm, but the reviewer flagged a backward-compatibility edge case with pre-existing v0.20.0 installs on Windows systems without MSVC, and no human has exercised the new default on the affected platforms."
+}
