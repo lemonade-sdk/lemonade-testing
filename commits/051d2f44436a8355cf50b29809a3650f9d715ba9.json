@@ -1,0 +1,39 @@
+{
+  "author": "@Bekhouche",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "051d2f44436a8355cf50b29809a3650f9d715ba9",
+  "committed_at": "2026-12-17T14:08:02+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. This is a fix: before, /v1/models would show an incorrect USD value for non-USD-priced providers (e.g. 91 USD instead of 91 DZD), and cost_select would route on bogus data. After, the price field is absent, which is the correct behavior when no valid price is available. Existing setups that relied on the incorrect value were already broken; this does not change the contract for any valid prior configuration.",
+    "documentation": "docs/guide/configuration/cloud.md updated to state that non-USD prices are left out since Lemonade does not convert currencies. The documentation change is consistent with the code behavior.",
+    "manual_release_testing": "The change alters what the /v1/models endpoint returns for models discovered from providers with non-USD pricing, and it removes a data source from cost_select routing. No evidence that a human exercised it against a real provider. CI tests are unit-only and do not drive cloud discovery end-to-end.",
+    "post_approval_commits": "None. The single commit (90d00c8) was approved and then merged. No post-approval commits were added to the PR branch.",
+    "review": "Approved by @fl0rianr on 2026-12-17T12:29:59Z. @fl0rianr's subject areas include smart router and cloud API integration, which matches the changed code path. The reviewer traced the unknown-price sentinel through model discovery, cost metadata resolution, and cost_select, confirming non-USD prices are excluded from cost-based ranking. One minor nit was raised about an outdated comment (already corrected in the diff). No inline review comments were filed. The review was substantive and subject-matter-appropriate.",
+    "security": "No security concern. The change reads a currency string from provider JSON and rejects non-USD values. It does not introduce new network calls, credential handling, code execution, or permission changes.",
+    "tests": "Five new unit test cases in test/cpp/test_cloud_discovery_policy.cpp cover: DevUp-style 91 DZD price dropped, lowercase 'usd' accepted, malformed (integer) currency dropped, Together price with no currency field still read as USD, and OpenRouter per-token price converted to per-million. The author ran ctest -L cpp-ci (140 tests) and passed. No live provider exercise was attempted (author does not have keys)."
+  },
+  "fixes_prs": [
+    4172
+  ],
+  "generation_seconds": 144.5,
+  "maintainer_todos": [
+    {
+      "text": "Run cloud discovery against a provider that reports non-USD pricing (e.g. DevUp) and confirm the model's cost_input_per_million and cost_output_per_million fields are null or absent rather than showing the non-USD value."
+    }
+  ],
+  "merge_date": "2026-12-17T15:05:51Z",
+  "pr_number": 4399,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-17T15:10:11+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "051d2f44436a8355cf50b29809a3650f9d715ba9",
+  "shout_outs": [],
+  "subject": "fix(cloud): drop provider prices that are not in USD (#4399)",
+  "summary": "Drops cloud provider model prices whose pricing block specifies a non-USD currency, fixing a bug where DevUp's 91 DZD/M tokens was stored as 91 USD and fed into cost_select routing.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The change affects the /v1/models endpoint and cost_select routing behavior but no human appears to have exercised it against a live provider before merge."
+}
