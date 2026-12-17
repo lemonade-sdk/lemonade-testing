@@ -1,0 +1,33 @@
+{
+  "author": "@Bekhouche",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "ca8552c1b0a2994ddb9d2234cd5a28eda1becda6",
+  "committed_at": "2026-12-17T12:57:59+00:00",
+  "evidence": {
+    "api_compatibility": "This is a bug fix, not a breaking change. Before this change, /api/v1/health reported device as cpu for the rocm backend even when the GPU was in use. The fix corrects the value to gpu, which is what the actual device is. Any client relying on the previous incorrect cpu value will now see the correct value; this is a behavior correction, not a breaking change since the old value was wrong.",
+    "documentation": "No documentation changes needed. The PR checklist correctly marks documentation as unaffected. The fix corrects the device label in an API response to match reality, which is an implementation detail rather than a user-facing behavior change requiring documentation.",
+    "manual_release_testing": "The change affects the /api/v1/health API endpoint response for users running the rocm, vulkan, or metal whispercpp backends, changing the 'device' field value. A tester with a ROCm GPU should start the server with whispercpp_backend=rocm and confirm /api/v1/health reports device as gpu. With --no-gpu or -ng passed via whispercpp_args, the device field should report cpu.",
+    "post_approval_commits": "None. The PR had two commits: 613bbeb (initial fix, adding rocm to the GPU mapping) and 23d4ffb (adding --no-gpu detection in response to the CodeRabbit comment). The first approval from @bitgamma came at 2026-12-17T12:57:53Z, after both commits were on the branch. No commits were added after approval.",
+    "review": "The PR had no assigned human reviewers initially. CodeRabbit (automated bot) flagged that --no-gpu would cause a mismatch where /api/v1/health reports gpu while the backend runs on CPU. The author addressed this in a follow-up commit before approval. @bitgamma reviewed the final state and approved with LGTM at 2026-12-17T12:57:53Z. The reviewer is a maintainer with subject area expertise in ROCm, linux packaging, and llamacpp per docs/dev/contribute.md. The project guidelines recommend at least one reviewer with subject area expertise, which is met.",
+    "security": "No security concerns. The change reads command-line arguments (--no-gpu / -ng) from existing config to derive device_type_. No network calls, credential handling, or new execution paths.",
+    "tests": "No new test files were added. The PR description states the author tested on a Radeon AI PRO R9700 (gfx1201) with Whisper-Small: rocm backend reports gpu (holding 814.7 MB VRAM), vulkan reports gpu, and --no-gpu/-ng reports cpu for both backends. The author also reports ctest -L cpp-ci passes (140 tests). The change is a single-file modification to whispercpp_server.cpp with no test additions, relying on manual hardware testing rather than automated verification of the fix."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 142.9,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-17T13:51:43Z",
+  "pr_number": 4394,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-17T13:55:57+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "ca8552c1b0a2994ddb9d2234cd5a28eda1becda6",
+  "shout_outs": [],
+  "subject": "fix(whispercpp): report the GPU device for the ROCm backend (#4394)",
+  "summary": "fixes ROCm backend reporting \"cpu\" instead of \"gpu\" in /api/v1/health by adding rocm to the GPU device mapping, and adds --no-gpu / -ng flag detection so device_type_ correctly reflects CPU when GPU inference is disabled for rocm, vulkan, and metal backends.",
+  "verdict": "Clean",
+  "verdict_reason": "A small, well-scoped one-file fix that correctly maps rocm to GPU device reporting, with the reviewer-approved CodeRabbit finding on --no-gpu handling addressed by the author before approval."
+}
