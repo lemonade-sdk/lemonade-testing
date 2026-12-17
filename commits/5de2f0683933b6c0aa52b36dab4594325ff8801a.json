@@ -1,0 +1,37 @@
+{
+  "author": "@Bekhouche",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "5de2f0683933b6c0aa52b36dab4594325ff8801a",
+  "committed_at": "2026-12-17T12:58:03+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. This PR adds a new model catalog entry only; no existing API endpoint, CLI flag, config value, or saved file format is modified. The entry uses the existing sd-cpp video recipe and is marked suggested: true, so it is opt-in for users.",
+    "documentation": "RFC #3527 (Video generation via stable-diffusion.cpp, discussion #3527) covers the video feature at the API and job-system level. The PR body follows the project's Spec Driven Development template with Summary, Scope, Testing, Documentation, and Breaking Changes sections. The Testing section provides hardware, timing, and VRAM details. The Documentation section correctly notes no docs are affected since the catalog entry follows the existing server_models.json format already documented by the RFC.",
+    "manual_release_testing": "The Wan2.2-TI2V-5B-GGUF entry is user-reachable: it appears in the model catalog with recipe sd-cpp and labels video/image-to-video, and the video generation endpoint (POST /v1/videos/generations, RFC #3527) allows users to run text-to-video and image-to-video against it. The author tested locally on their Radeon AI PRO R9700 with the Vulkan pin, but no evidence shows anyone exercised this model on the release-candidate build. Passing CI (upload.yml, Validate llamacpp, Validate vLLM, C++ Server Build/Release) does not cover video generation — those workflows validate build and backend compatibility, not end-to-end model inference.",
+    "post_approval_commits": "None. The PR contained a single commit (d637450e56eb67fe4487651dbab108c52209f5ff) and the approval was submitted after that commit existed. No commits were added after approval.",
+    "review": "PR #4360 was approved by @bitgamma (2026-12-17T12:20:21Z), who covers recipes, new models, thenoise, cli, and benchmarking in docs/dev/contribute.md. There were no inline comments on the diff. The PR author @Bekhouche checked the RFC box pointing to discussion #3527 (Video generation via stable-diffusion.cpp), which was a broad RFC for the video endpoint feature — the RFC was written by the same author and discussed by bitgamma, jeremyfowers, pwilkin, fl0rianr, and ramkrishna2910. The RFC covered the video API shape, job system integration, and mentioned including video models in the catalog, so it provides reasonable governance coverage for this catalog-only addition.",
+    "security": "No security concerns. The change is a single JSON file addition with model registry entries pointing to known HuggingFace repositories (QuantStack, city96, Comfy-Org). No code is changed, no network calls, no credential handling, no supply-chain changes.",
+    "tests": "No automated tests were added, which is expected since this PR changes only src/cpp/resources/server_models.json (a 24-line catalog addition). The author reported local testing on two configurations: Radeon AI PRO R9700 with Vulkan master-1106 pin (186 s, 15.9 GB VRAM peak) and current sd.cpp master with HIP (165 s, 14.5 GB VRAM peak). The CodeRabbit automated checks (Linked Issues, Out of Scope, Description, AI Generated PR, Inconsistent PR Body) all passed. The RFC discussion was inconclusive because CodeRabbit could not fetch RFC #3527 text to verify consistency, but the author manually verified the RFC coverage."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 193.8,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with the Wan2.2-TI2V-5B-GGUF model selected and run a text-to-video generation (or an image-to-video generation). Confirm the model loads, generates a 1280x704 video with 33 frames, and the output is available at the expected endpoint."
+    }
+  ],
+  "merge_date": "2026-12-17T13:51:45Z",
+  "pr_number": 4360,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-17T13:56:50+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "5de2f0683933b6c0aa52b36dab4594325ff8801a",
+  "shout_outs": [],
+  "subject": "Add Wan2.2-TI2V-5B GGUF video model for sd-cpp (#4360)",
+  "summary": "Adds Wan2.2-TI2V-5B-GGUF, an sd-cpp build of Wan2.2 TI2V 5B with Q8_0 GGUF checkpoints (QuantStack/Wan2.2-TI2V-5B-GGUF main, city96/umt5-xxl-encoder-gguf Q8 encoder, Comfy-Org Wan-2.2 VAE) for text-to-video and image-to-video at 1280x704, 33 frames, 24 fps, euler sampler, flow_shift 5.0, cfg_scale 5.0, 20 steps.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "All CI checks passed, the single catalog-only commit was approved by @bitgamma (who covers recipes and new models), no post-approval commits, and no security or API concerns, but the new user-reachable Wan2.2-TI2V-5B-GGUF model was locally tested on the author's Radeon AI PRO R9700 and has not been manually exercised on the release-candidate build."
+}
