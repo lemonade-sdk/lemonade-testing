@@ -1,0 +1,38 @@
+{
+  "author": "@meghsat",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "4635edbab098b57de2191cb19c2c4a0938b5047f",
+  "committed_at": "2026-12-17T18:52:06+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The change is entirely Windows-specific (gated by #ifdef _WIN32). Linux ROCm behavior is explicitly unchanged. No CLI flags, config values, API endpoints, or persistence formats are affected. The gpu_memory_spans_amd_heaps() function returns true for Windows ROCm backends where it previously returned false, but this only enlarges the memory budget — it does not break any existing setup.",
+    "documentation": "The PR author checked 'Documentation is not affected'. The existing FAQ entry says 'ROCM does not support splitting memory across multiple pools, vulkan is likely required for this usecase' — this remains accurate for Linux ROCm and for users who want per-pool control. Windows ROCm now combines the pools for auto-context, which is an internal sizing detail, not a user-facing configuration change. No docs update required.",
+    "manual_release_testing": "No human was observed exercising the Windows ROCm combined-budget path. This is a Windows-only behavioral change that affects what context size a model receives with ctx_size = -1. A tester with a Windows APU running ROCm should load a model larger than dedicated VRAM and confirm the auto-context expands to the combined dedicated + shared budget.",
+    "post_approval_commits": "The last human approval was from @danielholanda at 2026-12-17T17:09:32Z. The merge commit was created at 2026-12-17T19:37:41Z. The commit 4635edbab098b57de2191cb19c2c4a0938b5047f contains only the two files from PR #4521 (gpu_memory_selection.h and test_gpu_memory_selection.cpp), so no unrelated behavior was added after approval. This PR was merged in a GitHub merge group alongside three other independent PRs (#4399, #4360, #4394), but those commits were part of separate PRs and did not alter the ROCm fix itself.",
+    "review": "@fl0rianr provided substantive, technically correct inline review: caught that gpu_memory_spans_amd_heaps() blocked the combined budget on mixed NVIDIA/AMD systems (addressed by gating the NVIDIA check to Windows), identified the reversed HIP ordinal mapping issue (addressed by matching explicit ROCm ordinals to gpu_info->hip_index), and flagged that the new ordinal comparison on Linux could pick the wrong GPU under inherited HIP_VISIBLE_DEVICES (author gated the fix to Windows only, which @fl0rianr accepted). @danielholanda provided a brief LGTM after @fl0rianr. CodeRabbit flagged the same Linux visibility mask concern and an inconsistent PR body claim. However, according to docs/dev/contribute.md, @superm1 is the ROCm subject-matter expert and neither @superm1 nor @kpoineal (the Windows expert) reviewed. The project guidelines recommend at least one reviewer with subject area expertise.",
+    "security": "No security concerns. The change only affects GPU memory pool selection logic for auto-context sizing. No credentials, network calls, code execution, or permission changes.",
+    "tests": "Adds 95 lines of new tests in test/cpp/test_gpu_memory_selection.cpp covering: reversed hip_index ordering (dGPU reported before iGPU), matching ROCm ordinals to the correct GPU, duplicate hip_index detection (returns empty pool), nonexistent ROCm ordinals, Windows-specific spans_amd_heaps for rocm/rocm-stable/system+ROCm, Linux spans_amd_heaps negative cases, and NVIDIA presence checks on both platforms. Tests are gated with #ifdef _WIN32/#else so Linux CI exercises the no-change path and Windows exercises the new path. No existing tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 278.9,
+  "maintainer_todos": [
+    {
+      "text": "Start a Windows 11 machine with ROCm and an AMD APU with combined dedicated + shared VRAM, load a model larger than the dedicated GPU memory but smaller than the combined budget with ctx_size = -1, and confirm the auto-context expands to the full combined budget instead of falling back to 4096."
+    }
+  ],
+  "merge_date": "2026-12-17T19:37:41Z",
+  "pr_number": 4521,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-17T19:44:28+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@danielholanda"
+  ],
+  "sha": "4635edbab098b57de2191cb19c2c4a0938b5047f",
+  "shout_outs": [],
+  "subject": "fix(server): give Windows ROCm the dedicated + shared iGPU budget (#4521)",
+  "summary": "On Windows, gives ROCm llama-server the combined dedicated + shared AMD iGPU memory budget for auto-context sizing, and maps explicit ROCm ordinals to the correct GPU via hip_index when the Windows HIP probe reports it, while keeping Linux behavior unchanged.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "No ROCm subject-matter expert from the maintainers list reviewed this PR, even though the change touches core GPU memory selection logic."
+}
