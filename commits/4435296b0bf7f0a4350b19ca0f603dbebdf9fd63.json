@@ -1,0 +1,33 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "4435296b0bf7f0a4350b19ca0f603dbebdf9fd63",
+  "committed_at": "2026-12-17T00:50:50+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. The server's 404 response body structure remains the same JSON format with an error.type field. The Connection: close header is added only when httplib 0.40 or earlier would have kept the connection alive — existing clients already handle Connection: close. No new flags, config values, or API endpoints are introduced.",
+    "documentation": "This is an internal server behavior fix with no new user-facing API, CLI command, or config option. No documentation update required.",
+    "manual_release_testing": "This commit changes internal server behavior: the server previously returned 404 with a connection reset when an unregistered route received POST/PUT/PATCH/DELETE with a body (especially visible on Windows), and now returns 404 with the Connection: close header for cases where bodies are left unread. This is user-reachable — anyone sending a POST to a typo URL would see a connection reset instead of a 404. However, the fix only changes error behavior on a path (unknown route with body) that users should not rely on, and the new behavior (return 404 with close) is more correct. No new endpoint, CLI command, config option, or API contract is introduced or changed. The test suite covers this behavior exhaustively. No manual release testing needed.",
+    "post_approval_commits": "The merge commit (20502f134840ab6a916815119f27f7e93ac0e4ba) merges branch 'main' into the feature branch before the PR was squashed-merged. No new code was added after the approval at 2026-12-17T00:16:18Z. The five substantive commits (91e1e44 → 1a02ab5 → 25efe01 → f768c90 → 3478afc) were all approved as a unit. No post-approval changes.",
+    "review": "The PR received an LGTM from @fl0rianr (merged 2026-12-17T00:16:18Z). @fl0rianr's documented expertise is LMX omni models, GUI, CI, and smart router — not C++ server internals or network routing. The fix, however, was developed through 6 commits iteratively addressing concerns raised by the CodeRabbit AI reviewer: unbounded memory buffering (16 clients × 90 MiB bodies), httplib Content-Encoding decompression bombs on system libcpp-httplib 0.26, and multipart body parser memory retention. The author demonstrated the fix empirically (memory stayed at 39 MiB; 0 resets in 1500 POSTs; full server_endpoints.py passes 192 tests). The author also independently verified httplib source code across versions 0.26.0, 0.34.0, and 0.51.0. While human SME review would have been preferable for a C++ server internals fix, the iterative resolution of all identified edge cases and the author's own deep validation compensate well.",
+    "security": "The commit addresses a genuine denial-of-service vector: before this fix, 16 slow clients each withholding the last byte of a 90 MiB body to an unknown route could hold ~1.4 GiB in httplib's buffer. The fix reads and discards bodies in bounded chunks via content-reader callbacks. It also handles the cpp-httplib <0.35 CVE-2026-28435 decompression-bomb path by skipping ContentReader entirely when Content-Encoding is present, leaving encoded bodies unread. No telemetry, credentials, network calls, or code execution paths are introduced. No security concerns.",
+    "tests": "Three new tests in test/server_endpoints.py: test_067 sends 300 POSTs + PUT/PATCH/DELETE to /route-that-does-not-exist with JSON bodies and asserts 404 with error.type=not_found (catches Windows resets); test_068 sends unknown-route POSTs with Content-Encoding gzip/zstd/identity on empty bodies and asserts 404; test_069 uses raw TCP sockets to send smuggled request bodies with gzip encoding, multipart form-data, and Range headers, then confirms the connection is closed and no residual data leaks. No existing tests were weakened or deleted. The full test suite (192 tests) passes."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 159.5,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-17T00:50:50Z",
+  "pr_number": 4510,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-17T01:46:01+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "4435296b0bf7f0a4350b19ca0f603dbebdf9fd63",
+  "shout_outs": [],
+  "subject": "fix(server): stop connection resets on 404s for unknown routes with a body (#4510)",
+  "summary": "Stops connection resets on 404s for POST, PUT, PATCH, and DELETE requests to unknown routes by installing content-reader catch-all handlers that discard bodies in bounded chunks and closes connections when httplib leaves bodies unread.",
+  "verdict": "Clean",
+  "verdict_reason": "A carefully iterated internal server fix with thorough tests and passing CI, but the changes affect no user-visible surface so the reviewer's subject-area expertise is secondary to the solid testing."
+}
