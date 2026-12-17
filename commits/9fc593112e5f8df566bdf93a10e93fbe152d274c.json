@@ -1,0 +1,52 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "9fc593112e5f8df566bdf93a10e93fbe152d274c",
+  "committed_at": "2026-12-16T23:12:11+00:00",
+  "evidence": {
+    "api_compatibility": "Breaking for internal C++ code: three accessors were removed (`RuntimeConfig::global_timeout()`, `HttpClient::set_default_timeout()`, `HttpClient::get_default_timeout()`). The `WrappedServer::forward_request` default timeout changed from `0` to `kNoTimeout`. The curl xferinfo callback mechanism was refactored into a shared `ResponseProgress` struct. These are internal C++ changes, not public API or user configuration changes. The PR body declares breaking changes appropriately. The configuration schema is backward compatible: `global_timeout` is deprecated but still respected for HTTP and downloads.",
+    "documentation": "The PR body includes detailed tables for timeout behavior, configuration, backward compatibility, and failure detection. It declares breaking changes. However, the PR body example still uses the old setting name (`inference_inactivity_timeout_seconds=0`). The new configuration keys should be reflected in `docs/guide/configuration/README.md`. The removed C++ accessors should be reflected in API documentation.",
+    "manual_release_testing": "The change introduces user-visible behavior: the new configuration keys (`inference_io_idle_timeout_seconds`, `backend_startup_timeout_seconds`), the removal of total inference duration caps, the deprecated `global_timeout` behavior for inference, TheNoise image job timeout changes, and Ollama image generation disconnect behavior. None of these were exercised by a human reviewer. The test suite runs in CI, but CI does not simulate long-running inference with real upstream pauses, stalled TheNoise image jobs, or client disconnect during accepted jobs.",
+    "post_approval_commits": "The merge commit is a squash merge that includes many pre-existing commits from the merge-queue branch (including per-model memory_used_bytes (#4458), CI fixes, TheNoise changes). These predate the merge rather than being post-approval additions. The PR body lists a key mismatch: it still uses `inference_inactivity_timeout_seconds=0` in one example command while the code, docs, and configuration table use `inference_io_idle_timeout_seconds=0`. Several CodeRabbit findings remain unaddressed: TheNoise image generation loses automatic stall recovery, Ollama image path lacks disconnect cancellation, and admission retries are unbounded.",
+    "review": "The PR was merged without any human review. All 17 reviews are from CodeRabbit (login null). @Geramy was requested as a reviewer but never submitted a review. For a change that removes total-inference-timeout guarantees, removes internal C++ accessors, and introduces new configuration keys, this is a significant gap. The project's contribute.md explicitly states PRs should have at least one reviewer with subject matter expertise. @fl0rianr is the author; @zani is a co-author (trailer on merge commit) but there is no evidence of substantive human review.",
+    "security": "No security concern. The change removes a timeout guarantee (longer-running inference) rather than introducing new attack surface. The new disconnect cancellation in `CloudServer` actually improves the situation by preventing orphaned requests on client disconnect, even though the Ollama path does not include it.",
+    "tests": "New file `test/cpp/test_config_global_timeout_removal.cpp` (127 lines) thoroughly exercises the new configuration keys, legacy preservation, input validation, and runtime updates. `test/cpp/test_http_client_timeout.cpp` is updated with tests for uncapped inference, disabled inactivity guards, sparse stream resets, and download-specific behavior. `test/cpp/test_streaming_silent_stream.cpp` gains CloudServer-level tests for SSE and byte-stream disconnect and inactivity scenarios. `test/cpp/test_thenoise_mesh_transport.cpp` is updated. The new tests demonstrate the feature will keep working. No evidence of inappropriate test weakening."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 420.8,
+  "maintainer_todos": [
+    {
+      "text": "Start the server and send a chat completion that takes longer than 1800 seconds of upstream inactivity; confirm the request completes rather than timing out."
+    },
+    {
+      "text": "Run `lemonade config set inference_io_idle_timeout_seconds 0` and then send inference requests that pause for over 30 minutes; confirm they succeed instead of being killed by an inactivity guard."
+    },
+    {
+      "text": "Set `global_timeout` to 7200 and verify that inference inactivity extends to 7200 seconds while generic HTTP requests also adopt that 7200-second default."
+    },
+    {
+      "text": "Run TheNoise image generation (text2image or edit) and observe whether stalled or long-running image jobs eventually time out under the new no-total-deadline policy, or whether they hang indefinitely."
+    },
+    {
+      "text": "Send an Ollama-compatible image-generation request and disconnect the client while the job is accepted by TheNoise; confirm the backend request is cleaned up instead of occupying a worker slot indefinitely."
+    }
+  ],
+  "merge_date": "2026-12-17T00:06:19Z",
+  "pr_number": 3998,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-17T00:15:22+00:00",
+  "reviewers": [],
+  "sha": "9fc593112e5f8df566bdf93a10e93fbe152d274c",
+  "shout_outs": [
+    {
+      "handle": "@zani",
+      "reason": "Co-authored-by trailer on the merge commit (Zane Ni <zani@amd.com>), indicating direct contribution to the code."
+    }
+  ],
+  "subject": "fix(server): decouple inference timeouts from operational deadlines (#3998)",
+  "summary": "Removes the fixed total-duration cap on inference and replaces it with an independent inactivity guard (inference_io_idle_timeout_seconds), adds backend_startup_timeout_seconds, preserves larger legacy global_timeout values for HTTP and downloads, and removes internal C++ timeout accessors.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "No human review was obtained for a major breaking change that removes total-inference-timeout guarantees, removes internal C++ accessors, and introduces new configuration keys; several CodeRabbit-identified issues remain unresolved."
+}
