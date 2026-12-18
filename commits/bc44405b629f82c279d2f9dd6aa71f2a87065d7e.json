@@ -1,0 +1,33 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "bc44405b629f82c279d2f9dd6aa71f2a87065d7e",
+  "committed_at": "2026-12-18T17:13:16+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The change is entirely internal CI infrastructure: a new subcommand on an existing .github script and a new step in .github/workflows/validate_vllm.yml. No user-facing API, CLI, config, or behavior changes.",
+    "documentation": "PR author correctly checked 'Documentation is not affected by this change.' No user-facing docs, CLI help text for the new subcommand (internal-only), or API spec changes. The update_vllm_pin.py docstring is extended inline with the new --base-ref usage.",
+    "manual_release_testing": "This PR adds the new 'update_vllm_pin.py check' subcommand and a CI workflow gate — both are maintainer/CI tooling, not user-facing artifacts or APIs. No manual release testing to-do.",
+    "post_approval_commits": "No post-approval commits. The PR's HEAD (6dedb5ba) was the sole commit and was already approved before the merge. The merge commit (bc44405) carries no additional changes.",
+    "review": "Single approval from @fl0rianr (submitted 2026-12-18T09:14:29Z) with 'LGTM' and no inline comments. @fl0rianr's documented subject areas are LMX omni models, GUI, CI, and smart router — CI is tangentially relevant but the commit's core logic (vLLM bundle validation, checksum verification, channel routing) falls under vLLM and backend-update expertise per docs/dev/contribute.md, where @sawansri and @ramkrishna2910 hold that role. The PR had no inline review comments, no linked issues, and no other reviewers. The reviewer approved the single commit before any post-approval commits existed (there are none), so timing is clean, but the subject-matter gap is real: a pin placed under the wrong channel could be subtle enough that a CI-focused reviewer might miss the routing logic.",
+    "security": "The code makes outbound HTTPS requests to AMD-hosted URLs with 60s timeouts and retries on 403/failures. No credential handling, code execution, or supply-chain surface beyond what the CI already does. The new check command reads VERSIONS_PATH and git diff — both repo-local. No security concerns.",
+    "tests": "54 tests in test_update_vllm_pin.py covering: HTTP error handling (403, 404, 500, 429, 401, timeouts, connection resets, incomplete reads), retry counts, single-try mode, HEAD vs GET method selection, checksum validation (pinned vs sidecar, wrong case, digest casing), tarball HEAD validation (status 200, Content-Length present and numeric), unranked/non-dated bundle rejection, non-string pin rejection, base-ref delta checking (only changed channels fetched, unchanged pins skip network, base-ref not found or invalid JSON), host-unreachable reporting (exit code 2, 'could not be checked'), wrong-pin outranking unreachable, problems reported before host goes silent, 403 treated as missing not unreachable, non-UTF8 body handling (U+FFFD replacement), command-line argument validation (check, --base-ref with value, --base-ref without, extra args), and other-channel hint logic. No tests are weakened or deleted. All 54 pass on Windows and Linux Python 3.12 per PR description."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 167.7,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-18T18:04:55Z",
+  "pr_number": 4532,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-18T18:09:36+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "bc44405b629f82c279d2f9dd6aa71f2a87065d7e",
+  "shout_outs": [],
+  "subject": "Check that a changed vLLM pin's bundle and checksum exist on AMD's host (#4532)",
+  "summary": "Adds a check subcommand to .github/scripts/update_vllm_pin.py and a CI gate in .github/workflows/validate_vllm.yml that verifies each vLLM pin's .sha256 sidecar and tarball exist on the appropriate AMD-hosted URLs (stable or nightly channel) with matching checksums, preventing hand-edited pins referencing un-published or misrouted bundles from passing PR checks.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The PR was approved by a reviewer without the project's stated vLLM or backend-update expertise, while the two maintainers with vLLM subject area knowledge (@sawansri, @ramkrishna2910) did not review."
+}
