@@ -1,0 +1,33 @@
+{
+  "author": "@sreeram-11",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "c3d6238d77ae7ccf34c0bba837f290c081f37f53",
+  "committed_at": "2026-12-18T13:44:29+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The Dockerfile is a build artifact consumed by CI, not a user-facing interface. The mcp-smoke-test.yml timeout change (45 to 60 minutes) is a CI workflow parameter, not a user contract. No API, CLI, config, or saved-file contracts are affected.",
+    "documentation": "No documentation impact. The change is internal to the build pipeline. The PR correctly marks documentation as not affected. Release notes need no entry.",
+    "manual_release_testing": "This commit changes nothing a user can reach — it modifies the Dockerfile build stage and a workflow timeout. Users never run apt-get, the Dockerfile is consumed only by the CI build pipeline, and the MCP smoke test timeout bump (45→60 minutes) is an internal workflow parameter. No manual release testing is needed.",
+    "post_approval_commits": "No commits were added after approval. The PR contained exactly two commits (70a5da0134 first retry loop, 32da55ea6bd2 added Error-Mode=any), both authored by @sreeram-11, and the approval was cast after both were on the branch.",
+    "review": "Reviewed by @fl0rianr with 'Thanks! LGTM.' per the review submitted 2026-12-18T12:00:42Z. @fl0rianr is listed in contribute.md as a subject-matter expert in CI and smart router; Docker/containers expertise belongs to @superm1 and @siavashhub. The fix is straightforward shell logic wrapping apt-get in a retry loop, so CI-level familiarity is sufficient. No inline review comments were filed. The PR description includes extensive evidence of the problem (a 12-hour window with 11 failures across 6 refs and 22 failures in 30 days) and thorough local testing of every edge case. The second commit, which adds -o APT::Update::Error-Mode=any, was submitted before the approval and reviewed as part of the single LGTM.",
+    "security": "No security concerns. The change retries an already-authorized package manager against the same Ubuntu mirrors and adds no new network destinations, credentials, code execution paths, or permissions.",
+    "tests": "No Dockerfile-level automated tests exist in the repo, but the PR author tested every edge case locally with mock apt-get: first-succeed, fail-then-succeed, always-fail, and real apt-get with refusing connections (showing the option makes the difference between silent exit 0 and exit 100). All merge-group CI checks passed: C++ Server Build, Validate New llama.cpp Release, Validate New vLLM Release, and Validate New stable-diffusion.cpp Release."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 123.1,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-18T14:45:02Z",
+  "pr_number": 4528,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-18T14:49:01+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "c3d6238d77ae7ccf34c0bba837f290c081f37f53",
+  "shout_outs": [],
+  "subject": "fix(docker): retry apt-get when Ubuntu mirrors are out of sync (#4528)",
+  "summary": "Adds a 5-attempt retry loop with 60-second backoff to both apt-get update and install steps in the Dockerfile, and enables APT::Update::Error-Mode=any so transient mirror-sync failures trigger retries instead of silent downgrade.",
+  "verdict": "Clean",
+  "verdict_reason": "A well-scoped, thoroughly documented infrastructure fix with a clean review and all CI checks passing."
+}
