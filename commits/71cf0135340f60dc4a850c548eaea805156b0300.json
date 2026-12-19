@@ -1,0 +1,37 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "71cf0135340f60dc4a850c548eaea805156b0300",
+  "committed_at": "2026-12-19T13:29:48+00:00",
+  "evidence": {
+    "api_compatibility": "The API schema is unchanged — memory_used_bytes remains integer or null. Values for single-process backends are identical to before (the root process still reads VmRSS plus GPU memory exactly as it did). Multi-process backends will report higher values, which is a correction, not a breaking change. Clients that treated the previous low number as an error threshold will see higher numbers and may need adjustment, but that is a behavior correction not a contract break.",
+    "documentation": "The API spec in docs/api/lemonade.md was updated to describe the Linux process-tree memory accounting. The CMakeLists.txt addition for the new test is self-documenting via comments. The PR body includes a detailed accuracy/performance table and limitations section. The commit message in f566f7a also describes the DRM client staging fix.",
+    "manual_release_testing": "The /health endpoint's memory_used_bytes field now reports higher values for Linux backends that spawn child processes (e.g., SGLang, which reports 53.48 GiB instead of 1.84 GiB on a Strix Halo workload). This is user-visible behavior. No human appears to have exercised the change end-to-end on a real multi-process backend. A tester should run a multi-process backend and verify the reported memory includes children.",
+    "post_approval_commits": "The PR head commit (f566f7a) was created at 2026-12-19T02:08:04Z, before the approval at 2026-12-19T13:29:38Z. The post-approval-commits script confirms no commits were added after the first or latest approval. The f566f7a commit addresses the CodeRabbit-identified DRM client staging issue within the same PR scope.",
+    "review": "One human approval from @bitgamma (submitted 2026-12-19T13:29:38Z) with LGTM. @bitgamma's documented subject areas are thenoise, cli, recipes, new backends, benchmarking, and new models — Linux memory management falls under @kenvandine (linux) or @superm1 (ROCm, linux packaging, system info, security). The contributor's own subject areas (LMX, GUI, CI, smart router) do not include this area either. An inline comment from CodeRabbit caught a correctness bug: DRM client IDs were staged into the shared seen set before the sampler knew the child would contribute, so a child exiting mid-sample would suppress a live sibling's GPU memory. The author self-corrected this in a follow-up commit (f566f7a) by staging each process's client IDs and committing only after the status check passes. No other human reviewers participated.",
+    "security": "The code only reads from /proc and device files under /dev/dri — standard Linux mechanisms with no new permissions. It uses std::filesystem with error_code for graceful handling of missing paths. No network calls, credential handling, or supply-chain dependencies introduced.",
+    "tests": "New test file test/cpp/test_process_memory_linux.cpp (469 lines) with extensive coverage: fake /proc trees testing single-process accounting, shared DRM clients across parent/child, independent DRM clients and duplicate FDs, children from different threads, grandchildren, zombies, exited processes, unsupported GPU drivers, and incomplete memory info. A real process tree test forks a root, a main worker with a child, a thread-spawned worker, and a zombie, then verifies the sample against PSS and against summed VmRSS, confirms private memory of every worker is counted, confirms shared mappings count once, and tests that killing a worker drops it from the sample. A performance check runs 200 samples to measure per-sample cost. The test is also listed in test_facade_shape.cpp's allowed spawners."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 175.8,
+  "maintainer_todos": [
+    {
+      "text": "Start a multi-process inference backend (e.g., SGLang) on Linux, then check the /health endpoint's memory_used_bytes for that model and confirm it includes the child processes' GPU memory and anonymous RAM rather than just the parent process."
+    }
+  ],
+  "merge_date": "2026-12-19T14:21:00Z",
+  "pr_number": 4539,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-19T14:25:45+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "71cf0135340f60dc4a850c548eaea805156b0300",
+  "shout_outs": [],
+  "subject": "Fix(server): Linux memory reporting for multi-process inference backends (#4539)",
+  "summary": "Extends the Linux memory sampler to walk the backend's process tree via /proc/<pid>/task/*/children, counting child processes' anonymous RAM (RssAnon) and GPU memory (DRM clients), with deduplication of shared GPU handles across the tree.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The PR was approved by a reviewer without subject-matter expertise in Linux memory management, and the behavior change in /health's memory_used_bytes for multi-process backends should be manually verified before shipping."
+}
