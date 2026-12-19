@@ -1,0 +1,42 @@
+{
+  "author": "@amd-pworfolk",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "9856dff1adbf94354ab55321f453f8ba0804156f",
+  "committed_at": "2026-12-19T19:03:04+00:00",
+  "evidence": {
+    "api_compatibility": "Not breaking. Adds a new npu_percent field to the existing /v1/system-stats response and lemonade_npu_usage_percent to /metrics. The field is null when no NPU is present or counters are unreadable, 0 when idle, and 0–100 when in use. The refactoring that moved D3DKMT/DXCore/PDH helpers from amd_metrics_detail to windows_adapter_detail is internal to the server binary; no public API, config, or CLI contract changes. API docs in docs/api/lemonade.md are updated to describe the new field.",
+    "documentation": "Updated. docs/api/lemonade.md now describes the npu_percent field, its data source (amdxdna driver on Linux, PDH GPU Engine counters on Windows), its values (0 for idle, null for unavailable), and the NPU identification method (DXCore hardware type, or fallback heuristic). The system_stats.cpp route also includes the same description in its response documentation.",
+    "manual_release_testing": "The author tested on an HP ZBook Ultra G1a (AMD Ryzen AI Max+ Pro 395: Strix Halo) with Windows 11: verified idle npu_percent=0.0, generation npu_percent 91–95% matching direct PDH reads of the NPU LUID, and the desktop app Monitor page NPU gauge moving. This is thorough manual testing of user-reachable surfaces. The full server_endpoints.py suite including the new test_002d was not executed on a release candidate build, and the C++ test was only verified as passing locally (5/5 checks pass).",
+    "post_approval_commits": "The merge group contained commits from other PRs (#4521, #4528, #4532) that were queued alongside this one — these are not changes added to PR #4508 after approval. All four logical commits within PR #4508 (initial NPU reporting, formatting-failure fix, DXCore hardware-type fix, and a merge of main) were part of the reviewed PR and were addressed before @jeremyfowers approved. The two commits added after approval (2d785e5 by @jeremyfowers and a1516ae0 by the author) are merge operations pulling in main, not new feature code. They did not follow reviewer guidance to re-request review, but they also did not introduce new behavior.",
+    "review": "@jeremyfowers approved on 2026-12-16T14:43:44Z, approximately 24 hours after the initial CodeRabbit findings. The reviewer has subject-matter expertise in NPU according to docs/dev/contribute.md (listed under @ramkrishna2910 and @superm1 for NPU, but @jeremyfowers as admin maintainer with expertise in new endpoints, new backends, and large new features). CodeRabbit flagged a functional-correctness issue (is_npu_like rejecting compute-shader-capable NPUs) and a test-design concern (using GPU telemetry as proof of NPU discovery). The author addressed both: NPU hardware-type identification was fixed in a follow-up commit, and the author defended the test assertion with a hardware-based argument that CodeRabbit later withdrew. The substantive human reviewer approved after these corrections.",
+    "security": "No concerns. Libraries (pdh.dll, dxcore.dll, gdi32.dll) are loaded dynamically via LoadLibraryExA with LOAD_LIBRARY_SEARCH_SYSTEM32 — no path-based DLL side loading. All Windows API calls use vendor-neutral system libraries. No network calls, credential handling, or code execution paths introduced.",
+    "tests": "Adds test_npu_utilization.cpp (5 unit checks: unavailable, uncollected, idle, busy, and zero-load NPU scenarios) and test_002d_system_stats_npu_percent (Python endpoint test validating npu_percent schema and NPU-discovery assertions). The C++ unit test and cpp-ci build passed in CI. The Python endpoint test was not run in CI — the PR author explicitly notes 'Not run: Full server_endpoints.py suite (setup downloads a model)' and ran it by hand on real hardware only. The endpoint test guards against NPU discovery failures by requiring non-null npu_percent when an AMD GPU proves the PDH counter works."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 658.6,
+  "maintainer_todos": [
+    {
+      "text": "Start the server and GET /v1/system-stats on a Windows machine with an AMD NPU; confirm the response includes an npu_percent field that reads 0 at idle and moves above 0 while the NPU is in use, and confirm /metrics includes lemonade_npu_usage_percent."
+    }
+  ],
+  "merge_date": "2026-12-19T19:53:03Z",
+  "pr_number": 4508,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-19T20:05:53+00:00",
+  "reviewers": [
+    "@jeremyfowers"
+  ],
+  "sha": "9856dff1adbf94354ab55321f453f8ba0804156f",
+  "shout_outs": [
+    {
+      "handle": "@jeremyfowers",
+      "reason": "Co-authored by commit trailer; substantive contribution to the solution beyond review."
+    }
+  ],
+  "subject": "Report NPU utilization on Windows (#4508)",
+  "summary": "Adds Windows NPU utilization reporting to the /v1/system-stats and /metrics endpoints by enumerating compute-only adapters via D3DKMTEnumAdapters3 (IncludeComputeOnly), classifying them as NPU through the DXCore NPU hardware-type attribute (or a fallback heuristic on older Windows where DXCore reports no hardware type), and reading PDH GPU Engine counters — plus refactoring vendor-neutral Windows adapter helpers from the AMD-specific header into a new shared windows_adapter_metrics.h.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The feature is well-reviewed by an NPU-expert maintainer with thorough hardware testing, but the new Python endpoint test was never run in CI against a release candidate build and the automated validation path should be confirmed before shipping."
+}
