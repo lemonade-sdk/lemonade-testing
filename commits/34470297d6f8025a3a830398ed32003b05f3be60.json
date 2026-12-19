@@ -1,0 +1,46 @@
+{
+  "author": "@blackdeathdrow",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "34470297d6f8025a3a830398ed32003b05f3be60",
+  "committed_at": "2026-12-19T21:14:50+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change for existing setups. The --vision flag is removed from the strata_args whitelist in strata_server.cpp and handled separately in strata_prepare.py, but --strata-args \"--vision cpu|off\" still works. Existing Strata models without a vision checkpoint are unaffected. The Swift-1.5 IQ3_S model entry adds a vision label, which may cause consumers that route images by label to send images to an instance running text-only (with --vision off), but the model's artifact acquisition is unaffected since vision is optional and the reader can be disabled at launch.",
+    "documentation": "The PR body documents the --vision flag behavior and the new checkpoint label. The project philosophy (Design for Agility) supports day-0 feature availability. However, the PR marks documentation as \"not affected\"; the new vision label and --vision flag constitute a user-facing behavior change that should ideally be reflected in any model catalog or CLI reference documentation. No evidence of spec-driven development workgroup or RFC was provided.",
+    "manual_release_testing": "CI does not exercise vision end-to-end; the test mocks strata_control.vision_reader and uses temp directories. There is no evidence a human loaded the real Swift-1.5 IQ3_S GGUF model with an mmproj and sent images through the full pipeline. The PR description mentions being tested on a real image with Swift-1.5, but there is no reproducer, screenshot, or verifiable trace. This is a user-facing feature with multiple GPU backends and VRAM-dependent reader selection that should be manually verified on at least one GPU configuration before shipping.",
+    "post_approval_commits": "No commits were added after approval. The PR contains three commits: initial feature (06833b3), fix for CUDA reader and VRAM policy (a04b8f6), and merge commit (28ccbbc) that brought in upstream main before final approval. All commits were within the approved scope.",
+    "review": "@fl0rianr provided a detailed review on the first commit (06833b3) identifying two correctness issues: (1) CUDA GPU vision was never selected because vision_reader.choose() only knows HIP and SYCL readers, not the unified CUDA strata-vision binary; (2) passing \"yes\" directly to choose() bypassed upstream's VRAM policy that defaults to CPU for GPUs under ~24 GB. The author addressed both in the second commit (a04b8f6): CUDA reader is built directly with the correct binary path, and vision_reader.wanted() is called with vram_gb and gpu_make before choose(). The review explicitly requested these fixes and CI before approval. @fl0rianr re-approved after the fix. The analysis uses the first and only approval (submitted_at 2026-12-19T21:14:43Z, commit 28ccbbc). Zero post-approval commits.",
+    "security": "No supply-chain changes, credential handling, or network calls. strata_prepare.py is a local Python script; strata_server.cpp reads local system device info. No obfuscated or minified blobs. No new auth, permission, or data-exfiltration surface. The VRAM-based reader selection logic only affects local GPU selection.",
+    "tests": "A comprehensive 204-line test_vision() covers ROCm (32 GB and 8 GB VRAM), CUDA (32 GB and 8 GB), SYCL (Intel Arc), and Metal backends. It verifies reader selection with GPU+CPU binaries present, reader-only fallback, explicit --vision cpu/off flags, pre-set --vram-reserve-mib not overridden, missing reader binary graceful degradation, invalid --vision values raising ValueError, and absent vision checkpoint skipping all vision logic. A catalog test asserts that models with a vision checkpoint always carry the vision label and vice versa. The fix for CUDA reader selection and VRAM policy each have dedicated test paths in the new test."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 154.4,
+  "maintainer_todos": [
+    {
+      "text": "Run lemonade with the Swift-1.5 IQ3_S model and send a picture to the chat; confirm the model processes the image instead of ignoring it or crashing."
+    },
+    {
+      "text": "Run lemonade with the Swift-1.5 IQ3_S model using --vision off; confirm images are not processed and no vision reader is loaded."
+    },
+    {
+      "text": "Run lemonade with the Swift-1.5 IQ3_S model on a machine with an Intel Arc GPU (or set --backend sycl); confirm the vision reader defaults to CPU mode instead of GPU."
+    },
+    {
+      "text": "Run lemonade with the Swift-1.5 IQ3_S model on a machine with less than 23.5 GB VRAM; confirm the vision reader defaults to CPU mode instead of GPU."
+    }
+  ],
+  "merge_date": "2026-12-19T22:00:06Z",
+  "pr_number": 4515,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-19T22:04:31+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "34470297d6f8025a3a830398ed32003b05f3be60",
+  "shout_outs": [],
+  "subject": "feat(strata): enable vision for Swift-1.5 GGUF models (#4515)",
+  "summary": "Enables vision (image understanding) for the Swift-1.5 IQ3_S Strata model by declaring a vision checkpoint role, registering the mmproj projector file, adding vision reader selection to strata_prepare.py with GPU/CPU fallback based on VRAM and backend, and exposing --vision on the command line.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The PR introduces user-facing vision behavior for Swift-1.5 GGUF models that has no evidence of manual end-to-end exercise before merge."
+}
