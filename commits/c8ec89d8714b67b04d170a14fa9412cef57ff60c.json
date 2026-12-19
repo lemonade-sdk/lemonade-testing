@@ -1,0 +1,33 @@
+{
+  "author": "@wangkangmao",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "c8ec89d8714b67b04d170a14fa9412cef57ff60c",
+  "committed_at": "2026-12-19T18:34:03+00:00",
+  "evidence": {
+    "api_compatibility": "Not breaking. The change only modifies text printed to the console after running setup.ps1. It does not change any CLI flag, config value, API endpoint, file format, or installed artifact behavior. The $cmakePreset variable already existed and was already used for the configure step; this merely makes the printed hints match the already-in-use variable.",
+    "documentation": "The commit is itself a documentation/setup fix. It aligns the setup script's output with docs/dev/getting-started.md which documents vs18 for Visual Studio 2026. No additional documentation changes are needed.",
+    "manual_release_testing": "This is a two-line change to console output text only. No compiled artifact changes, no behavior change, and the fix is self-evidently correct. No manual testing required for this release.",
+    "post_approval_commits": "None. The PR contained a single commit (a5c54e8) and the merge commit (c8ec89d) was created after the approval. No commits were added after approval.",
+    "review": "PR #4517 was approved by @fl0rianr with 'Thanks! LGTM.' at 2026-12-19T17:39:10Z. Per docs/dev/contribute.md, @fl0rianr's subject areas are Lemonade Mix omni models, GUI, CI, and smart router; Windows/setup is covered by @kpoineal. This is a 2-line change that is self-evidently correct, so the lack of a Windows-expert reviewer is not a concern. No inline review comments were filed. CodeRabbit auto-review reported minimal merge risk.",
+    "security": "No security concerns. The change is a straightforward variable interpolation in a PowerShell Write-Host call. No network calls, credential handling, code execution paths, or supply-chain changes are affected.",
+    "tests": "No automated tests for setup.ps1 exist in this project. The author performed local verification: PowerShell 7.6.6 parser reported 0 parse errors, a behavioral check confirmed $cmakePreset interpolates correctly for both vs18 and windows presets, and consistency checks confirmed 0 remaining --preset windows literals in the hints. For a 2-line text-output fix, this local verification is proportionate."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 179.0,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-19T19:26:09Z",
+  "pr_number": 4517,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-19T19:31:03+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "c8ec89d8714b67b04d170a14fa9412cef57ff60c",
+  "shout_outs": [],
+  "subject": "docs(setup): use detected CMake preset in build hints (#4207) (#4517)",
+  "summary": "Two-line fix in setup.ps1 that interpolates the detected $cmakePreset variable into the 'Next steps' build hints instead of hardcoding windows, so VS 2026 users see cmake --build --preset vs18 instead of the wrong cmake --build --preset windows.",
+  "verdict": "Clean",
+  "verdict_reason": "A trivially correct two-line text-output fix, reviewed, approved, and passing all CI checks with no risk surface."
+}
