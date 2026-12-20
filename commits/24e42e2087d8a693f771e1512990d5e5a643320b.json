@@ -1,0 +1,44 @@
+{
+  "author": "@florintanasa",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "24e42e2087d8a693f771e1512990d5e5a643320b",
+  "committed_at": "2026-12-20T13:37:12+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The backend is already marked experimental. Existing setups with gfx1151, gfx1201, or other supported GPUs are unaffected. gfx1150 was previously rejected at startup, so enabling it is a new capability rather than a behavior change for existing users. The README.md and docs/dev/backends-reference.md were updated to list gfx1150.",
+    "documentation": "README.md GPU support table updated to include AMD Strix Point (gfx1150) under the hrx backend row. docs/dev/backends-reference.md regenerated via gen_backend_boilerplate.py to reflect gfx1150 in the amd_gpu device list. The backend-docs-drift CI check passed, confirming the generated docs match the source descriptors.",
+    "manual_release_testing": "The author tested on a single gfx1150 machine (AMD Ryzen AI 9 365 w/ Radeon 880M, 64 GB LPDDR5X, Void Linux) loading Qwen4-35B-A3B-Loom with curl to /v1/health and a screenshot of chat in the web UI. No evidence of manual testing with bundles that exercise the strix-halo fallback path, the unsupported-target rejection path, or the mixed-GPU dGPU fallback path on gfx1150 hardware. CI does not run end-to-end tests on AMD hardware. Two maintainer to-dos are recommended above.",
+    "post_approval_commits": "No commits were added after the first (and only) approval at 2026-12-20T13:06:21Z. The merge commit 24e42e2087d8a693f771e1512990d5e5a643320b matches the last reviewed commit c430d239e0c984d85e09d9dfec914981303ef563.",
+    "review": "PR #4480 received a substantive CHANGES_REQUESTED review from @fl0rianr who raised two correctness concerns: (1) gfx1150 bundles that do not support strix-halo should not be rejected, and (2) mixed-GPU hosts (gfx1150 iGPU + gfx1201 dGPU) should fall back to the dGPU target when the iGPU target is unsupported. The PR author addressed both concerns in subsequent commits, and @fl0rianr re-reviewed and approved with Thanks, LGTM. @slimbook (Slimbook team) provided additional hardware validation across Slimbook computers with AMD Ryzen AI 9 HX 470, confirming the upstream support removes the need for local patches. @superm1 (ROCm expert per contribute.md) commented on the ISA gating rationale in discussion but did not submit a formal review, which means the PR lacked a formal review from someone with explicit ROCm subject-area expertise.",
+    "security": "No security concerns identified. The change adds GPU architecture IDs and target-mapping logic. No credential handling, network calls, code execution changes, or permission broadening.",
+    "tests": "The PR adds comprehensive contract tests in test/cpp/test_loom_contract.cpp covering: (1) gfx1150 native target preference, (2) strix-halo fallback when native target absent, (3) explicit unsupported/not_a_target rejection without fallback, (4) mixed gfx1150 iGPU + gfx1201 dGPU fallback to supported dGPU, (5) mixed gfx1151 iGPU + dGPU preserving iGPU preference, and (6) target re-evaluation after info.json refresh. The author verified the LoomContractTest locally (25 tests passed). All CI checks passed: build, backend-docs-drift, app-regression-tests, Routing schema + fixtures, and all Full CI gates."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 225.2,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with a gfx1150 GPU (Ryzen AI 9 365 / Radeon 880M) and load a Loom bundle that supports the radeon-r9700 target but does not advertise gfx1150 or strix-halo in its info.json devices map, confirming the system falls back to the dGPU target instead of rejecting the bundle."
+    },
+    {
+      "text": "On a gfx1150 machine, start the server, load a model via the web UI, and confirm the model loads and serves inference without error."
+    },
+    {
+      "text": "Load a Loom bundle whose info.json marks gfx1150 as unsupported, then load a different bundle that supports strix-halo, and confirm the system selects strix-halo as the fallback target."
+    }
+  ],
+  "merge_date": "2026-12-20T14:26:20Z",
+  "pr_number": 4480,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-20T14:33:08+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@slimbook"
+  ],
+  "sha": "24e42e2087d8a693f771e1512990d5e5a643320b",
+  "shout_outs": [],
+  "subject": "Loom backend and models on AMD Ryzen AI 9 365 w/ Radeon 880M (gfx1150, RDNA 3.5) (#4480)",
+  "summary": "Adds AMD gfx1150 (Strix Point / Radeon 880M, RDNA 3.5) support to the experimental loom (hrx) backend, including a native target with Strix Halo fallback, mixed-GPU dGPU fallback, and re-resolution after bundle refresh.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "A substantive reviewer flagged two correctness concerns (gfx1150 bundle compatibility and mixed-GPU regression) and the PR author addressed them, but there is no evidence of manual end-to-end testing on gfx1150 hardware with multiple bundle types before release."
+}
