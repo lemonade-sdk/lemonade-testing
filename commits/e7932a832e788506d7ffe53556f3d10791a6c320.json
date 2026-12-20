@@ -1,0 +1,44 @@
+{
+  "author": "@blackdeathdrow",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "e7932a832e788506d7ffe53556f3d10791a6c320",
+  "committed_at": "2026-12-20T16:51:19+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. open_private_file() is a new internal utility function, not part of any public API. The rename-to-copy fallback in HttpClient::download_file is a behavior enhancement for the existing rename failure path — it does not change any contract, config, CLI flag, or saved format. Users who hit the old rename failure will now see a copy succeed instead of failing, which is backward-compatible.",
+    "documentation": "No user-facing documentation is affected. The change is a bug fix with no new CLI flags, config options, API endpoints, or documented behavior. The PR body correctly marks \"Documentation is not affected by this change.\"",
+    "manual_release_testing": "The new test and the open_private_file() fix are Windows-only. Linux CI builds and passes, but no human was observed running the download-with-active-backend scenario on Windows. The fix changes file handling for staged downloads on Windows, so a Windows tester should validate the download completes when a backend is running. Residual risk: the stale-partial validation guard (1b526ac4) adds a new failure path in ArtifactTransfer::execute when a leftover .partial cannot be removed — if this edge case is hit, validation will fail rather than silently proceed.",
+    "post_approval_commits": "None. All six commits on the PR were authored before the single approval at 16:51. The commits are: the initial fix (0bb12048), a resource-ownership hardening (ada52d2), a merge of main (c46bff9), the test whitelist (c2dda4cb), the facade path normalization (d8376a68), and a stale-partial validation guard (1b526ac4). The approval landed after the final commit, so the reviewer saw the complete diff.",
+    "review": "PR #4442 was approved by @fl0rianr with \"Thanks, LGTM.\" at 2026-12-20T16:51:13Z. The last pre-approval commit was authored at 2026-12-20T16:08:14Z, so no commits were added after approval. The review was brief — one sentence of approval with no deep engagement or corner-case discussion. @fl0rianr's subject areas include GUI, CI, and smart router, but not HTTP downloads or Windows file handling specifically. That said, the changes are self-contained and straightforward enough that the brief review was adequate. CodeRabbit flagged a few minor points (file handle ownership, seed-file fopen check, test spawner allowlist normalization), all of which the author addressed promptly in follow-up commits before approval.",
+    "security": "The only potentially sensitive change is appending \"N\" to the mode string on Windows (_wfopen with \"wbN\" or \"rbN\"), which suppresses handle inheritance. This is a security-hardening change, not a vulnerability. No supply-chain changes, network calls, credential handling, or obfuscation detected.",
+    "tests": "A new test file test_http_download_partial_cleanup.cpp was added with a Windows-specific regression test that spawns a child process (via ping.exe) to hold a file open, then verifies that downloads, renames, and hash verification all succeed with the private-file handle. The test was whitelisted in test_facade_shape.cpp's allowed_spawners and the scan path was normalized with generic_string() for cross-platform matching. The PR body confirms all existing suites pass (test_file_transfer, test_download_plan, test_model_download_state, test_http_client_security, test_http_download_retry_forbidden, test_install_atomicity). No tests were weakened or deleted. A CodeRabbit suggestion for a regression test on the stale-partial-removal error branch was not implemented, but the new test does exercise the primary download-with-active-child scenario. The test is compiled only on Windows (#ifdef _WIN32), so Linux CI never exercises the new code path."
+  },
+  "fixes_prs": [
+    4441
+  ],
+  "generation_seconds": 232.5,
+  "maintainer_todos": [
+    {
+      "text": "On Windows, start a backend then download a model and confirm the download completes without the old 'file is being used by another process' error."
+    }
+  ],
+  "merge_date": "2026-12-20T17:41:21Z",
+  "pr_number": 4442,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-20T17:47:00+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "e7932a832e788506d7ffe53556f3d10791a6c320",
+  "shout_outs": [
+    {
+      "handle": "@fl0rianr",
+      "reason": "Co-authored-by trailer on the merge commit, indicating substantive contribution to the commit."
+    }
+  ],
+  "subject": "fix(download): keep staged files out of backend child processes (#4442)",
+  "summary": "Fixes a Windows bug where lemond's backend child processes inherited open handles to .partial download files, preventing the rename and delete that finalize a download.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "All CI passes and no post-approval commits, but the Windows-only test was not exercised by a human and the download behavior change should be validated on Windows before shipping."
+}
