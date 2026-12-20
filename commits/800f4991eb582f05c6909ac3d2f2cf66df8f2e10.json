@@ -1,0 +1,37 @@
+{
+  "author": "@florintanasa",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "800f4991eb582f05c6909ac3d2f2cf66df8f2e10",
+  "committed_at": "2026-12-20T16:09:21+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking change. The llamacpp-hrx backend was already experimental and Linux-only; gfx1150 is added as a new platform alongside the existing gfx1100 and gfx1151 entries in the backend descriptor. The environment variables (GGML_DISABLE_VULKAN, HSA_OVERRIDE_GFX_VERSION) are internal to the child process — no client, API, config file, or CLI contract is affected. Existing gfx1100 and gfx1151 setups continue to receive the same GGML_DISABLE_VULKAN=1 environment as before.",
+    "documentation": "README.md backend support table updated to list gfx1150 for llamacpp-hrx. docs/dev/backends-reference.md regenerated to include gfx1150 in the amd_gpu row for llamacpp-hrx. The PR description's Technical Details section is thorough and accurate. No separate docs or guides needed for a single-platform enablement patch.",
+    "manual_release_testing": "The PR author verified live on AMD Ryzen AI 9 365 (gfx1150) hardware, but tested with the native llamacpp:rocm backend, not llamacpp-hrx:hrx. The new build_server_environment() function that queries igpu and dgpu devices and conditionally sets HSA_OVERRIDE_GFX_VERSION has not been exercised on real hardware. On a mixed-GPU host (gfx1150 iGPU + AMD dGPU), the override must NOT be applied — this path has no manual validation.",
+    "post_approval_commits": "All four PR commits predate the first (and only) approval at 2026-12-20T16:09:11Z. The final commit (729baab, 'fix(hrx): discard partial GPU discovery results on exception') was authored at 2026-12-20T14:44:54Z, roughly 90 minutes before approval. No commits were added after approval — the branch was clean at merge time.",
+    "review": "The PR received one approval from @fl0rianr (\"Thanks, LGTM now\" at 2026-12-20T16:09:11Z). CodeRabbit raised two comments — one about regenerating backend docs (addressed in commit bcfed89) and one about discarding partial GPU discovery results on exception (addressed in commit 729baab, the last commit). Neither comment required a second approval round. @fl0rianr's subject areas (LMX omni models, GUI, CI, smart router) do not overlap with the PR's domains: ROCm, system info, llamacpp, and HRX. Per docs/dev/contribute.md, @superm1 is the maintainer for 'ROCm, linux packaging, system info, security, Docker, containers, llamacpp, NPU, FastFlowLM'. Having @superm1 review this PR would have better satisfied the project's guideline that 'PRs should have at least one reviewer with subject area expertise.'",
+    "security": "No security concerns. The system info queries are local (no network calls). HSA_OVERRIDE_GFX_VERSION is only set on a constrained path: gfx1150 iGPU present, no AMD dGPU available. On mixed-GPU hosts it is explicitly suppressed. The try/catch in build_server_environment() discards partial discovery results on exception, returning the safe default (GGML_DISABLE_VULKAN=1 only).",
+    "tests": "test/cpp/test_hrx_contract.cpp adds unit tests for the new environment-scoping functions: single-iGPU gfx1150 without dGPU sets HSA_OVERRIDE_GFX_VERSION=11.5.1; mixed gfx1150 iGPU + gfx1100/gfx1151/unknown dGPU does not; non-gfx1150 architectures do not; empty arch does not; and host environment matches the override function. No existing tests were weakened or deleted. CI (C++ Server Build, Lemonade App checks, Server Download Registry) all passed."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 187.4,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with llamacpp-hrx on a Linux machine that has both an integrated gfx1150 GPU and a discrete AMD GPU, then confirm HSA_OVERRIDE_GFX_VERSION is NOT set in the child process environment."
+    }
+  ],
+  "merge_date": "2026-12-20T17:06:34Z",
+  "pr_number": 4529,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-20T17:18:29+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "800f4991eb582f05c6909ac3d2f2cf66df8f2e10",
+  "shout_outs": [],
+  "subject": "Enable llamacpp-hrx backend on AMD Strix Point (gfx1150) (#4529)",
+  "summary": "Adds gfx1150 to the llamacpp-hrx backend platform descriptor and environment-scoping logic that sets HSA_OVERRIDE_GFX_VERSION=11.5.1 only when an integrated gfx1150 GPU is detected without any available AMD discrete GPU.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Reviewer @fl0rianr lacks explicit ROCm/llamacpp/HRX subject-area expertise per the project's maintainers table, though the commit itself is small, well-tested, and correct."
+}
