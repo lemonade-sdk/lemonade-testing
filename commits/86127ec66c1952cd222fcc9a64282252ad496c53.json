@@ -1,0 +1,42 @@
+{
+  "author": "@github-actions[bot]",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "86127ec66c1952cd222fcc9a64282252ad496c53",
+  "committed_at": "2026-12-20T20:19:15+00:00",
+  "evidence": {
+    "api_compatibility": "The `incomplete_details` field is an additive change to the OpenAI Responses API response object — its type is `object | null` and it defaults to `null` for completed responses. No existing client breaks: clients that do not expect the field simply ignore it, and clients that handled the field before still handle it identically. This is not a breaking change.",
+    "documentation": "docs/api/openai.md was updated to describe the `incomplete_details` field (one line added to the response object property list, plus a description: 'Details about why the response is incomplete, or null for a completed response'). docs/tools/api_examples_cache.json was updated to include `incomplete_details` in the recorded example responses. The validate_llamacpp workflow flagged 'API docs recording, verification or artifact: failed' — suggesting the docs recording step could not reconcile the new field, though the docs and code are consistent.",
+    "manual_release_testing": "The PR includes a `Validation failed` banner noting 'API docs recording, verification or artifact: failed' from the validate_llamacpp workflow. The actual inference tests passed, but the automated API docs recording test failed. This is the only user-reachable surface change that was not manually exercised: the new `incomplete_details` field on the Responses API response object. The backend version bumps are routine and the validation table covers them, but the API schema change warrants manual verification.",
+    "post_approval_commits": "No post-approval commits. Timeline: github-actions[bot] opened the PR with the backend update commit (17:50 UTC), fl0rianr added the docs(api) commit at 19:46 UTC, fl0rianr approved at 20:18 UTC, and the PR merged at 21:12 UTC. The approval came after all commits were on the branch.",
+    "review": "PR #4549 was created by github-actions[bot] as an auto-update. fl0rianr approved it at 2026-12-20T20:18:35Z. According to docs/dev/contribute.md, llamacpp subject-area specialists are @superm1 and @pwilkin, neither of which reviewed or approved this PR. fl0rianr's documented subject areas are Lemonade Mix (LMX) omni models, GUI, CI, and smart router. The project guideline states 'Whenever possible, PRs should have at least one reviewer with subject area expertise' — that bar was not met for the backend pin updates.",
+    "security": "The commit updates backend version pins and artifact checksums in backend_versions.json. The artifacts are from known repositories (ggml-org/llama.cpp, lemonade-sdk/llamacpp-rocm, lemonade-sdk/llama.cpp). SHA-256 checksums are included for every asset. The new architectures in llamacpp_architectures_generated.h are string identifiers only — no new code paths or execution logic. No security concerns.",
+    "tests": "The PR body includes a validation table covering 18 models × 5 backends (vulkan, rocm-stable, rocm-nightly, cuda arm64, cuda x64). All inference, GPU offload, and response validations show PASS. No test code was added or modified; this is a backend version pin update with pre-built artifact checksums. No unit or integration tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 256.2,
+  "maintainer_todos": [
+    {
+      "text": "Start a server with the llama.cpp backend and call the OpenAI Responses API (POST /v1/responses); confirm the response JSON includes the `incomplete_details` field with a `null` value for a completed response."
+    }
+  ],
+  "merge_date": "2026-12-20T21:12:32Z",
+  "pr_number": 4549,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-20T21:18:36+00:00",
+  "reviewers": [
+    "fl0rianr"
+  ],
+  "sha": "86127ec66c1952cd222fcc9a64282252ad496c53",
+  "shout_outs": [
+    {
+      "handle": "@fl0rianr",
+      "reason": "Co-authored the commit and authored the docs(api): describe incomplete_details in Responses API change."
+    }
+  ],
+  "subject": "[Validation failed] Update llama.cpp to b13548 (#4549)",
+  "summary": "Updates llama.cpp backend pins to b13548 (vulkan, metal, cpu), b13546 (rocm-stable, cuda), b1413 (rocm-nightly), adds five new model architectures to the llamacpp architecture header (afmoe, aion, bienenelfe1, clef2), and adds the `incomplete_details` field to the OpenAI Responses API schema and documentation.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The llamacpp specialist review (superm1 or pwilkin) was bypassed and the PR was merged despite a validation failure on API docs recording."
+}
