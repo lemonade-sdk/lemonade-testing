@@ -1,0 +1,48 @@
+{
+  "author": "@ClinicalSuppression",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "a9a040ea27a601e924b9216bacdef8c9bb2fb49b",
+  "committed_at": "2026-12-20T16:49:22+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The new PCI-resolution path only activates when llamacpp_device contains a colon (detected as a PCI address). Explicit ROCm device names (ROCm0, ROCm1) and automatic device selection continue to work as before. Invalid PCI addresses now produce explicit errors rather than failing silently in llama-server.",
+    "documentation": "docs/dev/backends-reference.md was updated with a 'Windows ROCm device selection' section describing the PCI-to-llama.cpp device mapping. The section is scoped to llamacpp and --llamacpp-device only. No release notes or guide-level documentation were added.",
+    "manual_release_testing": "This commit adds a new configuration option (llamacpp_device accepting an AMD PCI address) and new behavior for the --llamacpp-device flag on Windows. It is user-reachable through the model save/load cycle and the --device/--device custom arguments, and no human exercised it in CI. A Windows ROCm system with at least one AMD dGPU is required to test the PCI resolution path and error cases. No human has been shown exercising this before release.",
+    "post_approval_commits": "No commits were added after the final approval at 2026-12-20T16:48:52Z. The two PR commits were the main fix (fb2e1481) and a Black formatting pass (67c1cb3d).",
+    "review": "Reviewed by @fl0rianr through three rounds: initial approval, two CHANGES_REQUESTED cycles as the PR scope expanded and then narrowed back, then final approval at 2026-12-20T16:48:52Z. @fl0rianr's expertise per contribute.md covers LMX models, GUI, CI, and the smart router — not ROCm or AMD hardware. The reviewer was substantive (multiple detailed feedback cycles), but no maintainer with ROCm expertise reviewed this change.",
+    "security": "The new code parses PE import tables to discover which HIP runtime DLL a backend binary imports. It loads the DLL via LoadLibraryExW with controlled paths (backend dir, System32, PATH) and spawns the probe as a subprocess. No network calls, no credential handling, no supply-chain changes. The PE parser validates bounds carefully and rejects malformed data.",
+    "tests": "C++ tests in test/cpp/test_system_info_helpers.cpp cover PCI-to-HIP index mapping for single and ambiguous multi-domain addresses, domainless inputs, and invalid formats. test/cpp/test_system_info_helpers.cpp also includes unit tests for HIP runtime DLL discovery across backend directory, System32, and PATH, plus PE import parsing for regular and delay-load tables. A new integration test (test/server_windows_rocm_pci_conflict.py) exercises conflicting --device/-dev flags with a saved PCI address. The author notes testing was limited to a single-GPU local Windows machine, not multi-GPU CI validation. No automated CI runs the Windows integration test; it requires LEMONADE_TEST_BASE, LEMONADE_TEST_MODEL, and LEMONADE_TEST_PCI environment variables."
+  },
+  "fixes_prs": [
+    4073
+  ],
+  "generation_seconds": 322.9,
+  "maintainer_todos": [
+    {
+      "text": "On a Windows machine with an AMD ROCm backend, set llamacpp_device to a saved AMD PCI address (e.g. 0000:03:00.0) in a model's config, load the model, and confirm it starts successfully with the correct GPU identified in the logs."
+    },
+    {
+      "text": "Set llamacpp_device to an invalid AMD PCI address (e.g. garbage:03:00.0 or an address belonging to an iGPU), load the model, and confirm the load fails with a clear error mentioning the PCI address."
+    },
+    {
+      "text": "Save a model config with llamacpp_device set to a valid PCI address and also pass a conflicting --device or -dev custom argument, load the model, and confirm the load is rejected with an error that the flag is managed by Lemonade."
+    },
+    {
+      "text": "Save a model config with a valid PCI address, restart the server, load the model, and confirm the saved PCI address resolves correctly to a llama.cpp device name (e.g. ROCm0)."
+    }
+  ],
+  "merge_date": "2026-12-20T17:35:54Z",
+  "pr_number": 4439,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-20T17:43:11+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "a9a040ea27a601e924b9216bacdef8c9bb2fb49b",
+  "shout_outs": [],
+  "subject": "Windows ROCm: resolve saved PCI address to a backend device name (#4439)",
+  "summary": "Adds Windows support for resolving a saved AMD PCI address (e.g. 0000:03:00.0) in --llamacpp-device for the rocm-stable and rocm-nightly backends by spawning a new HIP probe that reads the backend's PE imports to identify the exact runtime, queries the Windows PCI inventory for a unique AMD GPU, and maps the address to a llama.cpp device name like ROCm0.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The implementation is thorough and all checks passed, but it adds user-visible functionality without manual release testing on the only platform it targets, and no ROCm subject-matter expert reviewed the code."
+}
