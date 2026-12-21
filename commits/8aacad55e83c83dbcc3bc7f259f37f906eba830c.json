@@ -1,0 +1,37 @@
+{
+  "author": "@zaneni6",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "8aacad55e83c83dbcc3bc7f259f37f906eba830c",
+  "committed_at": "2026-12-21T12:14:47+00:00",
+  "evidence": {
+    "api_compatibility": "FLM v1.0.17 changes how `/v1/completions` formats prompts — it sends the raw prompt instead of wrapping it in the model's chat template as a user message. Existing clients calling `/v1/completions` will see different output (unwrapped text). For chat interaction, the PR directs users to `/v1/chat/completions`. This is a behavior change from upstream FLM rather than a Lemonade-side API modification. No earlier PR fixed this.",
+    "documentation": "The PR author marked 'Documentation is not affected' — acceptable for a version bump. The breaking behavioral change is documented in the PR body but should be surfaced in release notes. No spec or guide changes needed for the config-only update.",
+    "manual_release_testing": "The FLM v1.0.17 version bump changes the behavior of the `/v1/completions` API endpoint (no longer applies the chat template). Nothing shows a human exercised this path on the candidate build. CI workflows all passed (validate_vllm, validate_sdcpp, validate_llamacpp, cpp_server_build_test_release — all success).",
+    "post_approval_commits": "No commits were added after approval. The branch contained a single commit (fa029fb87bbfa1710e4e006238f5259ebc4ad490) approved just minutes before merge.",
+    "review": "Approved by @fl0rianr at 2026-12-21T12:14:39Z with 'LGTM, thanks. I added info in the PR about the most important breaking change I saw.' @fl0rianr's documented subject areas are Lemonade Mix (LMX) omni models, GUI, CI, and smart router; FastFlowLM and NPU expertise belongs to @superm1. The review caught the behavioral change but did not involve a reviewer with FLM subject matter expertise. No inline comments were posted.",
+    "security": "No security concerns. The commit only updates version pins and checksums in `src/cpp/resources/backend_versions.json`. No code logic, auth, or network changes.",
+    "tests": "The PR author verified checksums pass with `modelscope_mirror.py --check-checksums` and unit tests in `tools/modelscope_mirror` pass. No tests exercise the FLM NPU backend's `/v1/completions` endpoint behavior. The PR author marked the 'locally tested' checkbox as unchecked but did provide testing details (spot-checked Windows binaries against GitHub digests)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 159.2,
+  "maintainer_todos": [
+    {
+      "text": "Start a Lemonade server with the FLM NPU backend and POST a prompt to /v1/completions; confirm the response is a raw completion without the model's chat template wrapping the input."
+    }
+  ],
+  "merge_date": "2026-12-21T13:05:29Z",
+  "pr_number": 4555,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-21T13:10:04+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "8aacad55e83c83dbcc3bc7f259f37f906eba830c",
+  "shout_outs": [],
+  "subject": "chore(flm): bump FLM to v1.0.17 (#4555)",
+  "summary": "Bumps the FastFlowLM (FLM) NPU backend from v1.0.16 to v1.0.17 and regenerates matching ModelScope checksums, changing /v1/completions to send prompts raw instead of wrapping them in the model's chat template.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The commit introduces a behavioral change in the /v1/completions endpoint that has not been manually exercised before release."
+}
