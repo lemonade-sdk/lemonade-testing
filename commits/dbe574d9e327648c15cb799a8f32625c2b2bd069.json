@@ -1,0 +1,40 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "dbe574d9e327648c15cb799a8f32625c2b2bd069",
+  "committed_at": "2026-12-21T14:09:28+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The commit only adds new model entries and removes the 'hot' label from the existing 'Muse-Glimmer-30B-GGUF' entry. No config keys, CLI flags, API endpoints, or schema structures were changed or removed.",
+    "documentation": "No external documentation was changed or required. The model catalog is self-describing through the JSON file. The PR follows the project's spec-driven development checklist.",
+    "manual_release_testing": "No evidence that a human exercised any of the four new model entries (Mistral-5-Nano-95B-A7B-GGUF, Muse-Glimmer-1.5-30B-GGUF, Mistral-5-Nano-95B-A7B-Gufo, Mistral-5-Nano-95B-A7B-Loom) in the release candidate. These are user-facing catalog entries that users will discover and select — model download and runtime behavior must be verified by hand.",
+    "post_approval_commits": "No commits were added after the first and only approval (2026-12-21T14:09:10Z). The PR contained a single commit (7416d61) and was merged cleanly with no post-approval churn.",
+    "review": "One approval from @bitgamma with body 'LGTM' submitted at 2026-12-21T14:09:10Z. @bitgamma's subject area includes 'new models' and 'recipes', so subject-matter expertise was present. Zero inline comments were left. The approval was given one minute before the PR was merged, suggesting a quick review without deep inspection.",
+    "security": "The commit adds Hugging Face model refs to a JSON catalog file. The refs point to unsloth and meta-models orgs on Hugging Face. No code, scripts, or network calls were added. The model identifiers are user-selectable data, not executable content.",
+    "tests": "No test files were added or modified. This is a data-only change to src/cpp/resources/server_models.json. The author claims 'Tested DL and runtime works' in the PR body but provides no specifics. CI workflows (C++ Server Build, Validate New llama.cpp Release, Launchpad PPA) all passed, but those validate the build pipeline, not the new model entries themselves."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 138.0,
+  "maintainer_todos": [
+    {
+      "text": "Start the app, select Mistral-5-Nano-95B-A7B-GGUF from the model list, and confirm the model downloads and runs without error."
+    },
+    {
+      "text": "Start the app, select Muse-Glimmer-1.5-30B-GGUF from the model list, and confirm the model downloads and runs without error."
+    }
+  ],
+  "merge_date": "2026-12-21T15:00:23Z",
+  "pr_number": 4556,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-21T15:04:42+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "dbe574d9e327648c15cb799a8f32625c2b2bd069",
+  "shout_outs": [],
+  "subject": "Add Mistral 5 Nano and Muse Glimmer 1.5 models (#4556)",
+  "summary": "Adds Mistral 5 Nano (95B-A7B) and Muse Glimmer 1.5 (30B) model entries to the server model catalog, with recipe variants for llama.cpp (MTP/DFlash), Gufo, and Loom.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "New user-facing model entries were not manually exercised before merge — CI validates structure but no human downloaded and ran the models."
+}
