@@ -1,0 +1,51 @@
+{
+  "author": "@Zorro-Zhang",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "a025ff44f1d3bc96ea3d9c60ae8b8b8ea9ddbc37",
+  "committed_at": "2026-12-21T15:16:59+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The PR adds ensure_downloaded_for_load() and new optional parameters with defaults to is_downloaded() and patch_download(). The change modifies the server's internal loading behavior — it now checks the alternate registry before downloading — but does not change the API contract. Users upgrading will not see their configs or scripts break; the behavior change is purely additive (avoiding redundant downloads).",
+    "documentation": "docs/dev/specs/model-management.md was updated to document the new is_downloaded contract, patch_download identity checks, stale-check guards, and the ensure_downloaded_for_load() method. The spec changes are consistent with the code changes. No user-facing release notes or guides were updated, which is appropriate for a bug fix with no API change.",
+    "manual_release_testing": "The commit changes user-visible load behavior — which local files the server picks after a default_model_source switch and whether a missing file on one registry triggers a download or recovers from the other. No evidence shows a human exercised the load route with a source switch and an incomplete local copy. A narrow defect was raised by CodeRabbit: when ensure_downloaded_for_load copies a downloaded row from the alternate source, the row can carry a different recipe than the RecipeOptions built at load.cpp:235, causing the router to record the old recipe for slot-policy checks; the trigger requires a concurrent catalog write between the recipe read and the load, making it narrow but real.",
+    "post_approval_commits": "The final commit (ee4ecad) was submitted at 2026-12-21T14:29:03Z, approximately 47 minutes before the latest approval at 2026-12-21T15:16:38Z. This commit addressed the cache-invalidation race, explicit source selection preservation, and resolved-path staleness guards that fl0rianr flagged. The approval occurred after these changes landed, and no commits were added after approval. The post-approval commits remained within the scope and risk profile of the approved PR.",
+    "review": "fl0rianr provided substantive subject-matter review across three rounds (submitted 2026-12-19 and 2026-12-21), identifying a recovery gap when the selected copy already matches the default source, a concurrency risk in patch_download with recipe identity, and a cache-invalidation race. All three were addressed in follow-up commits (0aafccc and ee4ecad). fl0rianr approved with LGTM at 2026-12-21T15:16:38Z. Per contribute.md, fl0rianr is listed as a maintainer with expertise in smart router and CI, which covers the server loading path touched by this PR. CodeRabbit also raised a major finding about restored local models (addressed in 4a00fb5) and a minor concurrency concern about recipe identity (author judged low risk and deferred to follow-up).",
+    "security": "No security concerns. The changes involve local file checks and registry source switching within the model management subsystem. No credential handling, network auth changes, or permission broadening. The supply-chain attack surface is unchanged.",
+    "tests": "Two new test files with 181 lines of new test code cover the core scenarios: test_pull_registry.cpp adds test_fixed_source_switch_keeps_the_installed_gemma_variant (bidirectional HF<->MS source switching for a multi-checkpoint LLM) and test_fixed_source_switch_keeps_repository_backed_upscaler (cross-source reuse for a non-llama.cpp model, explicit source selection, and recovery). test_store_publish.cpp adds test_a_stale_file_check_cannot_clear_a_recovered_copy (three variants covering races between stale checks and recovery with both sources, plus a publish-download variant) and test_local_validation_skips_a_replaced_checkpoint (recipe/checkpoint identity check prevents marking a replacement as downloaded). All CI checks passed (build/test, server download registry, llamacpp validation). The tests are thorough but the author's testing notes mention local runs on AMD Halo Box with Linux and Win11, not end-to-end server load verification."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 274.5,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with default_model_source set to huggingface, pull Gemma-4-E4B-it-GGUF to completion, change default_model_source to modelscope, then load the model via the API and confirm the server reuses the already-downloaded HF copy instead of downloading from ModelScope (no network calls should appear in the logs)."
+    },
+    {
+      "text": "Set default_model_source to modelscope, pull RealESRGAN-x4plus-anime, switch default_model_source back to huggingface, then name-pull the upscaler and confirm the output uses the installed ModelScope copy rather than downloading again."
+    },
+    {
+      "text": "Set default_model_source to huggingface, pull a model with a projector (mmproj), then manually delete the projector file from the HF cache directory, load the model via the API, and confirm the server recovers by reusing the complete copy from ModelScope without contacting Hugging Face."
+    },
+    {
+      "text": "Pull a model with an explicit source parameter (e.g., source: huggingface), then change default_model_source to modelscope, rebuild the model catalog, and load the model via the API to confirm it downloads from the explicitly requested source rather than reusing the other registry's copy."
+    }
+  ],
+  "merge_date": "2026-12-21T16:12:08Z",
+  "pr_number": 4492,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-21T16:18:33+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "a025ff44f1d3bc96ea3d9c60ae8b8b8ea9ddbc37",
+  "shout_outs": [
+    {
+      "handle": "@fl0rianr",
+      "reason": "Conducted three rounds of substantive review across four commits, identifying a recovery gap when the selected copy already matches the default source, a concurrency risk in patch_download with recipe identity, and a cache-invalidation race; all were addressed before approval."
+    }
+  ],
+  "subject": "fix(server): reuse installed models after a default source switch (#4492)",
+  "summary": "Adds model reuse across Hugging Face and ModelScope after a default_model_source switch by checking both registries for a complete local copy before downloading, with a new ensure_downloaded_for_load() guard on the load path and stale-download guards in the model store.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The commit introduces user-visible model-loading behavior that changes which local files are used after a source switch, but no evidence shows a human exercised this path end-to-end before merging, and a narrow defect with recipe options on cross-source recovery was not addressed."
+}
