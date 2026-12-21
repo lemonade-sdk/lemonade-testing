@@ -1,0 +1,46 @@
+{
+  "author": "@bitgamma",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "0abfdabdb49647f669febc1413d9bea10e496707",
+  "committed_at": "2026-12-21T14:19:41+00:00",
+  "evidence": {
+    "api_compatibility": "The PR introduces documented behavioral changes: image generation now follows video and mesh for `steps` and `cfg_scale` defaults (previously image received descriptor defaults that video/mesh did not), and `upscale` is no longer forced to false. The author states no shipped model line is affected because all models specify these parameters explicitly, and descriptor defaults were never correct for any supported model. These are behavioral changes, not traditional breaking API changes, because the JSON schema is unchanged and existing configs continue to work — the effect is only visible in the hypothetical case of a recipe omitting these parameters entirely.",
+    "documentation": "The PR body documents known behavioral changes explicitly. No separate release notes or guide were added, but the change is a backend version bump and internal refactoring that affects behavior only through recipe parameter defaults — the PR body's behavioral-change section is sufficient for maintainers.",
+    "manual_release_testing": "The bumped thenoise v0.21.0 backend, the new `optimizations` knob, native image array support in the edit endpoint, and WebP/AVIF output passthrough are all user-reachable surfaces. The PR description lists known behavioral changes but provides no evidence of end-to-end exercise on a running server. CI checks (C++ Server Build and Test, Server Download Registry Tests, Validate New vLLM Release) all passed, but CI does not exercise the thenoise backend with actual model inference. Four manual test items are listed above.",
+    "post_approval_commits": "Seven commits total. The first two (b918420, 6fd240b) introduced the version bump and the bulk of the request-building unification. Five subsequent commits were added to address CodeRabbit findings and @fl0rianr's review: pin qualification reports, fix a review item, unblock webp/avif output, and address all four of @fl0rianr's raised issues. The final commit (5f40ef6) was re-approved by @fl0rianr. The post-approval commits follow standard review-then-fix workflow and remain within the spirit and scope of the approved PR; none introduce unreviewed behavior changes.",
+    "review": "The PR received multiple CodeRabbit AI reviews and one human review from @fl0rianr. @fl0rianr raised 4 issues (P1 native passthrough overriding validated parameters; P2 non-PNG output bypassing response validation; P2 native image arrays silently discarded; P2 integer-valued float seeds silently ignored). All four were addressed across three post-approval commits (99a2e1b, 51dfcb6, 5f40ef6), and @fl0rianr re-approved with \"LGTM now\" at 2026-12-21T14:06:34Z. The subject matter expert for thenoise is @bitgamma (listed in docs/dev/contribute.md under 'thennoise, cli, recipes, new backends'), who authored the PR and self-reviewed inline (e.g., the seed-integers comment). CodeRabbit flagged additional architectural concerns (video admission checks, trivial image array handling) that were partially addressed. The review quality is solid with iterative fixes, though the primary human reviewer is not a thenoise specialist.",
+    "security": "The seed handling was a major focus of review. A bug where `get<int64_t>()` wrapped unsigned seeds past INT64_MAX into negative values (causing the builder to silently replace the client's explicit seed with a random one) was identified by CodeRabbit and fixed. The final code branches on the JSON number kind (integer vs float) and uses nlohmann's native signed/unsigned comparison, avoiding the wrap. No other security concerns: no new credential handling, network calls, code execution, or supply-chain risks beyond the standard version bump with SHA-256 checksums for all new asset files.",
+    "tests": "Two test files were updated: test/cpp/test_thenoise_mesh_transport.cpp and test/cpp/test_thenoise_video_poll.cpp. The tests cover the new `optimizations` knob, native image array passthrough, integer-valued float seed normalization, seed overflow handling, WebP output format, and the removal of forced `upscale: false`. No tests were weakened or deleted. The test coverage is thorough for the request-building logic."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 246.9,
+  "maintainer_todos": [
+    {
+      "text": "Run a text2image generation with `optimizations: int8_attention,kv_cache` on the merged release and confirm the backend receives the optimization list instead of the model's default set."
+    },
+    {
+      "text": "Submit an image edit with a native `image` array (not via `image_files` upload fields) and confirm the backend receives the array instead of silently dropping it."
+    },
+    {
+      "text": "Generate an image with `output_format: webp` and confirm the response contains valid WebP bytes rather than a mismatched payload."
+    },
+    {
+      "text": "Run a video generation with a recipe that omits `cfg_scale` and `steps` and confirm the backend receives the recipe's explicit values rather than any descriptor defaults (verifying the image parity behavioral change)."
+    }
+  ],
+  "merge_date": "2026-12-21T15:15:36Z",
+  "pr_number": 4558,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-21T15:21:21+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "0abfdabdb49647f669febc1413d9bea10e496707",
+  "shout_outs": [],
+  "subject": "bump TheNoise v0.21.0 (#4558)",
+  "summary": "Bumps the thenoise shared backend from v0.20.1 to v0.21.0, unifies request building across text2image/video/mesh/edit endpoints into a single `build_request(kind, request)` method, exposes the new `optimizations` recipe knob, and adds native image array support for image edits with WebP/AVIF output format passthrough.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The commit refactors thenoise request handling, introduces new user-reachable surfaces (the `optimizations` knob, native image arrays in edits, WebP/AVIF output), and bumps a shared backend version — none of which show evidence of manual end-to-end exercise before release."
+}
