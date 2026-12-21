@@ -1,0 +1,46 @@
+{
+  "author": "@pwilkin",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "d7b66b02097cdbe4942465006283f845ecd256c8",
+  "committed_at": "2026-12-21T22:42:37+00:00",
+  "evidence": {
+    "api_compatibility": "The commit does not appear to introduce breaking changes to external APIs. It adds optional parameters to internal functions (RegistryPlanProvider pointers, cancellation tokens) and modifies internal file handling. The UI change (deletion error display in the model detail panel) is additive. The PR self-certifies no breaking changes. However, the new .download_manifest.json marker in snapshot roots is a control file that older Loom servers (pre-merge-base) do not know about; the CodeRabbit review flagged that an older server selecting a partially-downloaded revision through fallback could encounter this file, but the marker only blocks new loads from selecting that revision — it does not break older servers, it breaks the older server's fallback selection path when the new server's metadata is present.",
+    "documentation": "The PR updates docs/guide/configuration/custom-models.md. The project's philosophy emphasizes that user-facing changes need documentation, but no external-facing docs (CLI, API, or release notes) were added. The sglang:rocm backend is a new experimental feature; the validate_sglang_release.py script documents its purpose and requirements in its docstring but there is no user-facing guide. The PR body claims documentation is affected and has been updated, but the scope of that update is limited to the existing custom-models guide.",
+    "manual_release_testing": "The PR rewrites fundamental Loom update mechanics (in-place vs copy, atomic ref writes, manifest marker semantics, symlink/hard-link guards, cancellation propagation through digest checks). No evidence shows a human exercised these paths with real bundles. The in-place update behavior, the manifest marker interaction with older Loom servers, and the cancellation recovery paths should be manually verified before release. Additionally, the PR ships an entirely new experimental backend (sglang:rocm for AMD Strix Halo) with plugin, profile validation, and release validation scripts — this was never exercised on real hardware during the PR.",
+    "post_approval_commits": "The PR contains 10 commits across two rebases (merge commits 7803af5 and 179da74 rebase main). There were no separate human approvals to re-verify these post-review commits. CodeRabbit reviewed two incremental batches and flagged issues; the author addressed them in subsequent commits (e.g. security guards on linked manifests, atomic ref writes, cancellation support). Because there was no human re-approval, a maintainer should verify that the post-review commits did not introduce new behavior or risk beyond what the original review covered.",
+    "review": "There are zero human reviews on this PR. The only reviews are from coderabbitai[bot], which flagged multiple major architecture findings (wrong pinned origin weight publication, interrupted re-pulls hiding usable snapshots, publication relying on a marker older servers do not honor) and several inline comments. The author addressed many of those findings through post-review commits, but no human reviewer with Loom or ingestion expertise examined the final code. The project's own contribute.md states: \"PRs should have at least one reviewer with subject area expertise. Try to avoid merging PRs that are approved, but not thoroughly reviewed.\" This is a ~1000-line rewrite touching the core ingestion pipeline, Loom server fetcher, artifact transfer, and HTTP client. The PR was self-merged by @pwilkin. The PR body checklist item \"I reviewed the full diff myself before submitting\" was marked true, which is not a substitute for a second set of eyes.",
+    "security": "The PR adds several security hardening measures: rejects linked directories as snapshot targets (requires_plain_snapshot_folders), rejects linked download manifests (checks hard_link_count), guards against revision directories that resolve outside the repository cache, moves the path_from_file_url Windows drive-slash handling under #ifdef _WIN32 to avoid changing behavior on POSIX systems, and adds cancellation to HTTP digest verification. No supply-chain, credential, or obfuscation concerns were detected. The sglang:rocm profile tool validates wheel tags, rejects CUDA packages, rejects PyPI-hosted ROCm stack packages, and verifies SHA-256SUMS — appropriate for a wheel installation tool.",
+    "tests": "The PR adds a substantial new test file test/cpp/test_extra_dir_updates.cpp with a dedicated test_loom_bundle_update() exercising in-place updates, offline weights, failed lock checks, private cache isolation, cancellation, symlink and hard-link rejection, corrupt weight recovery, and authenticated vs anonymous pulls. It also adds test/cpp/test_artifact_layout.cpp tests for symlink and hard-link rejection on activation, and test/cpp/test_file_transfer.cpp tests for cancellation during digest verification and the new path_from_file_url behavior on Windows. A new Python test test/test_sglang_rocm_profile.py validates the profile tool, and test/validate_sglang_release.py provides end-to-end release validation for sglang:rocm. CI checks (Docs and Style, C++ Server Build and Test, Validate New llama.cpp Release) all passed. The C++ test coverage for the Loom update regression appears thorough. The sglang:rocm test requires a GPU and a 43 GB model; it is not run on every PR but is provided as a release-time validation."
+  },
+  "fixes_prs": [
+    4400
+  ],
+  "generation_seconds": 405.0,
+  "maintainer_todos": [
+    {
+      "text": "Install the release and confirm that a Loom bundle located in the extra_models_dir updates in place rather than being copied to the main cache when a new revision is published on the registry."
+    },
+    {
+      "text": "Place a Loom bundle with an existing GGUF in the extra_models_dir, publish a revision that changes the GGUF hash, trigger an update, and confirm the GGUF is downloaded into the managed cache rather than being reused from the extra directory."
+    },
+    {
+      "text": "Interrupt a Loom bundle update mid-download (e.g. kill the server), restart it, and confirm the previously usable snapshot remains loaded rather than being hidden by a stale manifest marker."
+    },
+    {
+      "text": "Run a model delete from the UI, trigger a failure path (e.g. a locked file or permission error), and confirm the server's error reason appears in the model detail panel."
+    }
+  ],
+  "merge_date": "2026-12-21T23:33:09Z",
+  "pr_number": 4465,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-21T23:41:43+00:00",
+  "reviewers": [],
+  "sha": "d7b66b02097cdbe4942465006283f845ecd256c8",
+  "shout_outs": [],
+  "subject": "fix(loom): update extra_models_dir bundles in place (#4465)",
+  "summary": "Rewrites how Loom bundles in extra_models_dir are updated by using the registry ingestion engine so updates land in place instead of the main cache, adds verification of bundled weights against the lock, guards snapshot activation with atomic ref writes, rejects symlinks and hard links on snapshots and manifests, adds cancellation support to HTTP digest checks, fixes UI deletion error display and ModelManager connection scoping, and adds an experimental sglang:rocm backend with its own profile validation, testing harness, and release validation.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "No human reviewer with Loom or ingestion expertise reviewed this ~1000-line rewrite, despite the project requiring at least one subject-matter reviewer for complex changes."
+}
