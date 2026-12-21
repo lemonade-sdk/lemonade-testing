@@ -1,0 +1,37 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "fe25082ed283efcf2a077c6e4cdef12d17ef6872",
+  "committed_at": "2026-12-21T16:06:52+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The PR declares none and the review found none. The only user-facing change is an additional backend (sglang:rocm) and a new python_env infrastructure shared across backends. The frontend ModelManager change (recipeCapabilities filter) could alter which modes explicit non-omni recipes suggest in the GUI — noted by bitgamma as needing core-maintainer sign-off — but this is additive, not breaking.",
+    "documentation": "Comprehensive: docs/guide/configuration/sglang.md (129 lines, backend install, configuration, hardware requirements), docs/api/lemonade.md updated, docs/api/openai.md updated, docs/dev/adding-a-backend.md extended, docs/dev/backends-reference.md updated, docs/guide/cli.md updated, docs/guide/configuration/README.md updated, docs/assets/models.js catalog entries. The PR body itself is detailed with performance tables, installation steps, usage examples, and limitations. CodeRabbit flagged one minor PR-body wording issue (ReplaySSM MTP dependency clause) that was addressed.",
+    "manual_release_testing": "The release test validates the full model (Qwen4-35B-A3B-W4A16, W4A16 MoE kernels, MTP + ReplaySSM, speculative decoding) but is gated behind a manual checkbox in the workflow_dispatch trigger. It ran on a Radeon 8060S hardware runner and passed (101 tok/s single, 187 tok/s four-stream). No evidence that a human exercised the installed release before merge. The smaller model suite (Qwen3.5-0.8B) runs on CI but does not cover MoE kernels, MTP, or speculative decoding.",
+    "post_approval_commits": "Zero commits added after bitgamma's approval at 2026-12-21T15:07:53Z. All four commits (initial backend, comment cleanup + review findings, review feedback, CR review feedback) preceded the approval.",
+    "review": "bitgamma (listed under 'new backends' in contribute.md) performed a thorough review: flagged six numbered issues including duplicated OpenAI proxy code in three backends, re-implemented ROCm device selection, a hardcoded CWSR URL in four places, a platform-locked uv assumption in shared infrastructure, process-tree helpers in an anonymous namespace, and a broader-than-needed frontend capability filter. bitgamma's CHANGES_REQUESTED was replaced by LGTM after the author addressed the findings. CodeRabbit raised 20+ inline comments (all minor or additional-comments) on uninstall robustness, PID reuse, explicit GPU selection during install validation, and PR-body wording; the author accepted or discussed each one. No other requested reviewer (kpoineal, jeremyfowers) submitted a review.",
+    "security": "The sglang:rocm wheels are hash-pinned with SHA-256 verification; no network calls at install time. python_env downloads uv and CPython from explicit URLs pinned in uv.json. The ROCm plugin is part of the pinned wheel bundle. CodeRabbit's PID-reuse concern in SGLangProcess::stop() (kill by PID after is_running check) was discussed and accepted as a narrow window consistent with the rest of Lemonade's process handling. No telemetry or supply-chain changes beyond the existing backend ecosystem.",
+    "tests": "C++ backend unit test (test_sglang_backend.cpp, 1282 lines) covering the install state machine, device/argument policy, and a launch/proxy/unload cycle against a fake child. Python profile-validation tests (test_sglang_rocm_profile.py, 394 lines) with shared fixtures (sglang_profiles.json). CI workflow (validate_sglang.yml): hardware LLM suite on Strix Halo runner with Qwen3.5-0.8B (skipped while gfx1151 profile is null; now pinned). Manual release test (validate_sglang_release.py, 357 lines) with Qwen4-35B-A3B-W4A16: plugin-applied check, greedy correctness, MTP draft acceptance, throughput, speculative-decoding comparison. CI checks passed: C++ Server Build/Test/Release (success), Server Download Registry Tests (success)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 471.7,
+  "maintainer_todos": [
+    {
+      "text": "Install the sglang:rocm backend (`lemonade backends install sglang:rocm`), pull and load the Qwen4-35B-A3B-W4A16-SGLang model (`lemonade pull Qwen4-35B-A3B-W4A16-SGLang` then `lemonade load Qwen4-35B-A3B-W4A16-SGLang`), then send chat completions requests to the server and verify that: the server logs show the lemonade-sglang-rocm plugin applied on gfx1151, greedy answers to simple questions (e.g. 'What is 17 multiplied by 23?') are correct, the MTP draft accept length reported by the SGLang backend info endpoint is at least 1.8, single-stream decode throughput exceeds 85 tok/s and four concurrent streams exceed 160 tok/s, and decoding without speculative decoding produces the same greedy tokens as with it enabled."
+    }
+  ],
+  "merge_date": "2026-12-21T16:59:14Z",
+  "pr_number": 4538,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-21T17:08:55+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "fe25082ed283efcf2a077c6e4cdef12d17ef6872",
+  "shout_outs": [],
+  "subject": "Add experimental SGLang ROCm backend for AMD Strix Halo (#4538)",
+  "summary": "Adds the experimental sglang:rocm backend for AMD Strix Halo (gfx1151) on Linux x86_64 — installs 161 hash-pinned wheels from lemonade-sdk/sglang-build for SGLang 1.0.0 with the lemonade-sglang-rocm ROCm plugin, launches SGLang as a subprocess, proxies OpenAI-compatible endpoints, and introduces the shared python_env infrastructure (uv, wheel cache, hard-linked environments) as the first consumer of the new install layer; adds the catalog model Qwen4-35B-A3B-W4A16-SGLang (W4A16 MoE, MTP with ReplaySSM), a Strix Halo hardware CI workflow, and a manual release validation script for the full model.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The 59-file new backend is well reviewed (bitgamma with subject-matter expertise on new backends flagged six issues, all addressed before LGTM) and has no post-approval commits, but the manual release test with the full Qwen4-35B-A3B-W4A16 model has only been run on a single hardware runner and should be validated end-to-end before shipping."
+}
