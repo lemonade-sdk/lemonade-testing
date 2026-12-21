@@ -1,0 +1,48 @@
+{
+  "author": "@github-actions[bot]",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "46bc819ab605333490ecbed3fd05a6950e320f32",
+  "committed_at": "2026-12-21T01:52:08+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The commit only updates sha256-pinned container images and a Windows binary download URL in src/cpp/resources/backend_versions.json. No CLI flags, API endpoints, config keys, or user-facing behaviors are changed. Users who rely on container backends will get updated images on next pull; the new images should be drop-in replacements.",
+    "documentation": "This is an automated image pin update with no API or behavior changes that would require documentation updates. No release notes or docs changes were expected and none were made.",
+    "manual_release_testing": "The gufo:rocm backend jumps from v0.40.0 to v0.44.0 (four minor versions) and the halogen:rocm backend jumps from 0.22.4 to 0.23.10 (nearly a full version). These are significant enough that CI smoke tests (which run in isolated environments) are not a substitute for manual verification that the updated images function correctly for end users. The llamacpp:halobox pin update is a patch-level change with lower risk. The ds4:rocm pin update is also a patch-level change.",
+    "post_approval_commits": "One commit was added after the approval: 33d07c67a by @fl0rianr titled 'remove nathanw update' (2026-12-21T01:15:06Z). This reverted the llamacpp:nathanw image pin change from the approved PR, keeping the old sha256 pin. The change is a revert (removing a change rather than adding new behavior) and is low risk, but it means the final merged state differs from what was approved. No re-approval was recorded.",
+    "review": "PR #4552 was opened by the github-actions[bot] automation for routine image pin updates. @fl0rianr (COLLABORATOR) provided an APPROVED review on the first commit (779a6732) at 2026-12-21T00:10:37Z. The reviewer's subject area expertise per contribute.md includes 'GUI, ci, smart router' — containers are owned by @superm1 and @siavashhub, so subject matter expertise is partial. CodeRabbit was skipped due to the bot author.",
+    "security": "All pin changes use sha256 digests, which is the secure pattern. No new network calls, credential handling, or code execution paths are introduced. The gufo and halogen updates pull from their respective official registries (ghcr.io). No security concerns.",
+    "tests": "No new tests are needed for a config-only change to src/cpp/resources/backend_versions.json. All CI checks passed: C++ Server Build and Tests, Container Build Tests (amd64 + arm64), Docker Build Smoke Test, MCP Smoke Test, Container smoke tests (podman rootless/rootful, docker rootful), CodeQL, and all validation workflows. The container smoke tests exercised the updated images in CI."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 197.7,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with the gufo:rocm backend and confirm inference works with the new gufo-v0.44.0 container image."
+    },
+    {
+      "text": "Start the server with the halogen:rocm backend and confirm inference works with the new halogen-0.23.10 container image."
+    },
+    {
+      "text": "Pull the ds4:rocm container and confirm the server can launch a ds4 workload with the updated image."
+    }
+  ],
+  "merge_date": "2026-12-21T02:42:42Z",
+  "pr_number": 4552,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-21T02:47:53+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "46bc819ab605333490ecbed3fd05a6950e320f32",
+  "shout_outs": [
+    {
+      "handle": "@fl0rianr",
+      "reason": "Co-authored the commit and authored the post-approval 'remove nathanw update' commit that amended the approved PR."
+    }
+  ],
+  "subject": "Update container backend image pins (#4552)",
+  "summary": "Updates container backend image pins for ds4:rocm, gufo:rocm (0.40.0 to 0.44.0), halogen:rocm (0.22.4 to 0.23.10), llamacpp:halobox, and the gufo Windows binary (v0.40.0 to v0.44.0); removes the llamacpp:nathanw update after approval.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "A post-approval commit removed one of the approved image pin changes without re-approval, and the significant version bumps in gufo (0.40.0 to 0.44.0) and halogen (0.22.4 to 0.23.10) require manual verification before release."
+}
