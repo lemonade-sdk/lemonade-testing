@@ -1,0 +1,43 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "0c263114b29061fd401acc03bc935422486bdd01",
+  "committed_at": "2026-12-22T13:06:06+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking API change. The /v1/models response and /models/{id} options API gain a different effective context number for Qwen4-35B-A3B-W4A16-SGLang and now include max_context_window in model metadata, but existing clients continue to receive valid context sizes. The model config in server_models.json removes the hardcoded ctx_size=32768 and sglang_args containing --chat-template chatml --max-total-tokens and --max-mamba-cache-size, but these are implementation details that change defaults, not documented API contracts. The reasoning-effort handling in prepare_completion_request adds skip_special_tokens, reasoning_effort erasure, and separate_reasoning=false fields to the request body sent to SGLang when a compat template is active — this is internal to the SGLang backend and does not affect the external OpenAI-compatible API shape.",
+    "documentation": "The PR updates docs/guide/configuration/sglang.md with a new Context and memory section describing auto ctx_size (value -1), fixed ctx_size, max-total-tokens, max-mamba-cache-size, and --mamba-full-memory-ratio behavior. The model-options API change is documented as the model's reported ctx_size. No new example or guide for the reasoning parser and template interaction, but the configuration reference covers the relevant flags.",
+    "manual_release_testing": "The behavior is user-reachable: models load with a different auto-computed context size, use the checkpoint's native chat template instead of ChatML, and pass --reasoning-parser and --tool-call-parser arguments when the compat template is selected. The model-options API now reports a different effective context size. All CI checks passed (Routing Schema Tests, Docs And Style, Lemonade App checks, C++ Server Build/Test/Release). No evidence that a human loaded this model on real hardware or verified the reasoning parser behavior with an actual Qwen4 checkpoint.",
+    "post_approval_commits": "No commits were added after the first and latest approval at 2026-12-22T07:05:09Z. The post-approval-commits script returned an empty list. The merge commit squashed the PR's 14 commits cleanly.",
+    "review": "Reviewer @bitgamma (subject-matter expert in new backends, recipes, and benchmarking per contribute.md) approved with 'LGTM, I only suggest a comment verbosity reduction pass before merging.' The approval was substantive; comment verbosity is a style concern and does not affect correctness. CodeRabbit raised four architecture findings and three inline comments, all minor: the router should distinguish fixed vs. automatic context modes when reusing a process, the model-options service should not attribute a live process's capacity to a proposed configuration, the model-options service should distinguish estimated vs. confirmed capacity, and the Qwen4 template switch may leave clients with only reasoning output. CodeRabbit also flagged that an empty chat_template in tokenizer_config.json should suppress the compat fallback (addressed by the PR's handling), that user_count should accept a leading '+' (not applicable — the merged code uses strtod instead of stoll), and that auto_context_size should read --kv-cache-dtype and --dtype flags (marked as addressed). The reviewer did not comment on these; they are tracked as residual risk.",
+    "security": "No security concern. The change adds memory-aware context sizing, chat template detection, and reasoning parser configuration. No credential handling, network calls, supply-chain changes, or permission broadening. The tokenizer-compat fallback reads a local file from the checkpoint directory.",
+    "tests": "The PR adds extensive C++ unit tests in test/cpp/test_sglang_backend.cpp (~200 new lines): context window detection with RoPE scaling variants, memory-aware auto context sizing for varying GPU/RAM/budget scenarios, KV and linear-attention cache allocation for fixed and automatic contexts, concurrent request sizing, explicit user overrides including suffixed counts (64k, 128Ki), and the full chat template detection pipeline including tokenizer-compat fallback and reasoning-effort handling. Integration tests verify runtime context reporting via /get_server_info, skip_special_tokens preservation, and reasoning-off request transformation. Release validation was updated to include reasoning_content in streaming measurements. No existing tests were weakened or deleted. Tests are comprehensive but exercise only mock backends and in-memory model directories — no end-to-end run on real GPU hardware."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 227.5,
+  "maintainer_todos": [
+    {
+      "text": "Start lemond with the Qwen4-35B-A3B-W4A16-SGLang model on a ROCm GPU and confirm the server logs the auto-computed context size (not 32768) and the SGLang process receives the correct --max-total-tokens and --max-mamba-cache-size arguments."
+    },
+    {
+      "text": "Send a chat completion request to the Qwen4-35B-A3B-W4A16-SGLang model with reasoning effort disabled (reasoning_effort set to 'none' or enable_thinking set to false) and confirm the response contains a final answer in the message content, not only inside reasoning_content."
+    },
+    {
+      "text": "Load the Qwen4-35B-A3B-W4A16-SGLang model with a fixed ctx_size smaller than the auto-computed value and confirm the --max-total-tokens passed to SGLang equals ctx_size × max_running_requests (default 4), not the model's full window, and that the KV cache is smaller than with the auto-sized run."
+    }
+  ],
+  "merge_date": "2026-12-22T14:44:10Z",
+  "pr_number": 4567,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-22T14:49:49+00:00",
+  "reviewers": [
+    "@bitgamma"
+  ],
+  "sha": "0c263114b29061fd401acc03bc935422486bdd01",
+  "shout_outs": [],
+  "subject": "fix(sglang): correct automatic context sizing and cache allocation (#4567)",
+  "summary": "Follow-up to #4531: replaces the hardcoded 32K context and ChatML template for Qwen4-35B-A3B-W4A16-SGLang with memory-aware automatic context sizing from checkpoint metadata and model architecture, sizes KV and linear-attention caches according to available GPU/RAM, and uses the checkpoint's native chat template with automatic reasoning and tool-call parser configuration.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The PR introduces significant shipped user-visible behavior — automatic context sizing based on available GPU/RAM memory, a new chat template for Qwen4 models with reasoning parser handling, and a fallback `tokenizer-compat/` template resolution — and no evidence shows a human exercised any of these paths on real hardware."
+}
