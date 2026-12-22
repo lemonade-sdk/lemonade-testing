@@ -1,0 +1,37 @@
+{
+  "author": "@blackdeathdrow",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "c2aac3dd1749985a332c2683e070b8ba52922062",
+  "committed_at": "2026-12-22T16:31:51+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The supported_modes descriptor for gufo was extended from {\"chat\"} to {\"chat\", \"reranking\"} — a new mode. The --gufo-args description changed from 'Custom arguments to pass to gufo serve llm' to 'Custom arguments to pass to gufo serve' — informational only. No existing setup stops working on upgrade.",
+    "documentation": "docs/dev/backends-reference.md and docs/guide/cli.md updated the --gufo-args description. The backend descriptor comment in gufo.h was updated to mention safetensors for reranker. The PR body contains one factual inaccuracy that was flagged but not corrected: it states the pre-PR router refusal was 'Reranking not supported by rocm', but the actual code path produces 'Reranking not supported by gpu' (device_type_to_string(DEVICE_GPU) returns \"gpu\", not \"rocm\").",
+    "manual_release_testing": "This PR adds user-visible behavior: the --gufo-args CLI flag now also applies to rerank mode, the Qwen3-Reranker-0.6B-Gufo model is pullable and loadable, and the /v1/reranking endpoint works with gufo. CI is not a human exercising the feature; no tester confirmed the end-to-end path before merge. A manual release test is needed (see maintainer to-do).",
+    "post_approval_commits": "None. The single PR commit (6052c51) was approved and merged without additional commits.",
+    "review": "superm1 (maintainer with ROCm expertise, which is gufo's backend) approved with an empty review body and no inline comments. The PR was not re-reviewed after the merge; CodeRabbit flagged a pre-merge inconsistency in the PR body that the author did not correct. No other human reviewer engaged with the code.",
+    "security": "No security vulnerabilities identified. CodeRabbit flagged a Moderate security architecture risk about reliability: recipe-wide gufo_args that are valid for LLM but incompatible with rerank mode can cause Router to evict all resident models (including pinned ones) when a reranker fails to start. Router retries only the reranker and does not restore evicted models. This is a reliability concern, not an exploit or data exposure. The child process binds to loopback in native mode and uses existing model download mechanisms.",
+    "tests": "C++ unit tests in test/cpp/test_container_manager.cpp cover rerank argv construction, --port rejection from gufo_args, and the 8192-token context cap. capabilities.py was updated with reranking support and the test model. The PR description states test_backend_mode_contract passed locally on Windows 11. The author explicitly notes server-side Python reranking tests (server_llm.py for gufo, including the container path) were not run locally; CI (C++ Server Build, Test, and Release #14793) covers them and passed. No human has exercised the feature end-to-end."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 187.4,
+  "maintainer_todos": [
+    {
+      "text": "Start lemond with a gufo installation, pull the Qwen3-Reranker-0.6B-Gufo model, send a /v1/reranking request with a query and documents, and confirm the response returns reranking results with the expected JSON structure."
+    }
+  ],
+  "merge_date": "2026-12-22T17:25:15Z",
+  "pr_number": 4561,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-22T17:30:08+00:00",
+  "reviewers": [
+    "@superm1"
+  ],
+  "sha": "c2aac3dd1749985a332c2683e070b8ba52922062",
+  "shout_outs": [],
+  "subject": "feat(gufo): serve reranking models (#4561)",
+  "summary": "Adds gufo reranking support by launching gufo serve rerank with the Qwen3-Reranker-0.6B-Gufo model from the official Qwen/Qwen3-Reranker-0.6B BF16 safetensors checkpoint, forwarding Lemonade's /v1/reranking to gufo's /v1/rerank endpoint, registering the model in server_models.json, and capping the reranker's context at 8192 tokens per query/document pair.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The reviewer gave an empty approval and no human exercised the new gufo reranking feature end-to-end before merge; the new /v1/reranking path and model loading should be manually verified."
+}
