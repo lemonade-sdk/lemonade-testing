@@ -1,0 +1,33 @@
+{
+  "author": "@bgermann",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "9512ff57e27a884f94bbb76a4b066b5acd27339b",
+  "committed_at": "2026-12-22T10:04:31+00:00",
+  "evidence": {
+    "api_compatibility": "Not breaking. The two affected private methods (WebSocketServer::ws_callback and WebSocketServer::get_header) changed parameter types from libwebsockets enums to int, but they are private class members with no external callers. The public API surface of the WebSocketServer class is unchanged. The websocket_server.cpp no longer includes router.h, which is an internal header.",
+    "documentation": "Not affected. This is an internal compile fix with no user-facing or developer-facing documentation changes. The PR correctly checked the 'Documentation is not affected' box.",
+    "manual_release_testing": "Not required. This commit fixes a compile-time error for a specific build configuration (USE_SYSTEM_LWS with GnuTLS libwebsockets). No user-facing API, CLI, config, GUI, or runtime behavior changes. The change is purely internal header plumbing.",
+    "post_approval_commits": "None. The PR contains a single commit (883b0706d870aa1d016f78caef4b79397a619529 on the contributor branch) which was created before the approval at 2026-12-22T10:04:25Z. No post-approval churn.",
+    "review": "One approval from @superm1 at 2026-12-22T10:04:25Z, before the merge. No inline review comments were left. @superm1 covers ROCm, Linux packaging, security, Docker, and containers per docs/dev/contribute.md — not an explicit websocket server specialist, but the review is adequate for a compile fix of this scope. The PR body clearly states the problem, the solution, and the affected configuration (USE_SYSTEM_LWS on with GnuTLS libwebsockets).",
+    "security": "No security concerns. The change is purely about avoiding type collisions between two third-party headers. No credential handling, network calls, auth changes, or permission broadening.",
+    "tests": "No new tests added. This is a build-time fix, not a behavioral change. The C++ Server Build, Test, and Release CI workflow passed, which compiles the affected code with the standard build configuration. No evidence of inappropriate test weakening or deletion."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 126.1,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-22T12:06:04Z",
+  "pr_number": 4564,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-22T12:10:02+00:00",
+  "reviewers": [
+    "@superm1"
+  ],
+  "sha": "9512ff57e27a884f94bbb76a4b066b5acd27339b",
+  "shout_outs": [],
+  "subject": "fix(server): avoid header collision with GnuTLS libwebsockets (#4564)",
+  "summary": "Fixes a compile-time header collision between GnuTLS libwebsockets and cpp-httplib's OpenSSL types when USE_SYSTEM_LWS is enabled, by replacing libwebsockets.h includes in websocket_server.h with forward declarations and passing libwebsockets enums as int, while moving the full <libwebsockets.h> include and #include \"lemon/router.h\" out of the header and into websocket_server.cpp with a file-local thunk to preserve the lws_callback_function signature.",
+  "verdict": "Clean",
+  "verdict_reason": "Well-scoped compile fix with a single approved commit, all CI checks passing, and no user-visible behavior changes."
+}
