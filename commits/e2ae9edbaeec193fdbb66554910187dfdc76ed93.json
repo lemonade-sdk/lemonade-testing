@@ -1,0 +1,52 @@
+{
+  "author": "@festeraeb",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "e2ae9edbaeec193fdbb66554910187dfdc76ed93",
+  "committed_at": "2026-12-22T13:34:23+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The commit adds new options (thenoise_args CLI flag, thenoise.args/cuda_args/rocm_args config keys) without removing or changing existing behavior. Default is empty so existing setups are unaffected. However, the thenoise.cuda_args and thenoise.rocm_args config keys are listed in documentation and the PR body as wired, yet the implementation only reads thenoise_args from options — a documentation/implementation gap rather than a breaking change.",
+    "documentation": "Documentation is updated in three files: docs/guide/cli.md adds the --thenoise-args flag, docs/guide/configuration/README.md documents the config defaults (args, cuda_args, rocm_args), and docs/dev/backends-reference.md adds the recipe option. The PR description lists thenoise.cuda_args and thenoise.rocm_args as wired options in a testing table, but the code only reads thenoise_args — this discrepancy between docs and implementation should be clarified.",
+    "manual_release_testing": "The --thenoise-args CLI flag is user-reachable and has meaningful behavior. The author tested with a stand-in engine that writes its command line but explicitly did not run the real TheNoise backend. Two of the four maintainer to-dos verify correct argument passthrough and correct refusal of reserved flags with the real backend. One to-do checks the thenoise.cuda_args and thenoise.rocm_args config keys that the PR description lists as wired but the code only reads thenoise_args from options — this discrepancy should be confirmed before release.",
+    "post_approval_commits": "No commits were added after the first (and only) approval at 2026-12-22T12:52:54Z. A merge commit (d6db9627) of main into the feature branch landed at 2026-12-22T12:12:40Z, which predates the approval by ~40 minutes and is not new code.",
+    "review": "PR #4546 received substantive review from @bitgamma (thenoise/CLI expert per docs/dev/contribute.md) who approved with LGTM, and @fl0rianr who provided scope guidance. Copilot flagged abbreviated-flag bypass as high severity; the author addressed it in commit 14aa38b. CodeRabbit flagged the same abbreviation issue as major and raised minor architecture findings about the save-and-load route and Router eviction order, plus a NUL byte security concern. All inline findings were addressed by the author in follow-up commits with responses confirming fixes.",
+    "security": "The NUL byte bypass vulnerability identified by CodeRabbit was fixed in commit 5d6e05521 by adding a NUL check in the shared validate_custom_args function, which now protects all *_args options. The abbreviation bypass identified by Copilot was fixed in commit 14aa38b by adding prefix matching against the reserved flag set when the abbreviations parameter is true. The custom-argument passthrough is gated by validation so users cannot override managed flags. No supply-chain changes, credential handling, or network calls introduced.",
+    "tests": "The PR adds dedicated unit tests in test/cpp/test_recipe_options_precedence.cpp covering: valid multi-GPU argument stacking, rejection of reserved flags (--port, --dit, --text-encoder, --vae, --spatial-upscaler, --text-projection, --host, --cache-dir, --lora-dir, --upscaler-dir), rejection of abbreviation variants (--por 1, --hos 0.0.0.0, --d x, --port=1), rejection of NUL-bomb variants (--port\\0x), and preservation of unmanaged flags. It also adds thenoise_args to the is_custom_args_option test in test/cpp/test_recipe_arg_resolution.cpp. The PR description notes ctest -L cpp-ci passed (154/154). The author reports testing with a stand-in engine writing its command line but not with the real TheNoise."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 285.9,
+  "maintainer_todos": [
+    {
+      "text": "Start lemond with a TheNoise model and pass --thenoise-args \"--devices cuda:0,cuda:1 --place dit=split\" on the command line; confirm the engine starts and the command line includes the passed arguments."
+    },
+    {
+      "text": "Run lemond with --thenoise-args \"--port 1234\" and confirm the launch fails with an error about a reserved flag rather than starting the engine."
+    },
+    {
+      "text": "Set the model config option thenoise_args to an empty string and confirm the engine starts without extra arguments (no regression from the default-empty behavior)."
+    },
+    {
+      "text": "Set thenoise.cuda_args and thenoise.rocm_args in the config and verify whether they reach thenoise serve (the PR description lists them as wired but the code only reads thenoise_args from options)."
+    }
+  ],
+  "merge_date": "2026-12-22T15:13:02Z",
+  "pr_number": 4546,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-22T15:19:43+00:00",
+  "reviewers": [
+    "@bitgamma",
+    "@fl0rianr"
+  ],
+  "sha": "e2ae9edbaeec193fdbb66554910187dfdc76ed93",
+  "shout_outs": [
+    {
+      "handle": "@bitgamma",
+      "reason": "Co-author of the commit (michele@bitgamma.com matched to @bitgamma in the PR participants)."
+    }
+  ],
+  "subject": "feat(thenoise): thenoise_args passes options to thenoise serve (#4546)",
+  "summary": "Adds the --thenoise-args CLI flag and thenoise.args / thenoise.cuda_args / thenoise.rocm_args config keys so that custom arguments (e.g. --devices cuda:0,cuda:1 --place dit=split for multi-GPU stacking) are passed through to the thenoise serve command; reserved Lemonade-managed flags including their unambiguous abbreviations are refused, and a crash in RoutingHelperReconcileTest from a missing extra_models_dir config key is fixed.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The commit introduces a new user-facing CLI flag and config option with meaningful behavior that should be manually exercised before release; the author notes they tested with a stand-in engine but not the real TheNoise."
+}
