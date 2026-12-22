@@ -1,0 +1,46 @@
+{
+  "author": "@superm1",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "c4e70e90cb3f4a8ca2e278ef73c051eb9c52d4d4",
+  "committed_at": "2026-12-22T07:03:17+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. src/cpp/include/lemon/backends/loom/loom_bundle.h is an internal C++ server header. The backend descriptor change (removing ISA gating from the AMD GPU list) expands supported devices rather than restricting them — existing setups continue to work or gain new GPU support. The removal of device_targets() and TargetList is internal API only. CLI, REST API, and config formats are unchanged.",
+    "documentation": "README.md and docs/dev/backends-reference.md regenerated via gen_backend_boilerplate.py to remove old ISA lists for Loom. The backend reference now reports all AMD GPUs as supported. No behavior change documentation was required as there are no new commands, flags, or config options.",
+    "manual_release_testing": "The commit changes user-visible behavior: it expands which AMD GPUs Loom supports, adds HAL_AMD_GPU_ASSIGNMENT binding on multi-GPU hosts, and gates --parameter_mode=preload on Loom SDK version. No human has exercised these paths. CI ran the C++ build/test/release workflow and vLLM validation, but those are not equivalent to running Loom on actual AMD hardware with mixed GPUs. Four manual to-dos are provided above.",
+    "post_approval_commits": "No commits were added after the first and only approval at 2026-12-22T00:14:05Z. The branch was clean through merge.",
+    "review": "PR #4548 was reviewed and approved by @fl0rianr at 2026-12-22T00:14:05Z with the comment 'A minor test P4, but fine. We can merge.' Per docs/dev/contribute.md, @fl0rianr's subject areas are 'Lemonade Mix (LMX) omni models, GUI, ci, smart router' — not ROCm or AMD. The author @superm1 is the ROCm/system-info expert for the project. CodeRabbit (bot) raised several inline findings: GPU preflight capability resolution on mixed GPU hosts, external hrx_bin version probing, and Windows sole-adapter memory fallback identity matching. The author addressed the preflight concern by design (LoomOps::download_model intentionally omits GPU preflight because load-time RecipeOptions are unavailable during pull). CodeRabbit withdrew that finding. The bot's major findings on external hrx_bin versioning and Windows identity fallback appear to have been addressed in the committed code.",
+    "security": "No security concerns. The changes add GPU detection and binding logic using standard OS APIs (DRM sysfs on Linux, DXGI/D3DKMT on Windows). No credential handling, network calls, or new attack surface. HAL_AMD_GPU_ASSIGNMENT environment variable is set internally by the server, not exposed to untrusted input.",
+    "tests": "Extensive unit tests added in test/cpp/test_loom_contract.cpp and test/cpp/test_system_info_helpers.cpp. Tests cover: device target selection (Strix Point, Strix Halo, R9700, gfx1201-16gb, RX 9060, unlisted ISAs), mixed GPU target selection with rejected candidates, HAL_AMD_GPU_ASSIGNMENT planning for single and multi-GPU hosts (Linux DRM and Windows LUID), runtime version gating for GPU assignment and preload, resolve_quick_start behavior, default_quick_start preset selection, effective_runtime_version for system/external/managed runtimes, backend descriptor support reporting (all AMD GPUs, no ISA gating), and system info helpers (Linux DRM sysfs parsing, Windows LUID formatting). All tests pass in CI. No existing tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 253.8,
+  "maintainer_todos": [
+    {
+      "text": "Start lemond on a Linux host with two AMD GPUs and load a Loom model; confirm the server binds loom-serve to the correct GPU and the logs show 'Binding loom-serve to' with the expected target."
+    },
+    {
+      "text": "Start lemond on a Windows host with two AMD GPUs (iGPU + dGPU) and load a Loom model; confirm the server binds via windows_adapter LUID to the accepted dGPU and does not launch on a rejected GPU."
+    },
+    {
+      "text": "Start lemond with a Loom SDK bundle that requires version 0.3.0+ and confirm --parameter_mode=preload is absent from the loom-serve command line, then repeat with a bundle pinned to 0.2.x and confirm --parameter_mode=preload is present."
+    },
+    {
+      "text": "Run lemonade pull <model> on a host with no AMD GPU, then start lemond on a different machine with an AMD GPU and load the pulled model; confirm the model loads without the pull machine's GPU being a constraint."
+    }
+  ],
+  "merge_date": "2026-12-22T09:14:39Z",
+  "pr_number": 4548,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-22T09:20:46+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "c4e70e90cb3f4a8ca2e278ef73c051eb9c52d4d4",
+  "shout_outs": [],
+  "subject": "Enable loom on all AMD GPUs (#4548)",
+  "summary": "Removes static ISA allowlist gating for the Loom backend so any detected AMD GPU can run Loom bundles, and adds native GPU binding on multi-GPU hosts via HAL_AMD_GPU_ASSIGNMENT, while gating --parameter_mode=preload on Loom SDK < 0.3.0.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The reviewer lacked ROCm/AMD expertise per contribute.md and the PR introduces significant user-visible GPU binding behavior that has not been manually tested."
+}
