@@ -1,0 +1,40 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "efb1d261aaad0f0f93adbd088636721f8bb53a43",
+  "committed_at": "2026-12-22T09:45:59+00:00",
+  "evidence": {
+    "api_compatibility": "The lemonade-app.cmd change replaces the referenced executable from Lemonade.exe to lemonade-app.exe. The old path was incorrect — the Tauri app binary is named lemonade-app.exe. Anyone already running lemonade-app.cmd against a prior install would have encountered a 'file not found' error, so this fix restores expected behavior rather than breaking a working setup. No API, config, or CLI contract is affected.",
+    "documentation": "The PR self-classifies as not affecting documentation. Installer shortcut changes of this type do not typically require user-facing documentation updates.",
+    "manual_release_testing": "No evidence a human exercised this release-candidate installer on Windows. The PR adds a Start Menu shortcut and an optional desktop shortcut (controlled by ADDDESKTOPSHORTCUT=1) for the Tauri app, and corrects the launcher script executable name. These are user-visible changes that require a Windows installer run to verify. CI checks passed (Backend checksums, Routing Schema Tests, C++ Server Build) but none test Windows installer behavior.",
+    "post_approval_commits": "No commits were added after the first (and only) approval. The PR contained three commits: the original fix (0bc513f9), two merge-of-main syncs (dbd53daf, f67a9e87) that did not introduce new changes. The approval at f67a9e87 covered the final state.",
+    "review": "PR #3822 was approved by @superm1 at 2026-12-22T09:45:52Z with an empty review body. No inline comments were left. @superm1's listed subject areas are ROCm, linux packaging, system info, security, Docker, containers, llamacpp, NPU, and FastFlowLM — Windows installer packaging (WiX) is not among them. @kpoineal (subject area: GUI, app, a11y, Windows, LemonAIde) was not requested as a reviewer. There were no inline review comments, no requests for changes, and no follow-up review after the final merge-branch merge commits (dbd53daf, f67a9e87).",
+    "security": "No security concerns. The change adds standard Windows MSI shortcut components with proper GUIDs and registry values, and fixes a script path. No credential handling, network calls, or code execution changes.",
+    "tests": "No automated tests were added or modified. The change is to a WiX installer XML template (Product.wxs.in) and a batch file (lemonade-app.cmd), which is typical — installer behavior is hard to unit-test. The PR author checked neither the 'locally tested' box nor provided testing details, noting 'Windows MSI installation and shortcut verification pending.'"
+  },
+  "fixes_prs": [],
+  "generation_seconds": 189.3,
+  "maintainer_todos": [
+    {
+      "text": "On a Windows machine, run the full MSI installer for the current release candidate, then confirm a 'Lemonade App' shortcut appears in the Start Menu and a 'Lemonade App' shortcut appears on the Desktop, and double-clicking each launches lemonade-app.exe."
+    },
+    {
+      "text": "From the installed bin directory, run lemonade-app.cmd with a sample argument and confirm it successfully launches lemonade-app.exe (not the old Lemonade.exe)."
+    }
+  ],
+  "merge_date": "2026-12-22T11:51:35Z",
+  "pr_number": 3822,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-22T11:56:40+00:00",
+  "reviewers": [
+    "@superm1"
+  ],
+  "sha": "efb1d261aaad0f0f93adbd088636721f8bb53a43",
+  "shout_outs": [],
+  "subject": "fix(windows): add desktop app shortcuts and correct launcher path (#3822)",
+  "summary": "Adds Start Menu and optional desktop shortcuts for the Lemonade Tauri app (lemonade-app.exe) on Windows and fixes the lemonade-app.cmd launcher script to point to the correct executable name (lemonade-app.exe instead of Lemonade.exe).",
+  "verdict": "Needs Attention",
+  "verdict_reason": "User-visible installer changes (new desktop/start menu shortcuts and a corrected launcher path) were approved without any evidence of Windows manual testing, and the reviewer's subject-area expertise does not cover Windows installer packaging."
+}
