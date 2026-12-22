@@ -1,0 +1,40 @@
+{
+  "author": "@superm1",
+  "branch": "main",
+  "bucket": "v2026.53",
+  "commit_sha": "734ab44e2622abb8f6a496ba1c9ff02e4c17ec66",
+  "committed_at": "2026-12-22T21:05:25+00:00",
+  "evidence": {
+    "api_compatibility": "Not breaking. The change modifies what GET /api/v1/system-info returns for Strata backends but in a direction that improves robustness: instead of a network error when manifests cannot be fetched, clients now receive valid metadata with an empty download_filename field. The field was already documented as the release asset's filename, and returning empty (rather than a pattern) when the exact name is unavailable is the correct behavior. No CLI commands, config values, or saved-file formats changed.",
+    "documentation": "Not affected. The change is internal to the backend manager's parameter resolution logic. The system-info API schema already documents download_filename as the release asset's filename — returning empty when unavailable is compliant with that schema. No user-facing behavior, commands, or configuration changed.",
+    "manual_release_testing": "The system-info API behavior changed for Strata backends: previously get_install_params threw NetworkException when fetching release manifests, which bubbled up as an error in the enrichment response. Now get_install_params returns a wildcard pattern locally, the enrichment path catches this and returns a valid response with empty download_filename but valid version and release_url. The new resolve_asset_fn hook path during install was not exercised by CI because CI does not install Strata. Two manual test items are listed in Maintainer To-Do above.",
+    "post_approval_commits": "No commits were added after the first (and only) approval at 2026-12-22T20:22:56Z. The PR contained a single commit and was merged the same day.",
+    "review": "PR author @superm1 (Mario Limonciello) has subject-matter expertise in system_info, backends, and ROCm per docs/dev/contribute.md. @fl0rianr provided an approval review (\"LGTM\") on 2026-12-22T20:22:56Z. CodeRabbit raised two findings: a major concern about the metadata-failure fallback path in install_from_github, but the try_reuse_pinned_on_metadata_failure helper in install_backend covers NetworkException from both get_install_params and additional_assets_fn (the fallback handler checks pinned version and install completeness); the minor concern about the wildcard leaking into system-info download_filename was addressed by the PR itself — BackendManager::get_backend_enrichment and get_download_filename both return empty when params.filename contains '*'. The PR author had no opportunity to review their own changes, but the single human reviewer approved without requesting changes. No subject-matter reviewer beyond the author participated; @kenvandine (new backends, Nvidia CUDA) and @ramkrishna2910 (new backends) would have been ideal reviewers for the Strata backend changes.",
+    "security": "No concerns. The change actually improves the security posture by reducing unnecessary network calls to GitHub and adding explicit guards that throw NetworkException in offline and no_fetch_executables modes.",
+    "tests": "New unit tests added to test/cpp/test_strata_contract.cpp covering three scenarios: (1) StrataServer::get_install_params resolves locally without fetching release manifests when called with a nonexistent version, returning a repo name, wildcard filename pattern, and empty URL; (2) BackendManager::get_backend_enrichment and get_download_filename both omit the wildcard — download_filename is empty and download_filename returns empty string, while version and release_url are preserved; (3) resolve_asset_fn rejects metadata fetch when offline mode is enabled, throwing NetworkException. Tests are guarded by platform-specific preprocessor conditionals. No existing tests were weakened or deleted."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 220.6,
+  "maintainer_todos": [
+    {
+      "text": "Call GET /api/v1/system-info on a system with no supported Strata GPU and confirm the response includes a release_url and version for strata but has an empty download_filename, rather than throwing a network error."
+    },
+    {
+      "text": "Call GET /api/v1/system-info on a system with a supported Strata GPU (NVIDIA with cuda or AMD with rocm) and confirm the response includes the correct release_url, version, and a non-empty download_filename that names the actual release asset."
+    }
+  ],
+  "merge_date": "2026-12-22T21:59:48Z",
+  "pr_number": 4559,
+  "range_start": "v2026.51.5",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-22T22:05:26+00:00",
+  "reviewers": [
+    "@fl0rianr"
+  ],
+  "sha": "734ab44e2622abb8f6a496ba1c9ff02e4c17ec66",
+  "shout_outs": [],
+  "subject": "strata: avoid network fetches in get_install_params (#4559)",
+  "summary": "Strata's get_install_params() returns a local wildcard engine asset pattern instead of fetching release manifests from GitHub, deferring manifest resolution to a BackendSpec::resolve_asset_fn hook during install_backend(), install_from_github(), and POST /v1/install/dry-run.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The change modifies runtime behavior of the system-info API for Strata backends — GET /api/v1/system-info now returns enriched data with an empty download_filename instead of throwing NetworkException — and this new behavior has not been manually exercised."
+}
