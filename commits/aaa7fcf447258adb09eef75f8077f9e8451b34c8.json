@@ -1,0 +1,41 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2027.1",
+  "commit_sha": "aaa7fcf447258adb09eef75f8077f9e8451b34c8",
+  "committed_at": "2026-12-23T16:20:05+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. This adds a new MCP tool without modifying any existing tool, endpoint, CLI flag, config key, or persistence format. The implementation reuses the existing /api/v1/3d/generations route; no change to that route's contract.",
+    "documentation": "docs/api/mcp.md includes a complete section for lemonade_generate_3d with argument table (image, prompt, image_model, model, resolution, bg_removal, seed, uv) and return format description. The PR body references RFC #3426 which was approved.",
+    "manual_release_testing": "No human has manually exercised the MCP tool with real model inference. The tool is user-visible: MCP clients can call lemonade_generate_3d with image or prompt arguments. All CI checks passed (upload, vLLM validate, sd-cpp validate, C++ build/test/release), but these are build-time checks, not end-to-end user-path exercises.",
+    "post_approval_commits": "superm1's approval was cast against commit e27ed4988e9f17033da88d65bde792561c35bd0e (the merge-with-main commit on the PR branch). The merge commit aaa7fcf44 is the exact squash-merge of that same tree. No commits were added after approval; the branch history is clean.",
+    "review": "PR #3372 received two human reviews. @superm1 (admin maintainer) approved the final commit with an empty review body. @siavashdev left a substantive COMMENTED review questioning whether the combined prompt → image → 3D workflow should be built in, and the author responded in a follow-up comment explaining the scope reduction decision — the full orchestration was deliberately scoped down to the image-only tool, with prompt-to-image-to-3D left as a future direction. No other substantive human review comments on the C++ code. CodeRabbit flagged two inline issues (model alias resolution and pre-download model availability); the author addressed both in subsequent commits.",
+    "security": "No new external network calls. The prompt mode internally calls the existing image generation tool to create a reference image; the prompt text is passed through the same generation pipeline with a fixed suffix for 3D reconstruction quality. No credentials are handled or transmitted. Model resolution uses canonical_for_request() for alias resolution and rejects models that are neither loaded nor downloaded, consistent with the server's local-first policy.",
+    "tests": "Two test files were updated: test/server_mcp.py (tool discovery and input schema validation for lemonade_generate_3d) and test/server_mcp_smoke.py (validation error paths for invalid input combinations — missing inputs, image+prompt together, empty image_model, empty prompt). The tests cover schema structure, argument exclusivity, and error response shape. No end-to-end test exercises the full pipeline with actual model inference."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 298.0,
+  "maintainer_todos": [
+    {
+      "text": "Start the server with a loaded 3D mesh model (e.g. TRELLIS-3D) and a loaded image model (e.g. SD-Turbo), call the MCP tool lemonade_generate_3d with an image argument containing a valid base64 PNG, and confirm the response contains structuredContent with a non-empty data_base64 field and mime_type model/gltf-binary."
+    },
+    {
+      "text": "Start the server with a loaded 3D mesh model and a loaded image model, call the MCP tool lemonade_generate_3d with a prompt argument, and confirm the response includes an image content block (the reference image), structuredContent.reference_generated is true, and structuredContent.data_base64 contains a GLB payload."
+    }
+  ],
+  "merge_date": "2026-12-23T17:13:54Z",
+  "pr_number": 3372,
+  "range_start": "v2026.52.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-23T17:20:46+00:00",
+  "reviewers": [
+    "@superm1",
+    "@siavashdev"
+  ],
+  "sha": "aaa7fcf447258adb09eef75f8077f9e8451b34c8",
+  "shout_outs": [],
+  "subject": "MCP: add prompt-to-3D orchestration (#3372)",
+  "summary": "Adds the lemonade_generate_3d MCP tool that accepts a base64 image or text prompt and returns a generated GLB via structuredContent, internally composing image generation (prompt mode) and the existing /api/v1/3d/generations route.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "The commit adds a new user-facing MCP tool that chains image generation and 3D reconstruction, but no human has manually exercised the full prompt-to-GLB pipeline before release."
+}
