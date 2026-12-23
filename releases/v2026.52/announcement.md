@@ -1,7 +1,5 @@
 ## Lemonade v2026.52.0
 
-### ⚠️ These notes are AI generated and will be revised by a human ⚠️
-
 @everyone v2026.52.0 is out: backends can now handle up to 8 parallel requests, reasoning effort gets a granular menu, every API response carries token accounting, and multi-GPU context auto-sizing is here.
 
 ### Breaking Changes
