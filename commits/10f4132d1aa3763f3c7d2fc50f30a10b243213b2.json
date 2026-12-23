@@ -1,0 +1,33 @@
+{
+  "author": "@fl0rianr",
+  "branch": "main",
+  "bucket": "v2027.1",
+  "commit_sha": "10f4132d1aa3763f3c7d2fc50f30a10b243213b2",
+  "committed_at": "2026-12-23T19:03:37+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. This is a packaging regression fix restoring the correct app path. It does not change any API, CLI flag, config key, or file schema visible to users. The change simply makes /usr/local/bin/lemonade-app point to the correct binary location on macOS.",
+    "documentation": "Not affected. The change is internal to the macOS installer; no docs, CLI reference, or configuration documentation needs updating.",
+    "manual_release_testing": "This commit changes the macOS installer's post-install script, which is exercised by the CI build. The installer artifact will be produced during the release build pipeline and CI validates the symlink at install time. No additional manual testing beyond CI is warranted for a path-only fix that was previously working.",
+    "post_approval_commits": "The PR branch contains two commits: the fix commit (bc4e503f) and a merge-of-main commit (becc622e). The approval from @superm1 was on the fix commit itself. The only commit after approval is a merge of main into the feature branch, which is standard merge-queue behavior and does not alter the PR's diff or add new behavior.",
+    "review": "PR #3840 was opened by @fl0rianr and requested review from @Geramy, @kpoineal, and @jeremyfowers. @superm1 (admin maintainer with macOS expertise listed in docs/dev/contribute.md) submitted the only substantive review and approved it. There are zero inline review comments. The PR follows spec-driven development conventions with clear scope statements. No co-authored-by trailers are present in the merge commit.",
+    "security": "No security concerns. The change is a static path correction in a shell script and CI action. No credentials, network calls, code execution, or permission changes are introduced.",
+    "tests": "No standalone unit or integration tests were added, which is appropriate for a one-line shell script path correction. The PR adds a runtime verification in the .github/actions/install-lemonade-server-dmg/action.yml CI action that checks the app binary exists and the symlink is correct — this exercises the exact path the installer uses. CI ran on the merge queue and all checks passed (full CI gates, macOS builds, app-regression-tests, etc.)."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 187.6,
+  "maintainer_todos": [],
+  "merge_date": "2026-12-23T19:59:32Z",
+  "pr_number": 3840,
+  "range_start": "v2026.52.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-23T20:04:34+00:00",
+  "reviewers": [
+    "@superm1"
+  ],
+  "sha": "10f4132d1aa3763f3c7d2fc50f30a10b243213b2",
+  "shout_outs": [],
+  "subject": "fix(macos): correct desktop app launcher path (#3840)",
+  "summary": "Fixes the macOS post-install script to reference the renamed desktop app (lemonade-app.app) instead of the old Lemonade.app, restoring the /usr/local/bin/lemonade-app symlink.",
+  "verdict": "Clean",
+  "verdict_reason": "A focused, well-scoped packaging regression fix with a subject-matter-expert reviewer and passing CI."
+}
