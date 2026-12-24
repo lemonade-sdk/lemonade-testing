@@ -1,0 +1,40 @@
+{
+  "author": "@Geramy",
+  "branch": "main",
+  "bucket": "v2027.1",
+  "commit_sha": "f5c40c19abf982ae5bb9788078c6b6daf1e931bb",
+  "committed_at": "2026-12-24T01:26:47+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking changes. The PR adds macOS to the platform lists in the loom backend descriptor (loom.h) and the documentation tables. The CMakeLists.txt adds -framework IOKit for macOS, which is additive. The error message in loom_server.cpp is updated to include macOS, which is a behavior improvement. No existing command, flag, config, API contract, or file format is changed or removed.",
+    "documentation": "README.md and docs/dev/backends-reference.md are updated to list macOS for loom:system and loom:hrx. CodeRabbit flagged that these tables may be auto-generated from the backend descriptor and hand-edits could cause CI --check failures on drift; the contributor should confirm the generator path produces the same content. The CodeRabbit pre-merge checks also noted incomplete PR template sections (Spec Driven Development, Testing details, Breaking Changes), though these are procedural rather than documentation quality issues.",
+    "manual_release_testing": "CI passed (C++ Server Build/Release, vLLM validate, llamacpp validate) but no human exercised the installed binary on macOS with an amdgpu_mac GPU. The PR provides pre-release artifacts (Lemonade-2026.53.0.2004.Darwin.pkg and the embeddable archive) but no evidence of hands-on validation after install. This is the primary reason for the Needs Attention verdict — the new loom:system and loom:hrx backends on macOS arm64, the GPU detection code, and the DYLD_FALLBACK_LIBRARY_PATH configuration are all user-facing behavior that needs manual verification before shipping.",
+    "post_approval_commits": "None. The final commit (e29fc7dd) was the 4th commit; approval came after all commits were present. The branch did not change after the approval.",
+    "review": "The PR was approved by @superm1, a maintainer with ROCm and system-info expertise that directly matches this change. Approval was submitted at 2026-12-23T13:35:28Z after 4 commits were pushed (first commit at 2026-12-23T00:30:18Z). No commits were added after approval. CodeRabbit flagged that README.md and docs/dev/backends-reference.md list macOS without specifying Apple Silicon for loom:hrx, and noted that the backend metadata may report incorrect provenance; neither issue was resolved before approval. CodeRabbit also raised unverified findings about whether cold-device detection can hide GPUs and whether the loom-serve-mac release may lack the amdgpu driver needed by every load — these concerns were not addressed in the PR body.",
+    "security": "The new code reads MacLinuxGPUDevice properties from IORegistry via IOKit — this is a read-only registry query that does not execute code or access network resources. The code properly uses @autoreleasepool, CFRelease, and IOObjectRelease for all Objective-C and IOKit handles. DYLD_FALLBACK_LIBRARY_PATH is set to /Library/MacAMDGPU/runtime:/usr/local/lib with the existing env var appended, which is a standard and non-problematic library search path configuration. The archive is downloaded from the GitHub releases API (lemonade-sdk/loom-serve-mac). No credential handling, telemetry, or obfuscation is introduced.",
+    "tests": "test/cpp/test_loom_contract.cpp covers macOS arm64 install parameters (repo, filename, archive_subdir) and adds macOS to the check_latest_sdk path. test/cpp/test_runtime_config_backend_validation.cpp now accepts loom:system on macOS. These are compile-time and unit-level checks on macOS arm64; they exercise the installer-path logic and the backend descriptor but do not drive the GPU detection code path or the actual Loom server launch. No end-to-end or integration tests for the IOKit detection or the DYLD_FALLBACK_LIBRARY_PATH configuration are visible."
+  },
+  "fixes_prs": [],
+  "generation_seconds": 177.7,
+  "maintainer_todos": [
+    {
+      "text": "Install the PR #4574 release candidate on a macOS arm64 host with a Thunderbolt-attached AMD GPU, start the server, and confirm the server discovers the amdgpu_mac GPU (display name and VRAM shown) and accepts loom:system and loom:hrx backends without error."
+    },
+    {
+      "text": "On the same macOS arm64 host, request a model load with loom:system and confirm loom-serve downloads the darwin_arm64 ZIP from lemonade-sdk/loom-serve-mac, launches, and the model becomes ready without device registration failures."
+    }
+  ],
+  "merge_date": "2026-12-24T02:16:33Z",
+  "pr_number": 4574,
+  "range_start": "v2026.52.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-24T02:21:20+00:00",
+  "reviewers": [
+    "@superm1"
+  ],
+  "sha": "f5c40c19abf982ae5bb9788078c6b6daf1e931bb",
+  "shout_outs": [],
+  "subject": "feat(macos): detect amdgpu_mac GPUs and enable macOS arm64 Loom backend (#4574)",
+  "summary": "Adds Thunderbolt-attached AMD discrete GPU detection via IOKit MacLinuxGPUDevice registry on macOS arm64 and enables the loom:system and loom:hrx backends (darwin_arm64 ZIP from lemonade-sdk/loom-serve-mac with DYLD_FALLBACK_LIBRARY_PATH set to /Library/MacAMDGPU/runtime:/usr/local/lib) on macOS.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "All new macOS Loom backend behavior — AMD dGPU detection, loom:system and loom:hrx on macOS arm64, and the DYLD_FALLBACK_LIBRARY_PATH configuration — should be manually exercised before release because no human tested the installed binary."
+}
