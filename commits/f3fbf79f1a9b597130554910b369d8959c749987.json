@@ -1,0 +1,43 @@
+{
+  "author": "@meghsat",
+  "branch": "main",
+  "bucket": "v2027.1",
+  "commit_sha": "f3fbf79f1a9b597130554910b369d8959c749987",
+  "committed_at": "2026-12-24T07:14:21+00:00",
+  "evidence": {
+    "api_compatibility": "No breaking API changes. The download_from_registry refactoring is internal. The Halogen local-dir feature is additive — existing models continue to work as before; only the new behavior activates when a user places an hf download --local-dir copy in extra_models_dir.",
+    "documentation": "PR body states 'Documentation is affected and has been updated,' but the diff touches no docs/ files. The change is primarily internal server logic and a new backend feature. No breaking API changes, so existing external docs remain valid.",
+    "manual_release_testing": "Two user-reachable behaviors have no evidence of manual exercise. (1) The Halogen local-dir copy feature: users who followed Halogen's own instructions to run `hf download --local-dir` will see a new behavior — models now read from that copy instead of downloading a duplicate 50-120 GB set. This is a new code path in the resolve_checkpoint_path and download_model flows. (2) The update optimization: when updating a model, only changed files are now fetched. Users with multi-checkpoint models (e.g., main + drafter + tokenizer) will see significantly faster, smaller updates. Both behaviors are in the release surface and should be verified by hand before shipping.",
+    "post_approval_commits": "After @bitgamma's latest approval (2026-12-24T06:30:46Z), a merge commit (2ca479d, 2026-12-24T06:42:41Z) pulled three separate PRs into the branch via merge: MCP prompt-to-3D orchestration (#3372), macOS desktop app launcher path fix (#3840), and macOS arm64 Loom backend with amdgpu_mac GPU detection (#4574). These are new features unrelated to the Halogen/update PR, bundled in a squash merge. They were not separately reviewed in the context of PR #4531, but the final reviewer saw the combined state when approving. No Halogen-specific code was added after approval.",
+    "review": "Two substantive approvals: @fl0rianr (LGTM, 2026-12-23T18:40:53Z) and @bitgamma (LGTM, 2026-12-24T06:30:46Z). Both reviewers have subject area relevance: @fl0rianr covers CI and smart router; @bitgamma covers backends and benchmarking. The PR author iterated through multiple rounds of pr-feedback, addressing concerns about record persistence, file hashing, cancel tokens, and repo-scoped matching. CodeRabbit flagged a potential data integrity risk in artifact_store.cpp (deleting a repository could remove another model's recorded copy) and the author addressed it. The review was thorough, though @fl0rianr and @bitgamma are not specialists in server internals / model management.",
+    "security": "Hard links in the registry update code point only to verified files with matching content_id, size, and completeness. The Halogen local-dir code validates file hashes against hf metadata or re-hashes files, and refuses files that fail verification. The artifact_store.cpp change protects against deleting another model's recorded copy, which is a data integrity improvement. CodeRabbit flagged this risk and it was addressed.",
+    "tests": "Comprehensive new test coverage: test_halogen_local_dir.cpp (492 lines, covers resolve, plan, verify, fetch, and edge cases for local-dir copies); test_extra_dir_updates.cpp (adds test for blob hard-link cleanup); test_hf_update_check.cpp (adds 93 lines testing file-level reuse, hard-linking, symlink-through-to-blob, and changed-file blocking); test_pull_registry.cpp (adds 177 lines including a HalogenFixture for e2e-style tests covering copy-first pull, second pull with copy inside models_dir, and release-during-pull failure). The test_facade_shape.cpp test was updated to include the new halogen_server.cpp file. No existing tests were weakened or deleted."
+  },
+  "fixes_prs": [
+    4478
+  ],
+  "generation_seconds": 288.2,
+  "maintainer_todos": [
+    {
+      "text": "Set extra_models_dir to a directory, place an hf download --local-dir copy there, register a Halogen model whose checkpoints match the copy, and verify the model starts from the copy without downloading duplicate files."
+    },
+    {
+      "text": "Download a Halogen model that has multiple checkpoints (main + drafter + tokenizer files), then update the model so only one checkpoint file changed, and verify the update re-downloads only the changed file rather than the entire model."
+    }
+  ],
+  "merge_date": "2026-12-24T09:23:36Z",
+  "pr_number": 4531,
+  "range_start": "v2026.52.0",
+  "repo": "lemonade-sdk/lemonade",
+  "reviewed_at": "2026-12-24T09:30:20+00:00",
+  "reviewers": [
+    "@fl0rianr",
+    "@bitgamma"
+  ],
+  "sha": "f3fbf79f1a9b597130554910b369d8959c749987",
+  "shout_outs": [],
+  "subject": "fix(server): download only changed files on update and read Halogen --local-dir copies from extra_models_dir (#4531)",
+  "summary": "Downloads only changed files when updating a model by hard-linking unchanged ones from the old snapshot, and lets the Halogen backend read model files from an hf download --local-dir copy placed in extra_models_dir, fetching only the rest from the registry.",
+  "verdict": "Needs Attention",
+  "verdict_reason": "Two significant user-visible features ship without evidence of manual end-to-end exercise before merge."
+}
